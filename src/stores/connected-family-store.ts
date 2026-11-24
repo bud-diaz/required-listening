@@ -15,6 +15,9 @@ import {
   type DeviceMembership,
   type DeviceMode,
   type Family,
+  type FamilyCaregiver,
+  type FamilyInvitation,
+  type FamilyMemberRole,
   type FeatureFlags,
 } from '../domain/connected-family';
 import { isDuplicate, newId, type CrateEntry, type CrateEntryDraft, type Reflection } from '../domain/crate';
@@ -108,6 +111,14 @@ export interface ConnectedFamilyState {
   mode: DeviceMode;
 
   family: Family | null;
+  /** This device's own role on `family` — null until a caregiver session is loaded. */
+  myRole: FamilyMemberRole | null;
+  /** Every caregiver on the family, including fellow caregivers' emails (Phase 6). */
+  caregivers: FamilyCaregiver[];
+  /** Invitations addressed to the signed-in-but-not-yet-in-a-family caregiver's own email. */
+  myPendingInvitations: FamilyInvitation[];
+  /** Every invitation (any status) sent for the caregiver's own family, newest first. */
+  familyInvitations: FamilyInvitation[];
   children: ChildProfile[];
   /** Caregiver's current child-switcher selection. Not meaningful in listener mode. */
   activeChildId: string | null;
@@ -130,6 +141,24 @@ export interface ConnectedFamilyState {
   initCaregiver(repo: ConnectedFamilyRepository, createdBy: string): Promise<void>;
   initListener(repo: ConnectedFamilyRepository, childId: string, deviceId: string): Promise<void>;
   selectChild(childId: string): void;
+
+  /** Real backend only: invitations addressed to the signed-in caregiver's own email. */
+  loadMyPendingInvitations(): Promise<FamilyInvitation[]>;
+  /** Joins the inviting family as a caregiver, then loads it the same way initCaregiver does. */
+  acceptInvitation(repo: ConnectedFamilyRepository, invitationId: string): Promise<void>;
+  /** Owner only. */
+  inviteCaregiver(email: string): Promise<FamilyInvitation>;
+  /** Owner only. */
+  revokeInvitation(invitationId: string): Promise<void>;
+  /** Any caregiver may see the full invitation list (any status) for their own family. */
+  loadFamilyInvitations(): Promise<FamilyInvitation[]>;
+  refreshCaregivers(): Promise<FamilyCaregiver[]>;
+  /** Owner only; cannot remove themselves. */
+  removeCaregiver(authUserId: string): Promise<void>;
+  /** Owner only. Target must already be an accepted caregiver on the same family. */
+  transferFamilyOwnership(authUserId: string): Promise<void>;
+  /** Non-owner only — the owner must transfer ownership before they can leave. */
+  leaveFamily(): Promise<void>;
 
   createChild(draft: Pick<ChildProfile, 'nickname' | 'avatar' | 'lane' | 'providers'>): Promise<ChildProfile>;
   /**
@@ -302,6 +331,10 @@ export const useConnectedFamilyStore = create<ConnectedFamilyState>()((set, get)
   status: 'idle',
   mode: 'unconfigured',
   family: null,
+  myRole: null,
+  caregivers: [],
+  myPendingInvitations: [],
+  familyInvitations: [],
   children: [],
   activeChildId: null,
   assignmentsByChild: {},
@@ -321,10 +354,12 @@ export const useConnectedFamilyStore = create<ConnectedFamilyState>()((set, get)
       if (isSupabaseConfigured()) {
         const b = await getBackend();
         const family = await b.createFamily();
-        const [children, deviceMemberships, featureFlags] = await Promise.all([
+        const [children, deviceMemberships, featureFlags, caregivers, myAuthUserId] = await Promise.all([
           b.listChildren(family.id),
           b.listDeviceMemberships(family.id),
           b.getFeatureFlags(),
+          b.listFamilyCaregivers(),
+          b.getCurrentAuthUserId(),
         ]);
         // A caregiver response includes queued lessons. Never leave that broader projection in the
         // child-keyed Listener cache if this installation changes roles later.
@@ -337,6 +372,8 @@ export const useConnectedFamilyStore = create<ConnectedFamilyState>()((set, get)
           activeChildId: children[0]?.id ?? null,
           deviceMemberships,
           featureFlags,
+          caregivers,
+          myRole: caregivers.find((c) => c.authUserId === myAuthUserId)?.role ?? null,
         });
         for (const child of children) await get().syncChild(child.id);
         return;
@@ -863,7 +900,7 @@ export const useConnectedFamilyStore = create<ConnectedFamilyState>()((set, get)
     await (await getBackend()).deleteFamily();
     await (await getSyncCache()).clearAll();
     set({
-      mode: 'unconfigured', family: null, children: [], activeChildId: null,
+      mode: 'unconfigured', family: null, myRole: null, caregivers: [], children: [], activeChildId: null,
       assignmentsByChild: {}, crateByChild: {}, reflectionsByChild: {}, deviceMemberships: [], syncByChild: {},
     });
   },
@@ -873,6 +910,75 @@ export const useConnectedFamilyStore = create<ConnectedFamilyState>()((set, get)
     const result = await (await getBackend()).importLocalFamily(childId, `local-family-v1:${childId}`, payload);
     await get().syncChild(childId);
     return result;
+  },
+
+  async loadMyPendingInvitations() {
+    if (!isSupabaseConfigured()) return [];
+    const invitations = await (await getBackend()).myPendingInvitations();
+    set({ myPendingInvitations: invitations });
+    return invitations;
+  },
+
+  async acceptInvitation(r, invitationId) {
+    if (!isSupabaseConfigured()) throw new Error('Invitations require the connected backend.');
+    repo = r;
+    await (await getBackend()).acceptInvitation(invitationId);
+    set({ myPendingInvitations: [] });
+    // Loads the now-joined family exactly the way a fresh caregiver sign-in would.
+    await get().initCaregiver(r, '');
+  },
+
+  async inviteCaregiver(email) {
+    if (!isSupabaseConfigured()) throw new Error('Invitations require the connected backend.');
+    const invitation = await (await getBackend()).inviteCaregiver(email);
+    await get().loadFamilyInvitations();
+    return invitation;
+  },
+
+  async revokeInvitation(invitationId) {
+    if (!isSupabaseConfigured()) return;
+    await (await getBackend()).revokeInvitation(invitationId);
+    await get().loadFamilyInvitations();
+  },
+
+  async loadFamilyInvitations() {
+    const family = get().family;
+    if (!isSupabaseConfigured() || !family) return [];
+    const invitations = await (await getBackend()).listFamilyInvitations(family.id);
+    set({ familyInvitations: invitations });
+    return invitations;
+  },
+
+  async refreshCaregivers() {
+    if (!isSupabaseConfigured()) return get().caregivers;
+    const caregivers = await (await getBackend()).listFamilyCaregivers();
+    set({ caregivers });
+    return caregivers;
+  },
+
+  async removeCaregiver(authUserId) {
+    if (!isSupabaseConfigured()) return;
+    await (await getBackend()).removeCaregiver(authUserId);
+    await get().refreshCaregivers();
+  },
+
+  async transferFamilyOwnership(authUserId) {
+    if (!isSupabaseConfigured()) return;
+    const b = await getBackend();
+    await b.transferFamilyOwnership(authUserId);
+    const myAuthUserId = await b.getCurrentAuthUserId();
+    const caregivers = await get().refreshCaregivers();
+    set({ myRole: caregivers.find((c) => c.authUserId === myAuthUserId)?.role ?? null });
+  },
+
+  async leaveFamily() {
+    if (!isSupabaseConfigured()) return;
+    await (await getBackend()).leaveFamily();
+    await (await import('../services/auth-session')).signOut();
+    set({
+      mode: 'unconfigured', family: null, myRole: null, caregivers: [], children: [], activeChildId: null,
+      assignmentsByChild: {}, crateByChild: {}, reflectionsByChild: {}, deviceMemberships: [], syncByChild: {},
+    });
   },
 }));
 

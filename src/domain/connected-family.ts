@@ -38,14 +38,53 @@ export const Family = z
   .strict();
 export type Family = z.infer<typeof Family>;
 
+/**
+ * Phase 6: exactly one `owner` per family at all times (enforced server-side by a partial unique
+ * index). Only the owner can invite/remove a caregiver, transfer ownership, or delete the family;
+ * every caregiver has equal day-to-day power over every child (plan: "Define whether all
+ * caregivers have equal queue/device/deletion power or introduce owner/caregiver distinctions").
+ */
+export const FamilyMemberRole = z.enum(['owner', 'caregiver']);
+export type FamilyMemberRole = z.infer<typeof FamilyMemberRole>;
+
 export const FamilyMember = z
   .object({
     familyId: id(),
     authUserId: id(),
-    role: z.literal('caregiver'),
+    role: FamilyMemberRole,
   })
   .strict();
 export type FamilyMember = z.infer<typeof FamilyMember>;
+
+/** A row from `list_family_caregivers()` — visible only to a fellow caregiver on the same family. */
+export const FamilyCaregiver = z
+  .object({
+    authUserId: id(),
+    email: z.string().min(1),
+    role: FamilyMemberRole,
+    joinedAt: z.string(),
+  })
+  .strict();
+export type FamilyCaregiver = z.infer<typeof FamilyCaregiver>;
+
+export const FAMILY_INVITATION_STATUSES = ['pending', 'accepted', 'revoked', 'expired'] as const;
+export const FamilyInvitationStatus = z.enum(FAMILY_INVITATION_STATUSES);
+export type FamilyInvitationStatus = z.infer<typeof FamilyInvitationStatus>;
+
+export const FamilyInvitation = z
+  .object({
+    id: id(),
+    familyId: id(),
+    invitedEmail: z.string().min(1),
+    status: FamilyInvitationStatus,
+    invitedBy: id(),
+    createdAt: z.string(),
+    expiresAt: z.string(),
+    acceptedAt: z.string().nullable(),
+    acceptedBy: z.string().nullable(),
+  })
+  .strict();
+export type FamilyInvitation = z.infer<typeof FamilyInvitation>;
 
 export const ChildProfile = z
   .object({

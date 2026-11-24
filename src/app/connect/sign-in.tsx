@@ -3,8 +3,9 @@ import { Text, TextInput, View } from 'react-native';
 import { router } from 'expo-router';
 import { requestCaregiverOtp, verifyCaregiverOtp } from '../../services/auth-session';
 import { getConnectedFamilyRepository } from '../../data/connected-family-session';
+import type { FamilyInvitation } from '../../domain/connected-family';
 import { useConnectedFamilyStore } from '../../stores/connected-family-store';
-import { Body, Button, Kicker, Screen } from '../../ui/primitives';
+import { Body, Button, Card, Kicker, Screen } from '../../ui/primitives';
 import { RoadDivider, SignPanel } from '../../ui/signage';
 import { colors, space, TOUCH, type } from '../../ui/theme';
 
@@ -16,9 +17,12 @@ import { colors, space, TOUCH, type } from '../../ui/theme';
  */
 export default function CaregiverSignIn() {
   const initCaregiver = useConnectedFamilyStore((s) => s.initCaregiver);
+  const loadMyPendingInvitations = useConnectedFamilyStore((s) => s.loadMyPendingInvitations);
+  const acceptInvitation = useConnectedFamilyStore((s) => s.acceptInvitation);
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
-  const [stage, setStage] = useState<'email' | 'code'>('email');
+  const [stage, setStage] = useState<'email' | 'code' | 'invitations'>('email');
+  const [invitations, setInvitations] = useState<FamilyInvitation[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -44,6 +48,36 @@ export default function CaregiverSignIn() {
     try {
       const session = await verifyCaregiverOtp(email.trim(), code.trim());
       if (!session) throw new Error('Sign-in did not complete. Try requesting a new code.');
+      const pending = await loadMyPendingInvitations();
+      if (pending.length > 0) {
+        setInvitations(pending);
+        setStage('invitations');
+      } else {
+        await initCaregiver(getConnectedFamilyRepository(), email.trim());
+        router.replace('/caregiver/children');
+      }
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    }
+    setBusy(false);
+  };
+
+  const onAccept = async (invitationId: string) => {
+    setBusy(true);
+    setError(null);
+    try {
+      await acceptInvitation(getConnectedFamilyRepository(), invitationId);
+      router.replace('/caregiver/children');
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e));
+    }
+    setBusy(false);
+  };
+
+  const onDeclineInvitations = async () => {
+    setBusy(true);
+    setError(null);
+    try {
       await initCaregiver(getConnectedFamilyRepository(), email.trim());
       router.replace('/caregiver/children');
     } catch (e) {
@@ -60,6 +94,30 @@ export default function CaregiverSignIn() {
       </View>
       <RoadDivider />
 
+      {stage === 'invitations' ? (
+        <View style={{ gap: space.sm }}>
+          <SignPanel title="You’ve been invited">
+            <Body>Join as a caregiver on an existing family, or set up your own.</Body>
+          </SignPanel>
+          {invitations.map((invitation) => (
+            <Card key={invitation.id}>
+              <View style={{ gap: space.xs }}>
+                <Text style={[type.body, { color: colors.ink, fontWeight: '700' }]}>
+                  Invited by a caregiver on this family
+                </Text>
+                <Button label="Accept and join" onPress={() => void onAccept(invitation.id)} disabled={busy} />
+              </View>
+            </Card>
+          ))}
+          <Button
+            label="No thanks, set up my own family"
+            variant="ghost"
+            onPress={() => void onDeclineInvitations()}
+            disabled={busy}
+          />
+        </View>
+      ) : null}
+
       {stage === 'email' ? (
         <View style={{ gap: space.sm }}>
           <Body>We’ll email a one-time code. No password to remember.</Body>
@@ -75,7 +133,9 @@ export default function CaregiverSignIn() {
           />
           <Button label="Send me a code" onPress={() => void onRequestCode()} disabled={busy} />
         </View>
-      ) : (
+      ) : null}
+
+      {stage === 'code' ? (
         <View style={{ gap: space.sm }}>
           <SignPanel title="Check your email">
             <Body>Enter the 6-digit code sent to {email}.</Body>
@@ -92,7 +152,7 @@ export default function CaregiverSignIn() {
           <Button label="Verify and continue" onPress={() => void onVerify()} disabled={busy || !code} />
           <Button label="Use a different email" variant="ghost" onPress={() => setStage('email')} />
         </View>
-      )}
+      ) : null}
 
       {error ? (
         <Text accessibilityRole="alert" style={[type.small, { color: colors.danger, fontWeight: '700' }]}>{error}</Text>

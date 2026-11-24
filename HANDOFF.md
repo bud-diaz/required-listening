@@ -23,12 +23,13 @@ standalone test), to be bundled into further packs the same way Pack 01 and Pack
 Unverified tracks publish only behind a repeated parent-preview requirement.
 The app display name is **Listening Required**; the book/curriculum title remains *Required Listening*.
 Phase 0 (product, rights and safety decisions) and the byline are still open and need the author.
-**Connected Families Phases 0–4 and Phase 5's in-repository hardening are implemented in code.** The account-free local mode remains
+**Connected Families Phases 0–6 are all implemented in code.** The account-free local mode remains
 intact, while configured builds now use the real Supabase backend for caregiver auth, anonymous
 listener identities, pairing, per-child assignments, queue ordering, manual/automatic release,
 progress, completion, crate entries, family-visible reflections, import/export/delete, device
-revocation and listener unlink. `src/stores/connected-family-store.ts` retains the Phase 1 in-memory
-fixture only when Supabase is not configured.
+revocation, listener unlink, and multiple caregivers per family (Phase 6, below).
+`src/stores/connected-family-store.ts` retains the Phase 1 in-memory fixture only when Supabase is
+not configured.
 
 The server authority is migration `supabase/migrations/0007_connected_content_sync.sql`: connected
 content writes are RPC-only; transactions lock the child, enforce the one-active-assignment invariant,
@@ -59,8 +60,28 @@ keyboard avoidance, motion-free pressed feedback, and
 `docs/CONNECTED_FAMILIES_PILOT_RUNBOOK.md`. Remote notifications remain deliberately off because
 foreground sync is sufficient and no pilot evidence justifies the additional token/credential surface.
 Phase 5's external exit (privacy review, trusted-family pilot, physical cross-OS matrix, real deletion
-check and isolated backup/restore drill) is not signed off. Phase 6's multi-caregiver ownership/
-invitation model remains deferred until after the pilot.
+check and isolated backup/restore drill) is not signed off.
+
+**Phase 6 (multiple caregivers per family) is implemented**, migration
+`supabase/migrations/0010_multi_caregiver.sql`: `family_members.role` is now `'owner' | 'caregiver'`
+(a partial unique index enforces exactly one owner per family at all times); only the owner can
+invite (`create_family_invitation`, email-addressed, replaces any still-pending invite to the same
+email), revoke an invitation, remove a caregiver, transfer ownership, or delete the family; every
+caregiver has equal day-to-day power over every child. `create_family` and
+`accept_family_invitation` both reject an anonymous (listener-device) identity outright — "never
+let a child-device identity promote itself" is enforced in SQL, not just client-side. The
+`/connect/sign-in` screen checks for pending invitations right after OTP verification and offers
+Accept before falling back to "set up my own family"; a new `/caregiver/team` screen lists the
+roster (with fellow caregivers' emails, via `list_family_caregivers()`), sends/revokes invitations,
+and exposes remove/transfer (owner-only, gated client-side to avoid a confusing server error, but
+the server enforces it regardless of what the UI shows). Multiple *children* per family needed no
+new work — proven already by Phase 3/4's own sibling-isolation tests.
+Verified against the live instance: `supabase/tests/connected_multi_caregiver.sql` (rollback-only)
+proves the full lifecycle, including that a stranger can't even SELECT an invitation addressed to
+someone else (RLS hides it, not just a permission error), an anonymous identity is rejected at
+every turn, and exactly one owner exists after a transfer. Not verified this session: the
+`/caregiver/team` UI itself end-to-end (same OTP/SMTP blocker as `/connect/sign-in` generally —
+confirmed only that it renders and redirects correctly when not in caregiver mode).
 
 The earlier shared-Supabase caveats still apply: anonymous auth was enabled globally; an unrelated
 `public.handle_new_user()` trigger was patched to ignore emailless users; and a harness notification
@@ -317,8 +338,8 @@ approval separately from their overall unit review; their app-specific Notice/Ta
 
 ## Next step
 
-**Lesson Packs Phase 2 is fully closed. Connected Families Phases 0–4 and Phase 5's repository work
-are code-complete; the next Connected Families work is physical/policy pilot acceptance.**
+**Lesson Packs Phase 2 is fully closed. Connected Families Phases 0–6 are all code-complete; the
+next Connected Families work is physical/policy pilot acceptance, not further implementation.**
 
 1. ~~Review `docs/CONNECTED_FAMILIES_PLAN.md` Phase 0...~~ — done 2026-11-24, see
    `docs/CONNECTED_FAMILIES_PHASE0.md`.
@@ -331,42 +352,49 @@ are code-complete; the next Connected Families work is physical/policy pilot acc
    progress/crate/reflection/import state; the app uses SQLite cache + outbox and the real backend;
    exact-destination approval, listener reflection/progress, installed-pack assignments, export,
    delete and unlink are wired. SQL contract/transaction tests pass against the live local database.
-4. Complete Connected Families release acceptance:
+4. ~~Implement Phase 6: multiple caregivers per family~~ — done 2026-11-24. Owner/caregiver roles,
+   email-addressed invitations, equal day-to-day caregiver access, and owner-only invite/remove/
+   transfer/delete, all enforced in SQL and proven against the live instance (see
+   `supabase/README.md`'s "Multi-caregiver RPCs"). Per the plan's own sequencing, a real pilot
+   should still start with one caregiver before onboarding a second.
+5. Complete Connected Families release acceptance:
    - deploy the AASA and `assetlinks.json` files described in
      `docs/CONNECTED_FAMILIES_LINK_ASSOCIATION.md` with the production Android signing fingerprint;
    - produce a fresh native development/release build containing the current native modules and link
-     configuration, then verify caregiver email OTP and real-camera QR scanning;
+     configuration, then verify caregiver email OTP (including the new "you've been invited" branch
+     on `/connect/sign-in`) and real-camera QR scanning;
    - test offline completion/reflection/crate/progress through app restart and reconnect, revocation,
      deletion, retry/idempotency, and Dynamic Type/VoiceOver;
    - run the release-blocking two-device matrix in both iOS caregiver → Android listener and Android
      caregiver → iOS listener directions, including background/foreground sync and deep links;
    - obtain the qualified privacy/store review required by `docs/CONNECTED_FAMILIES_PHASE0.md`.
    - execute and sign off the physical, accessibility, upgrade and isolated backup/restore checklist
-     in `docs/CONNECTED_FAMILIES_PILOT_RUNBOOK.md` with trusted pilot families.
-5. ~~Editorially review Pack 1 and Pack 2's source units~~ — done 2026-11-18: bud-diaz approved all
+     in `docs/CONNECTED_FAMILIES_PILOT_RUNBOOK.md` with trusted pilot families, including a real
+     second caregiver accepting an invitation on their own device.
+6. ~~Editorially review Pack 1 and Pack 2's source units~~ — done 2026-11-18: bud-diaz approved all
    10 source units (Al Green, Teddy Pendergrass, Ronald Isley, Frankie Beverly & Maze, Chaka Khan,
    Drake, Future, The Weeknd, Young Thug, Wale). Both packs' own `review.status` is `approved`.
-6. ~~Deploy to paperweighthq.com~~ — done 2026-11-18: `catalog.v1.json` and both pack manifests are
+7. ~~Deploy to paperweighthq.com~~ — done 2026-11-18: `catalog.v1.json` and both pack manifests are
    live at `/required-listening/packs/...` (hosted on the `paperweight-systems-web` Vercel project via
    [PR #17](https://github.com/bud-diaz/paperweight-systems-web/pull/17) and
    [PR #18](https://github.com/bud-diaz/paperweight-systems-web/pull/18)), with `developmentOnly:
    false` and `review.status: approved`.
-7. ~~Test both packs' production download path on-device~~ — done 2026-11-20 on "CJ's iPhone 2" with
+8. ~~Test both packs' production download path on-device~~ — done 2026-11-20 on "CJ's iPhone 2" with
    a fresh EAS development build containing `expo-crypto`/`expo-file-system`: fresh install (both
    packs), offline launch, a failed download classified retryable and recovered via Retry, and
    removal/reinstall reconnecting prior explored/reflection state. Update-replacement wasn't
    exercised (neither pack has a v2 yet) — verify it the first time either pack actually ships one.
-8. Continue bundling the remaining 50 catalog-drafts units (`docs/UNIT_CATALOG_IMPORT.md`) into further
+9. Continue bundling the remaining 50 catalog-drafts units (`docs/UNIT_CATALOG_IMPORT.md`) into further
    packs the same way, rather than re-adding them to `RAW_UNITS`; do not approve a unit until its
    lesson prompts and provider-version notes are reviewed.
-9. Run VoiceOver, Dynamic Type, provider hand-off (including separate YouTube and YouTube Music
+10. Run VoiceOver, Dynamic Type, provider hand-off (including separate YouTube and YouTube Music
    choices), Home route swiping, the Field Manual and unit briefing gates, Final Project flow, Talk
    keyboard clearance, persistence, destructive-data checks, and the About icon-button rows at the
    320px minimum width on the registered iPhone.
-10. Review remaining track spelling, search metadata, and safety lanes. Keep unverified tracks under
+11. Review remaining track spelling, search metadata, and safety lanes. Keep unverified tracks under
    the caregiver-preview policy; this audit no longer blocks approved units from publishing.
-11. Decide the byline (see Open decisions) whenever convenient — it doesn't block curriculum use.
-12. A `.github/workflows/release-app-store.yml` (EAS Build + Submit, modeled on modebi's App Store
+12. Decide the byline (see Open decisions) whenever convenient — it doesn't block curriculum use.
+13. A `.github/workflows/release-app-store.yml` (EAS Build + Submit, modeled on modebi's App Store
    release action) was added 2026-11-20 but hasn't been run — it needs `EXPO_TOKEN`,
    `ASC_API_KEY_ID`, `ASC_API_ISSUER_ID`, and `ASC_API_KEY_P8_BASE64` set as repo secrets first (the
    last three may be reusable from modebi's, since both apps share Apple team `6PA43G2WVX`), and an
@@ -378,6 +406,24 @@ are code-complete; the next Connected Families work is physical/policy pilot acc
 
 Newest first. One line per commit: date, short hash once known, what changed.
 
+- 2026-11-24: Implemented Connected Families Phase 6 (multiple caregivers per family): migration
+  `0010_multi_caregiver.sql` adds an owner/caregiver role distinction (exactly one owner per family
+  at all times, a partial unique index enforces it), email-addressed invitations
+  (`create_family_invitation`/`accept_family_invitation`/`my_pending_invitations`), a roster RPC
+  fellow caregivers can read (`list_family_caregivers`, including emails), and owner-only
+  remove/transfer/leave/delete. Hardened `create_family` and `accept_family_invitation` to reject
+  an anonymous (listener-device) identity outright, closing a pre-existing gap where a listener
+  device could technically have called `create_family()` and become a caregiver of a brand-new
+  family. Hit and fixed a real RLS bug while testing: a policy that queried `auth.users` directly
+  failed for the `authenticated` role (no grant on that table) — fixed with a
+  `current_user_email()` SECURITY DEFINER helper, same pattern as the existing `is_family_caregiver`
+  helper. `supabase/tests/connected_multi_caregiver.sql` (rollback-only) proves the full lifecycle
+  against the live instance, including that a stranger can't even SELECT an invitation addressed to
+  someone else. Added the client service functions, store state/actions, a "you've been invited"
+  branch on `/connect/sign-in`, and a new `/caregiver/team` screen (roster, invite, revoke,
+  remove, transfer, leave). 276/276 vitest pass unmodified; the `/caregiver/team` UI itself wasn't
+  verified end-to-end in-browser (same OTP/SMTP blocker noted for `/connect/sign-in` throughout
+  this project) — confirmed only that it renders/redirects correctly.
 - 2026-11-24: A separate concurrent session (remote branch `claude/required-listening-mobile-app-
   eoahs8`) had written Connected Families Phases 3–5 directly into this same local checkout as
   uncommitted changes between this session's own turns. Rather than trust the claim at face value,

@@ -2,12 +2,20 @@
 
 ## Status and recommendation
 
-**Phases 0–4 and Phase 5's in-repository hardening are implemented in code as of 2026-11-24.** Phase 0's decisions live in
+**Phases 0–6 are implemented in code as of 2026-11-24.** Phase 0's decisions live in
 `docs/CONNECTED_FAMILIES_PHASE0.md`; Phase 1's local domain/role shells remain as the no-backend
 fixture; Phase 2's auth, RLS, pairing, SQLite cache/outbox and foreground sync are live against the
-local Supabase instance; and Phases 3/4 now use locked, idempotent Postgres transactions for the
+local Supabase instance; Phases 3/4 use locked, idempotent Postgres transactions for the
 child-scoped queue, manual/automatic release, completion, progress, crate, family-visible
-reflections, import/export/delete, and device unlink. See `supabase/README.md` and migration 0007.
+reflections, import/export/delete, and device unlink; Phase 5 adds allow-listed operational
+monitoring (scheduled cleanup via `pg_cron`), accessibility/keyboard/motion hardening, and the
+pilot runbook. **Phase 6 adds multiple caregivers per family**: an owner/caregiver role
+distinction (exactly one owner at all times), email-addressed invitations a caregiver accepts on
+their next sign-in, equal day-to-day access to every child for every caregiver, and
+owner-only invite/remove/transfer/delete — see `supabase/README.md`'s "Multi-caregiver RPCs" and
+migration `0010_multi_caregiver.sql`. Multiple *children* per family needed no new work: the
+schema was always child-scoped, not family-single-child, and Phase 3/4's own tests already proved
+isolation across sibling children.
 
 This is **implementation-complete, not public-release-complete**. The qualified privacy/store review,
 website association-file deployment, fresh native build, real camera/OTP verification, offline app-
@@ -15,8 +23,9 @@ restart QA, accessibility pass, and the release-blocking two-physical-device cro
 external acceptance gates, so Phase 5's release exit is not yet signed off. Phase 5's optional remote
 notifications remain off because foreground sync is correct and no pilot evidence justifies the extra
 token/credential/delivery surface. Migration 0008, the Phase 5 SQL suite, accessibility/keyboard
-hardening and `docs/CONNECTED_FAMILIES_PILOT_RUNBOOK.md` cover the implementable pilot work. Phase 6's second-caregiver invitation/ownership model remains a future
-expansion after the one-caregiver pilot, exactly as this plan sequences it.
+hardening and `docs/CONNECTED_FAMILIES_PILOT_RUNBOOK.md` cover the implementable pilot work. Per this
+plan's own sequencing, the pilot should still run with one caregiver before onboarding a second —
+Phase 6 makes that possible, it doesn't mean it should happen on day one of a real pilot.
 
 Build **one app** with three operating modes:
 
@@ -551,16 +560,29 @@ backup/restore procedure. Remote push remains off pending actual pilot need. The
 open until the qualified review, trusted-family pilot, physical iOS/Android matrix, deletion check and
 isolated backup/restore drill are performed and signed off.
 
-### Phase 6 — multiple children and caregivers
+### Phase 6 — multiple children and caregivers (done 2026-11-24)
 
-- Expose multiple child profiles using the already child-scoped schema.
-- Add invitations for a second permanent caregiver with explicit family-owner approval.
-- Define whether all caregivers have equal queue/device/deletion power or introduce owner/caregiver
-  distinctions.
-- Add transfer/recovery rules; never let a child-device identity promote itself.
+- ~~Expose multiple child profiles using the already child-scoped schema.~~ Already true before
+  this phase — every table was keyed by `child_id`, not family-single-child, and Phase 3/4's own
+  tests already exercised two/three children in one family with no cross-child leakage.
+- ~~Add invitations for a second permanent caregiver with explicit family-owner approval.~~ Done:
+  `create_family_invitation`/`accept_family_invitation` — the owner's act of inviting *is* the
+  explicit approval; acceptance requires the invited email to match the caller's own verified,
+  non-anonymous email, and that identity to not already belong to a family.
+- ~~Define whether all caregivers have equal queue/device/deletion power or introduce owner/
+  caregiver distinctions.~~ Decided: exactly one `owner` per family at all times (a partial unique
+  index enforces this), who alone can invite, remove, transfer, or delete; every caregiver
+  (including the owner) has equal day-to-day power over every child.
+- ~~Add transfer/recovery rules; never let a child-device identity promote itself.~~ Done:
+  `transfer_family_ownership` (owner-only, target must already be an accepted caregiver),
+  `remove_caregiver`, `leave_family` (owner must transfer first). `create_family` and
+  `accept_family_invitation` both reject an anonymous (listener-device) identity outright via
+  `assert_not_anonymous()`.
 
 Exit: each child has independent lane, queue, active assignment, auto-release preference, completed
-archive, crate, reflections, and devices, with no cross-child leakage.
+archive, crate, reflections, and devices, with no cross-child leakage. **Met** — proven by
+`supabase/tests/connected_multi_caregiver.sql` (rollback-only, run against the live local instance)
+and the pre-existing Phase 3/4 sibling-isolation tests.
 
 ## Required tests
 

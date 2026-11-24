@@ -14,11 +14,13 @@ import { colors, space, TOUCH, type } from '../../../ui/theme';
 
 export default function ChildrenScreen() {
   const mode = useConnectedFamilyStore((s) => s.mode);
+  const myRole = useConnectedFamilyStore((s) => s.myRole);
   const children = useConnectedFamilyStore((s) => s.children);
   const createChild = useConnectedFamilyStore((s) => s.createChild);
   const exportConnectedFamily = useConnectedFamilyStore((s) => s.exportConnectedFamily);
   const deleteConnectedFamily = useConnectedFamilyStore((s) => s.deleteConnectedFamily);
   const importLocalFamily = useConnectedFamilyStore((s) => s.importLocalFamily);
+  const leaveFamily = useConnectedFamilyStore((s) => s.leaveFamily);
   const localSettings = useFamilyStore((s) => s.settings);
   const localCrate = useFamilyStore((s) => s.crate);
   const localReflections = useFamilyStore((s) => s.reflections);
@@ -125,6 +127,10 @@ export default function ChildrenScreen() {
       {children.length === 0 ? <Body>No child profiles yet. Add one above to get started.</Body> : null}
 
       {isSupabaseConfigured ? (
+        <Button label="Manage caregivers" variant="secondary" onPress={() => router.push('/caregiver/team')} />
+      ) : null}
+
+      {isSupabaseConfigured ? (
         <Card>
           <View style={{ gap: space.sm }}>
             <Kicker>Connected family data</Kicker>
@@ -166,14 +172,18 @@ export default function ChildrenScreen() {
                 }
               })()}
             />
-            {!confirmDelete ? (
-              <Button label="Delete connected family" variant="danger" onPress={() => setConfirmDelete(true)} />
+            {myRole === 'owner' ? (
+              !confirmDelete ? (
+                <Button label="Delete connected family" variant="danger" onPress={() => setConfirmDelete(true)} />
+              ) : (
+                <View style={{ gap: space.sm }}>
+                  <Body>This permanently deletes the connected family, child profiles, assignments, crate entries, reflections, and device access from the server.</Body>
+                  <Button label="Permanently delete connected family" variant="danger" onPress={() => void (async () => { await deleteConnectedFamily(); router.replace('/connect'); })()} />
+                  <Button label="Cancel" variant="ghost" onPress={() => setConfirmDelete(false)} />
+                </View>
+              )
             ) : (
-              <View style={{ gap: space.sm }}>
-                <Body>This permanently deletes the connected family, child profiles, assignments, crate entries, reflections, and device access from the server.</Body>
-                <Button label="Permanently delete connected family" variant="danger" onPress={() => void (async () => { await deleteConnectedFamily(); router.replace('/connect'); })()} />
-                <Button label="Cancel" variant="ghost" onPress={() => setConfirmDelete(false)} />
-              </View>
+              <Button label="Leave this family" variant="danger" onPress={() => void (async () => { await leaveFamily(); router.replace('/connect'); })()} />
             )}
           </View>
         </Card>

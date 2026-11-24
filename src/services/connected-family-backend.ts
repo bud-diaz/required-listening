@@ -4,6 +4,10 @@ import {
   type DeviceMembership,
   type DeviceMembershipStatus,
   type Family,
+  type FamilyCaregiver,
+  type FamilyInvitation,
+  type FamilyInvitationStatus,
+  type FamilyMemberRole,
   type PairingChallengeStatus,
 } from '../domain/connected-family';
 import type { Lane } from '../content/schemas';
@@ -165,6 +169,16 @@ function parseReconcile(data: unknown): ReconcileResult {
   return { assignments: [], activated, blockReason: value?.blockReason ?? null };
 }
 
+/**
+ * The store needs this to figure out "which row in `listFamilyCaregivers()` is me," without
+ * statically importing `auth-session.ts` (which — like this file — transitively pulls in
+ * react-native, so it must only ever be reached through the store's dynamic `getBackend()` call).
+ */
+export async function getCurrentAuthUserId(): Promise<string | null> {
+  const { data } = await supabase.auth.getSession();
+  return data.session?.user.id ?? null;
+}
+
 export async function createFamily(): Promise<Family> {
   const { data, error } = await supabase.rpc('create_family');
   if (error) throw error;
@@ -173,6 +187,101 @@ export async function createFamily(): Promise<Family> {
 
 export async function deleteFamily(): Promise<void> {
   const { error } = await supabase.rpc('delete_family');
+  if (error) throw error;
+}
+
+type FamilyInvitationRow = {
+  id: string;
+  family_id: string;
+  invited_email: string;
+  status: FamilyInvitationStatus;
+  invited_by: string;
+  created_at: string;
+  expires_at: string;
+  accepted_at: string | null;
+  accepted_by: string | null;
+};
+
+function toInvitation(row: FamilyInvitationRow): FamilyInvitation {
+  return {
+    id: row.id,
+    familyId: row.family_id,
+    invitedEmail: row.invited_email,
+    status: row.status,
+    invitedBy: row.invited_by,
+    createdAt: row.created_at,
+    expiresAt: row.expires_at,
+    acceptedAt: row.accepted_at,
+    acceptedBy: row.accepted_by,
+  };
+}
+
+/** Owner only. Replaces any still-pending invitation already sent to the same email. */
+export async function inviteCaregiver(email: string): Promise<FamilyInvitation> {
+  const { data, error } = await supabase.rpc('create_family_invitation', { p_email: email });
+  if (error) throw error;
+  return toInvitation(data as FamilyInvitationRow);
+}
+
+export async function revokeInvitation(invitationId: string): Promise<void> {
+  const { error } = await supabase.rpc('revoke_family_invitation', { p_invitation_id: invitationId });
+  if (error) throw error;
+}
+
+/** What a newly-signed-in caregiver sees before deciding whether to create their own family. */
+export async function myPendingInvitations(): Promise<FamilyInvitation[]> {
+  const { data, error } = await supabase.rpc('my_pending_invitations');
+  if (error) throw error;
+  return (data as FamilyInvitationRow[]).map(toInvitation);
+}
+
+/** Every invitation (any status) ever sent for the caller's own family — any caregiver may see these. */
+export async function listFamilyInvitations(familyId: string): Promise<FamilyInvitation[]> {
+  const { data, error } = await supabase
+    .from('family_invitations')
+    .select('*')
+    .eq('family_id', familyId)
+    .order('created_at', { ascending: false });
+  if (error) throw error;
+  return (data as FamilyInvitationRow[]).map(toInvitation);
+}
+
+/** Joins the inviting family as a 'caregiver'. Fails if this identity already belongs to one. */
+export async function acceptInvitation(invitationId: string): Promise<Family> {
+  const { data, error } = await supabase.rpc('accept_family_invitation', { p_invitation_id: invitationId });
+  if (error) throw error;
+  return toFamily(data as FamilyRow);
+}
+
+type FamilyCaregiverRow = { auth_user_id: string; email: string; role: FamilyMemberRole; joined_at: string };
+
+/** Every caregiver on the caller's own family, including fellow caregivers' emails. */
+export async function listFamilyCaregivers(): Promise<FamilyCaregiver[]> {
+  const { data, error } = await supabase.rpc('list_family_caregivers');
+  if (error) throw error;
+  return (data as FamilyCaregiverRow[]).map((row) => ({
+    authUserId: row.auth_user_id,
+    email: row.email,
+    role: row.role,
+    joinedAt: row.joined_at,
+  }));
+}
+
+/** Owner only; cannot remove themselves (transfer ownership first). */
+export async function removeCaregiver(authUserId: string): Promise<void> {
+  const { error } = await supabase.rpc('remove_caregiver', { p_auth_user_id: authUserId });
+  if (error) throw error;
+}
+
+/** Owner only. The target must already be an accepted caregiver on the same family. */
+export async function transferFamilyOwnership(newOwnerAuthUserId: string): Promise<void> {
+  const { error } = await supabase.rpc('transfer_family_ownership', { p_new_owner_auth_user_id: newOwnerAuthUserId });
+  if (error) throw error;
+}
+
+/** Non-owner only — the owner must transfer ownership before they can leave. */
+export async function leaveFamily(): Promise<void> {
+  const { error } = await supabase.rpc('leave_family');
   if (error) throw error;
 }
 
