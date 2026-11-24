@@ -1,18 +1,32 @@
-import type {
-  ChildProfile,
-  DeviceMembership,
-  DeviceMembershipStatus,
-  Family,
-  PairingChallengeStatus,
+import {
+  FeatureFlags,
+  type ChildProfile,
+  type DeviceMembership,
+  type DeviceMembershipStatus,
+  type Family,
+  type PairingChallengeStatus,
 } from '../domain/connected-family';
 import type { Lane } from '../content/schemas';
 import type { Provider } from '../lib/links';
+import {
+  LessonAssignment,
+  type CompleteAssignmentResult,
+  type DestinationPolicy,
+  type EligibilityContext,
+  type LessonAssignment as LessonAssignmentType,
+  type ReconcileResult,
+} from '../domain/assignments';
+import { CrateEntry, Reflection, type CrateEntryDraft } from '../domain/crate';
+import type {
+  OperationalEventType,
+  OperationalOutcome,
+  OperationalReasonCode,
+} from '../domain/operational-monitoring';
 import { supabase } from './supabase-client';
 
 /**
- * Real Supabase-backed operations for family/child/pairing/device-membership — the Phase 2 slice
- * of Connected Families (docs/CONNECTED_FAMILIES_PLAN.md). Assignments, crate, and reflections
- * stay on the Phase 1 in-memory `ConnectedFamilyRepository` until Phase 3 adds their sync.
+ * Real Supabase-backed Connected Families operations. Postgres RPCs own every assignment state
+ * transition; direct table reads are only authoritative snapshots for rendering and caching.
  */
 
 type FamilyRow = { id: string; created_by: string; created_at: string; deleted_at: string | null };
@@ -37,6 +51,32 @@ type DeviceMembershipRow = {
   last_seen_at: string | null;
   created_at: string;
   revoked_at: string | null;
+};
+type AssignmentRow = {
+  id: string;
+  child_id: string;
+  collection_id: string;
+  lesson_id: string;
+  content_version: string;
+  queue_position: number;
+  state: LessonAssignmentType['state'];
+  destination_policy: DestinationPolicy;
+  content_note_acknowledged_at: string | null;
+  approved_at: string | null;
+  approved_by: string | null;
+  released_at: string | null;
+  release_reason: LessonAssignmentType['releaseReason'];
+  completed_at: string | null;
+  block_reason: string | null;
+  revision: number;
+};
+type CrateRow = {
+  id: string; title: string; artist: string; track_id: string | null; unit_id: string | null;
+  collection_id: string | null; why: string[]; moment: string; note: string | null; created_at: string;
+};
+type ReflectionRow = {
+  id: string; collection_id: string | null; lesson_id: string | null; feelings: string[];
+  body: string | null; created_at: string;
 };
 
 function toFamily(row: FamilyRow): Family {
@@ -69,6 +109,60 @@ function toDeviceMembership(row: DeviceMembershipRow): DeviceMembership {
     createdAt: row.created_at,
     revokedAt: row.revoked_at,
   };
+}
+
+function toAssignment(row: AssignmentRow): LessonAssignmentType {
+  return LessonAssignment.parse({
+    id: row.id,
+    childId: row.child_id,
+    collectionId: row.collection_id,
+    lessonId: row.lesson_id,
+    contentVersion: row.content_version,
+    queuePosition: row.queue_position,
+    state: row.state,
+    destinationPolicy: row.destination_policy,
+    contentNoteAcknowledgedAt: row.content_note_acknowledged_at,
+    approvedAt: row.approved_at,
+    approvedBy: row.approved_by,
+    releasedAt: row.released_at,
+    releaseReason: row.release_reason,
+    completedAt: row.completed_at,
+    blockReason: row.block_reason,
+    revision: row.revision,
+  });
+}
+
+function toCrateEntry(row: CrateRow): CrateEntry {
+  return CrateEntry.parse({
+    id: row.id,
+    title: row.title,
+    artist: row.artist,
+    trackId: row.track_id ?? undefined,
+    unitId: row.unit_id ?? undefined,
+    collectionId: row.collection_id ?? undefined,
+    why: row.why,
+    moment: row.moment,
+    note: row.note ?? undefined,
+    addedAt: row.created_at,
+  });
+}
+
+function toReflection(row: ReflectionRow): Reflection {
+  return Reflection.parse({
+    id: row.id,
+    unitId: row.collection_id ?? 'connected',
+    lessonId: row.lesson_id ?? 'unknown',
+    collectionId: row.collection_id ?? undefined,
+    feelings: row.feelings,
+    text: row.body ?? undefined,
+    createdAt: row.created_at,
+  });
+}
+
+function parseReconcile(data: unknown): ReconcileResult {
+  const value = data as { activated?: AssignmentRow | null; blockReason?: string | null };
+  const activated = value?.activated ? toAssignment(value.activated) : null;
+  return { assignments: [], activated, blockReason: value?.blockReason ?? null };
 }
 
 export async function createFamily(): Promise<Family> {
@@ -210,4 +304,208 @@ export async function getChild(childId: string): Promise<ChildProfile | null> {
   const { data, error } = await supabase.from('children').select('*').eq('id', childId).maybeSingle();
   if (error) throw error;
   return data ? toChild(data as ChildRow) : null;
+}
+
+export async function getFeatureFlags(): Promise<FeatureFlags> {
+  const { data, error } = await supabase
+    .from('feature_flags')
+    .select('pairing_enabled, auto_release_enabled')
+    .eq('id', true)
+    .single();
+  if (error) throw error;
+  return FeatureFlags.parse({ pairingEnabled: data.pairing_enabled, autoReleaseEnabled: data.auto_release_enabled });
+}
+
+export async function listAssignments(childId: string): Promise<LessonAssignmentType[]> {
+  const { data, error } = await supabase
+    .from('lesson_assignments')
+    .select('*')
+    .eq('child_id', childId)
+    .order('queue_position');
+  if (error) throw error;
+  return (data as AssignmentRow[]).map(toAssignment);
+}
+
+export async function approveAssignment(input: {
+  childId: string;
+  collectionId: string;
+  lessonId: string;
+  contentVersion: string;
+  destinationPolicy: DestinationPolicy;
+  eligibility: EligibilityContext;
+}): Promise<LessonAssignmentType> {
+  const { data, error } = await supabase.rpc('approve_assignment', {
+    p_child_id: input.childId,
+    p_collection_id: input.collectionId,
+    p_lesson_id: input.lessonId,
+    p_content_version: input.contentVersion,
+    p_destination_policy: input.destinationPolicy,
+    p_eligibility_snapshot: input.eligibility,
+  });
+  if (error) throw error;
+  return toAssignment(data as AssignmentRow);
+}
+
+export async function reconcileActiveAssignment(
+  childId: string,
+  explicitReleaseNow = false
+): Promise<ReconcileResult> {
+  const { data, error } = await supabase.rpc('reconcile_active_assignment', {
+    p_child_id: childId,
+    p_explicit_release_now: explicitReleaseNow,
+  });
+  if (error) throw error;
+  return parseReconcile(data);
+}
+
+export async function setAutoReleaseAndReconcile(childId: string, enabled: boolean): Promise<ReconcileResult> {
+  const { data, error } = await supabase.rpc('set_auto_release_and_reconcile', {
+    p_child_id: childId,
+    p_enabled: enabled,
+  });
+  if (error) throw error;
+  return parseReconcile(data);
+}
+
+export async function reorderAssignment(assignmentId: string, direction: -1 | 1): Promise<void> {
+  const { error } = await supabase.rpc('reorder_assignment', {
+    p_assignment_id: assignmentId,
+    p_direction: direction,
+  });
+  if (error) throw error;
+}
+
+export async function transitionAssignment(
+  assignmentId: string,
+  action: 'skip' | 'withdraw' | 'reopen',
+  options: { continue?: boolean; replaceActive?: boolean } = {}
+): Promise<ReconcileResult> {
+  const { data, error } = await supabase.rpc('transition_assignment', {
+    p_assignment_id: assignmentId,
+    p_action: action,
+    p_continue: options.continue ?? false,
+    p_replace_active: options.replaceActive ?? false,
+  });
+  if (error) throw error;
+  return parseReconcile(data);
+}
+
+export async function completeConnectedAssignment(
+  assignmentId: string,
+  clientMutationId: string
+): Promise<CompleteAssignmentResult> {
+  const { data, error } = await supabase.rpc('complete_assignment', {
+    p_assignment_id: assignmentId,
+    p_client_mutation_id: clientMutationId,
+  });
+  if (error) throw error;
+  const value = data as { completed?: AssignmentRow | null };
+  const completed = value.completed ? toAssignment(value.completed) : null;
+  return { assignments: [], completed };
+}
+
+export async function listChildCrate(childId: string): Promise<CrateEntry[]> {
+  const { data, error } = await supabase
+    .from('crate_entries').select('*').eq('child_id', childId).is('deleted_at', null).order('created_at');
+  if (error) throw error;
+  return (data as CrateRow[]).map(toCrateEntry);
+}
+
+export async function saveChildCrateEntry(clientMutationId: string, draft: CrateEntryDraft): Promise<CrateEntry> {
+  const { data, error } = await supabase.rpc('save_crate_entry', {
+    p_client_mutation_id: clientMutationId,
+    p_payload: draft,
+  });
+  if (error) throw error;
+  return toCrateEntry(data as CrateRow);
+}
+
+export async function listChildReflections(childId: string): Promise<Reflection[]> {
+  const { data, error } = await supabase
+    .from('reflections').select('*').eq('child_id', childId).eq('visibility', 'family').is('deleted_at', null).order('created_at');
+  if (error) throw error;
+  return (data as ReflectionRow[]).map(toReflection);
+}
+
+export async function saveChildReflection(
+  clientMutationId: string,
+  input: Omit<Reflection, 'id' | 'createdAt'> & { assignmentId?: string }
+): Promise<Reflection> {
+  const { data, error } = await supabase.rpc('save_family_reflection', {
+    p_client_mutation_id: clientMutationId,
+    p_payload: input,
+  });
+  if (error) throw error;
+  return toReflection(data as ReflectionRow);
+}
+
+export async function recordAssignmentProgress(
+  assignmentId: string,
+  stage: 'briefing' | 'listen' | 'notice' | 'talk' | 'crate',
+  clientMutationId: string
+): Promise<void> {
+  const { error } = await supabase.rpc('record_assignment_progress', {
+    p_assignment_id: assignmentId,
+    p_stage: stage,
+    p_client_mutation_id: clientMutationId,
+  });
+  if (error) throw error;
+}
+
+export async function touchDeviceMembership(platform: string, appVersion: string): Promise<DeviceMembership | null> {
+  const { data, error } = await supabase.rpc('touch_device_membership', {
+    p_platform: platform,
+    p_app_version: appVersion,
+  });
+  if (error) throw error;
+  return data ? toDeviceMembership(data as DeviceMembershipRow) : null;
+}
+
+export async function unlinkThisDevice(): Promise<void> {
+  const { error } = await supabase.rpc('unlink_this_device');
+  if (error) throw error;
+}
+
+export async function exportConnectedFamily(): Promise<Record<string, unknown>> {
+  const { data, error } = await supabase.rpc('export_connected_family');
+  if (error) throw error;
+  return data as Record<string, unknown>;
+}
+
+export type LocalFamilyImportPayload = {
+  crate: CrateEntry[];
+  reflections: Reflection[];
+  explored: string[];
+};
+
+export async function importLocalFamily(
+  childId: string,
+  idempotencyKey: string,
+  payload: LocalFamilyImportPayload
+): Promise<{ crateEntries: number; reflections: number; completedLessons: number; replayed: boolean }> {
+  const { data, error } = await supabase.rpc('import_local_family', {
+    p_child_id: childId,
+    p_idempotency_key: idempotencyKey,
+    p_payload: payload,
+  });
+  if (error) throw error;
+  const result = data as { crateEntries: number; reflections: number; completedLessons: number; replayed: boolean };
+  return result;
+}
+
+export async function recordOperationalEvent(input: {
+  eventType: OperationalEventType;
+  outcome: OperationalOutcome;
+  reasonCode?: OperationalReasonCode;
+  platform: string;
+  appVersion: string;
+}): Promise<void> {
+  const { error } = await supabase.rpc('record_operational_event', {
+    p_event_type: input.eventType,
+    p_outcome: input.outcome,
+    p_reason_code: input.reasonCode ?? 'none',
+    p_platform: input.platform,
+    p_app_version: input.appVersion,
+  });
+  if (error) throw error;
 }

@@ -8,16 +8,26 @@ import type {
   ReconcileOptions,
   ReconcileResult,
 } from '../domain/assignments';
-import type {
-  ChildProfile,
-  ClaimPairingChallengeResult,
-  DeviceMembership,
-  DeviceMode,
-  Family,
+import {
+  DEFAULT_FEATURE_FLAGS,
+  type ChildProfile,
+  type ClaimPairingChallengeResult,
+  type DeviceMembership,
+  type DeviceMode,
+  type Family,
+  type FeatureFlags,
 } from '../domain/connected-family';
 import { isDuplicate, newId, type CrateEntry, type CrateEntryDraft, type Reflection } from '../domain/crate';
 import type { InstalledPack } from '../domain/lesson-packs';
 import type * as BackendModule from '../services/connected-family-backend';
+import type {
+  ConnectedSyncCache,
+  OperationalEventPayload,
+} from '../data/connected-sync-cache.types';
+import {
+  operationalReasonFromBlockReason,
+  operationalReasonFromError,
+} from '../domain/operational-monitoring';
 
 /**
  * Whether the real Supabase backend is configured, checked without statically importing
@@ -29,10 +39,31 @@ const isSupabaseConfigured = (): boolean =>
   typeof process !== 'undefined' &&
   Boolean(process.env.EXPO_PUBLIC_SUPABASE_URL && process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY);
 
+const APP_VERSION = '0.1.0';
+const APP_PLATFORM = typeof process === 'undefined' ? 'unknown' : process.env.EXPO_OS ?? 'unknown';
+
 let backendModule: typeof BackendModule | null = null;
 async function getBackend(): Promise<typeof BackendModule> {
   if (!backendModule) backendModule = await import('../services/connected-family-backend');
   return backendModule;
+}
+
+let syncCache: ConnectedSyncCache | null = null;
+async function getSyncCache(): Promise<ConnectedSyncCache> {
+  if (!syncCache) {
+    const module = await import('../data/sqlite-sync-repository');
+    syncCache = module.createConnectedSyncCache();
+  }
+  return syncCache;
+}
+
+async function recordOperationalEventBestEffort(payload: OperationalEventPayload): Promise<boolean> {
+  try {
+    await (await getBackend()).recordOperationalEvent(payload);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 /**
@@ -47,6 +78,12 @@ export type ContentContext = {
 };
 
 type Status = 'idle' | 'loading' | 'ready' | 'error';
+export type ChildSyncState = {
+  status: 'idle' | 'syncing' | 'ready' | 'offline' | 'revoked';
+  lastSyncedAt: string | null;
+  pendingCount: number;
+  error?: string;
+};
 
 /**
  * A caregiver-visible pairing challenge in progress. Deliberately smaller than the full
@@ -78,6 +115,8 @@ export interface ConnectedFamilyState {
   deviceMemberships: DeviceMembership[];
   crateByChild: Record<string, CrateEntry[]>;
   reflectionsByChild: Record<string, Reflection[]>;
+  syncByChild: Record<string, ChildSyncState>;
+  featureFlags: FeatureFlags;
 
   /** Set once this device completes pairing as a listener. */
   listenerChildId: string | null;
@@ -119,6 +158,8 @@ export interface ConnectedFamilyState {
   claimPairingByCode(code: string): Promise<ClaimByCodeResult>;
   /** Listener side, after approval: discover which child this device is now bound to. */
   completeListenerPairing(repo: ConnectedFamilyRepository): Promise<string | null>;
+  /** Uploads the ordered outbox first, then pulls the authoritative child snapshot. */
+  syncChild(childId: string): Promise<void>;
 
   /** Approving while nothing is active is a reconcile trigger too — see `setAutoRelease` above. */
   approveAndAddAssignment(draft: Omit<NewAssignmentDraft, 'id'>, context: ContentContext): Promise<void>;
@@ -140,6 +181,18 @@ export interface ConnectedFamilyState {
     draft: CrateEntryDraft
   ): Promise<{ ok: true; entry: CrateEntry } | { ok: false; reason: 'duplicate' }>;
   addChildReflection(childId: string, input: Omit<Reflection, 'id' | 'createdAt'>): Promise<Reflection>;
+  recordAssignmentProgress(
+    childId: string,
+    assignmentId: string,
+    stage: 'briefing' | 'listen' | 'notice' | 'talk' | 'crate'
+  ): Promise<void>;
+  exportConnectedFamily(): Promise<Record<string, unknown>>;
+  unlinkListenerDevice(): Promise<void>;
+  deleteConnectedFamily(): Promise<void>;
+  importLocalFamily(
+    childId: string,
+    payload: { crate: CrateEntry[]; reflections: Reflection[]; explored: string[] }
+  ): Promise<{ crateEntries: number; reflections: number; completedLessons: number; replayed: boolean }>;
 }
 
 /**
@@ -157,7 +210,7 @@ const requireRepo = (): ConnectedFamilyRepository => {
   return repo;
 };
 
-async function refreshChild(childId: string, set: (fn: (s: ConnectedFamilyState) => Partial<ConnectedFamilyState>) => void) {
+async function refreshFixtureChild(childId: string, set: (fn: (s: ConnectedFamilyState) => Partial<ConnectedFamilyState>) => void) {
   const r = requireRepo();
   const [assignments, crate, reflections] = await Promise.all([
     r.listAssignments(childId),
@@ -171,6 +224,68 @@ async function refreshChild(childId: string, set: (fn: (s: ConnectedFamilyState)
   }));
 }
 
+async function pullCloudChild(
+  childId: string,
+  set: (fn: (s: ConnectedFamilyState) => Partial<ConnectedFamilyState>) => void,
+  persistListenerSnapshot: boolean
+): Promise<void> {
+  const backend = await getBackend();
+  const [assignments, crate, reflections, child] = await Promise.all([
+    backend.listAssignments(childId),
+    backend.listChildCrate(childId),
+    backend.listChildReflections(childId),
+    backend.getChild(childId),
+  ]);
+  if (!child) throw new Error('This listener device no longer has access to the child profile.');
+  const syncedAt = new Date().toISOString();
+  let pendingCount = 0;
+  if (persistListenerSnapshot) {
+    const cache = await getSyncCache();
+    await cache.saveSnapshot({ childId, assignments, crate, reflections, syncRevision: child.syncRevision, syncedAt });
+    pendingCount = (await cache.listOutbox(childId)).length;
+  }
+  set((s) => ({
+    children: s.children.some((item) => item.id === childId)
+      ? s.children.map((item) => (item.id === childId ? child : item))
+      : s.mode === 'listener' ? [...s.children, child] : s.children,
+    assignmentsByChild: { ...s.assignmentsByChild, [childId]: assignments },
+    crateByChild: { ...s.crateByChild, [childId]: crate },
+    reflectionsByChild: { ...s.reflectionsByChild, [childId]: reflections },
+    syncByChild: {
+      ...s.syncByChild,
+      [childId]: { status: 'ready', lastSyncedAt: syncedAt, pendingCount },
+    },
+  }));
+}
+
+async function loadCachedChild(
+  childId: string,
+  set: (fn: (s: ConnectedFamilyState) => Partial<ConnectedFamilyState>) => void,
+  error?: string
+): Promise<boolean> {
+  const cache = await getSyncCache();
+  const [snapshot, outbox] = await Promise.all([cache.loadSnapshot(childId), cache.listOutbox(childId)]);
+  if (!snapshot) return false;
+  const listenerAssignments = snapshot.assignments.filter(
+    (assignment) => assignment.state === 'active' || assignment.state === 'completed'
+  );
+  set((s) => ({
+    assignmentsByChild: { ...s.assignmentsByChild, [childId]: listenerAssignments },
+    crateByChild: { ...s.crateByChild, [childId]: snapshot.crate },
+    reflectionsByChild: { ...s.reflectionsByChild, [childId]: snapshot.reflections },
+    syncByChild: {
+      ...s.syncByChild,
+      [childId]: {
+        status: 'offline',
+        lastSyncedAt: snapshot.syncedAt,
+        pendingCount: outbox.length,
+        error,
+      },
+    },
+  }));
+  return true;
+}
+
 /**
  * Connected Families app state. This is the "other half" of `useFamilyStore`: local family mode
  * never touches this store, and this store never touches `FamilyRepository`. A device is in at
@@ -180,8 +295,8 @@ async function refreshChild(childId: string, set: (fn: (s: ConnectedFamilyState)
  * Family/child/pairing/device-membership operations go through the real Supabase backend
  * (`src/services/connected-family-backend.ts`) whenever it's configured, and fall back to the
  * Phase 1 in-memory fixture otherwise (e.g. in tests, where no `EXPO_PUBLIC_SUPABASE_*` env is
- * set). Assignments, crate, and reflections stay on the fixture repository in both cases — their
- * Supabase sync is Phase 3 work.
+ * set). Configured builds use RPC-backed content sync; fixture mode keeps assignments, crate and
+ * reflections entirely in memory.
  */
 export const useConnectedFamilyStore = create<ConnectedFamilyState>()((set, get) => ({
   status: 'idle',
@@ -193,6 +308,8 @@ export const useConnectedFamilyStore = create<ConnectedFamilyState>()((set, get)
   deviceMemberships: [],
   crateByChild: {},
   reflectionsByChild: {},
+  syncByChild: {},
+  featureFlags: DEFAULT_FEATURE_FLAGS,
   listenerChildId: null,
   listenerDeviceId: null,
   pendingChallenge: null,
@@ -204,10 +321,14 @@ export const useConnectedFamilyStore = create<ConnectedFamilyState>()((set, get)
       if (isSupabaseConfigured()) {
         const b = await getBackend();
         const family = await b.createFamily();
-        const [children, deviceMemberships] = await Promise.all([
+        const [children, deviceMemberships, featureFlags] = await Promise.all([
           b.listChildren(family.id),
           b.listDeviceMemberships(family.id),
+          b.getFeatureFlags(),
         ]);
+        // A caregiver response includes queued lessons. Never leave that broader projection in the
+        // child-keyed Listener cache if this installation changes roles later.
+        await (await getSyncCache()).clearAll();
         set({
           status: 'ready',
           mode: 'caregiver',
@@ -215,7 +336,9 @@ export const useConnectedFamilyStore = create<ConnectedFamilyState>()((set, get)
           children,
           activeChildId: children[0]?.id ?? null,
           deviceMemberships,
+          featureFlags,
         });
+        for (const child of children) await get().syncChild(child.id);
         return;
       }
       const family = await r.createFamily(createdBy);
@@ -238,15 +361,17 @@ export const useConnectedFamilyStore = create<ConnectedFamilyState>()((set, get)
     repo = r;
     set({ status: 'loading', error: undefined });
     try {
+      const child = isSupabaseConfigured()
+        ? await (await getBackend()).getChild(childId)
+        : await r.getChild(childId);
+      if (!child) throw new Error('Unknown child');
+      set({ status: 'ready', mode: 'listener', listenerChildId: childId, listenerDeviceId: deviceId, children: [child] });
       if (isSupabaseConfigured()) {
-        const child = await (await getBackend()).getChild(childId);
-        if (!child) throw new Error('Unknown child');
+        await loadCachedChild(childId, set);
+        await get().syncChild(childId);
       } else {
-        const child = await r.getChild(childId);
-        if (!child) throw new Error('Unknown child');
+        await refreshFixtureChild(childId, set);
       }
-      set({ status: 'ready', mode: 'listener', listenerChildId: childId, listenerDeviceId: deviceId });
-      await refreshChild(childId, set);
     } catch (e) {
       set({ status: 'error', error: e instanceof Error ? e.message : String(e) });
     }
@@ -267,25 +392,46 @@ export const useConnectedFamilyStore = create<ConnectedFamilyState>()((set, get)
   },
 
   async setAutoRelease(childId, autoReleaseNext, context) {
-    const child = isSupabaseConfigured()
-      ? await (await getBackend()).setChildAutoRelease(childId, autoReleaseNext)
-      : await requireRepo().setAutoRelease(childId, autoReleaseNext);
+    if (isSupabaseConfigured()) {
+      const result = await (await getBackend()).setAutoReleaseAndReconcile(childId, autoReleaseNext);
+      if (result.blockReason) {
+        void recordOperationalEventBestEffort({
+          eventType: 'blocked-release', outcome: 'blocked',
+          reasonCode: operationalReasonFromBlockReason(result.blockReason),
+          platform: APP_PLATFORM, appVersion: APP_VERSION,
+        });
+      }
+      await get().syncChild(childId);
+      return;
+    }
+    const child = await requireRepo().setAutoRelease(childId, autoReleaseNext);
     set((s) => ({ children: s.children.map((c) => (c.id === childId ? child : c)) }));
     if (autoReleaseNext) await get().reconcileChild(childId, context);
   },
 
   async startPairing(childId) {
     if (isSupabaseConfigured()) {
-      const challenge = await (await getBackend()).createPairingChallenge(childId);
-      const pending: PendingPairingChallenge = {
-        id: challenge.id,
-        code: challenge.code,
-        confirmationPhrase: challenge.confirmationPhrase,
-        expiresAt: challenge.expiresAt,
-        status: 'pending',
-      };
-      set({ pendingChallenge: pending });
-      return pending;
+      try {
+        const flags = await (await getBackend()).getFeatureFlags();
+        set({ featureFlags: flags });
+        if (!flags.pairingEnabled) throw new Error('Pairing is temporarily unavailable.');
+        const challenge = await (await getBackend()).createPairingChallenge(childId);
+        const pending: PendingPairingChallenge = {
+          id: challenge.id,
+          code: challenge.code,
+          confirmationPhrase: challenge.confirmationPhrase,
+          expiresAt: challenge.expiresAt,
+          status: 'pending',
+        };
+        set({ pendingChallenge: pending });
+        return pending;
+      } catch (error) {
+        void recordOperationalEventBestEffort({
+          eventType: 'pairing', outcome: 'failed', reasonCode: operationalReasonFromError(error),
+          platform: APP_PLATFORM, appVersion: APP_VERSION,
+        });
+        throw error;
+      }
     }
     const challenge = await requireRepo().createPairingChallenge(childId);
     const pending: PendingPairingChallenge = {
@@ -331,7 +477,23 @@ export const useConnectedFamilyStore = create<ConnectedFamilyState>()((set, get)
   },
 
   async claimPairingByCode(code) {
-    if (isSupabaseConfigured()) return (await getBackend()).claimPairingChallengeByCode(code);
+    if (isSupabaseConfigured()) {
+      try {
+        const result = await (await getBackend()).claimPairingChallengeByCode(code);
+        void recordOperationalEventBestEffort({
+          eventType: 'pairing', outcome: result.ok ? 'succeeded' : 'failed',
+          reasonCode: result.ok ? 'none' : result.reason,
+          platform: APP_PLATFORM, appVersion: APP_VERSION,
+        });
+        return result;
+      } catch (error) {
+        void recordOperationalEventBestEffort({
+          eventType: 'pairing', outcome: 'failed', reasonCode: operationalReasonFromError(error),
+          platform: APP_PLATFORM, appVersion: APP_VERSION,
+        });
+        throw error;
+      }
+    }
     throw new Error('claimPairingByCode requires Supabase to be configured');
   },
 
@@ -343,6 +505,10 @@ export const useConnectedFamilyStore = create<ConnectedFamilyState>()((set, get)
       : await requireRepo().approvePairingChallenge(challenge.id, deviceLabel);
     if (membership) {
       set((s) => ({ deviceMemberships: [...s.deviceMemberships, membership], pendingChallenge: null }));
+      if (isSupabaseConfigured()) void recordOperationalEventBestEffort({
+        eventType: 'pairing', outcome: 'succeeded', reasonCode: 'none',
+        platform: APP_PLATFORM, appVersion: APP_VERSION,
+      });
     }
     return membership;
   },
@@ -376,69 +542,337 @@ export const useConnectedFamilyStore = create<ConnectedFamilyState>()((set, get)
       listenerChildId: membership.childId,
       listenerDeviceId: membership.id,
     });
-    await refreshChild(membership.childId, set);
+    await loadCachedChild(membership.childId, set);
+    await get().syncChild(membership.childId);
     return membership.childId;
   },
 
+  async syncChild(childId) {
+    if (!isSupabaseConfigured()) {
+      await refreshFixtureChild(childId, set);
+      return;
+    }
+    const previous = get().syncByChild[childId];
+    set((s) => ({
+      syncByChild: {
+        ...s.syncByChild,
+        [childId]: { status: 'syncing', lastSyncedAt: previous?.lastSyncedAt ?? null, pendingCount: previous?.pendingCount ?? 0 },
+      },
+    }));
+    const cache = await getSyncCache();
+    const useListenerCache = get().mode === 'listener';
+    try {
+      const backend = await getBackend();
+      const flags = await backend.getFeatureFlags();
+      set({ featureFlags: flags });
+      await backend.touchDeviceMembership(process.env.EXPO_OS ?? 'web', '0.1.0');
+      const outbox = useListenerCache ? await cache.listOutbox(childId) : [];
+      for (const mutation of outbox) {
+        try {
+          if (mutation.kind === 'operational-event') {
+            await backend.recordOperationalEvent(mutation.payload as OperationalEventPayload);
+          } else if (mutation.kind === 'complete-assignment') {
+            await backend.completeConnectedAssignment(String(mutation.payload.assignmentId), mutation.id);
+          } else if (mutation.kind === 'add-crate-entry') {
+            await backend.saveChildCrateEntry(mutation.id, mutation.payload as CrateEntryDraft);
+          } else if (mutation.kind === 'add-reflection') {
+            await backend.saveChildReflection(
+              mutation.id,
+              mutation.payload as Omit<Reflection, 'id' | 'createdAt'> & { assignmentId?: string }
+            );
+          } else {
+            await backend.recordAssignmentProgress(
+              String(mutation.payload.assignmentId),
+              mutation.payload.stage as 'briefing' | 'listen' | 'notice' | 'talk' | 'crate',
+              mutation.id
+            );
+          }
+          await cache.markSent(mutation.id);
+        } catch (error) {
+          await cache.markFailed(mutation.id, error instanceof Error ? error.message : String(error));
+          throw error;
+        }
+      }
+      await pullCloudChild(childId, set, useListenerCache);
+      void recordOperationalEventBestEffort({
+        eventType: 'sync', outcome: 'succeeded', reasonCode: 'none',
+        platform: APP_PLATFORM, appVersion: APP_VERSION,
+      });
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error);
+      const revoked = /no longer has access|active listener membership|required|not authorized/i.test(message);
+      const reasonCode = operationalReasonFromError(error);
+      const operationalEvent: OperationalEventPayload = {
+        eventType: 'sync',
+        outcome: revoked ? 'revoked' : reasonCode === 'network' || reasonCode === 'timeout' ? 'offline' : 'failed',
+        reasonCode,
+        platform: APP_PLATFORM,
+        appVersion: APP_VERSION,
+      };
+      const recorded = await recordOperationalEventBestEffort(operationalEvent);
+      if (!recorded && useListenerCache) {
+        await cache.enqueue({
+          id: `monitor:sync:${Math.floor(Date.now() / 300000)}`,
+          childId,
+          kind: 'operational-event',
+          payload: operationalEvent,
+          attempts: 0,
+          createdAt: new Date().toISOString(),
+          lastError: null,
+        });
+      }
+      const loaded = useListenerCache ? await loadCachedChild(childId, set, message) : false;
+      set((s) => ({
+        mode: revoked && s.mode === 'listener' ? 'revoked' : s.mode,
+        syncByChild: {
+          ...s.syncByChild,
+          [childId]: {
+            status: revoked ? 'revoked' : 'offline',
+            lastSyncedAt: s.syncByChild[childId]?.lastSyncedAt ?? null,
+            pendingCount: s.syncByChild[childId]?.pendingCount ?? 0,
+            error: loaded ? message : `No cached lessons are available. ${message}`,
+          },
+        },
+      }));
+    }
+  },
+
   async approveAndAddAssignment(draft, context) {
+    if (isSupabaseConfigured()) {
+      const child = get().children.find((item) => item.id === draft.childId);
+      if (!child) throw new Error(`Unknown child ${draft.childId}`);
+      const provisional: LessonAssignment = {
+        ...draft,
+        id: 'eligibility-preview',
+        queuePosition: 0,
+        state: 'queued',
+        contentNoteAcknowledgedAt: new Date().toISOString(),
+        approvedAt: null,
+        releasedAt: null,
+        releaseReason: null,
+        completedAt: null,
+        blockReason: null,
+        revision: 0,
+      };
+      const eligibility = resolveAssignmentEligibility(provisional, {
+        lane: child.lane,
+        installedPacks: context.installedPacks,
+        isDev: context.isDev,
+        appVersion: context.appVersion,
+      });
+      await (await getBackend()).approveAssignment({ ...draft, eligibility });
+      await get().syncChild(draft.childId);
+      return;
+    }
     await requireRepo().approveAndAdd(draft);
     await get().reconcileChild(draft.childId, context);
   },
 
   async reorderAssignment(childId, assignmentId, direction) {
+    if (isSupabaseConfigured()) {
+      await (await getBackend()).reorderAssignment(assignmentId, direction);
+      await get().syncChild(childId);
+      return;
+    }
     await requireRepo().reorderAssignment(childId, assignmentId, direction);
-    await refreshChild(childId, set);
+    await refreshFixtureChild(childId, set);
   },
 
   async reconcileChild(childId, context, options) {
+    if (isSupabaseConfigured()) {
+      const result = await (await getBackend()).reconcileActiveAssignment(childId, options?.explicitReleaseNow);
+      if (result.blockReason) {
+        void recordOperationalEventBestEffort({
+          eventType: 'blocked-release', outcome: 'blocked',
+          reasonCode: operationalReasonFromBlockReason(result.blockReason),
+          platform: APP_PLATFORM, appVersion: APP_VERSION,
+        });
+      }
+      await get().syncChild(childId);
+      return { ...result, assignments: get().assignmentsByChild[childId] ?? [] };
+    }
     const child = get().children.find((c) => c.id === childId) ?? (await requireRepo().getChild(childId));
     if (!child) throw new Error(`Unknown child ${childId}`);
     const resolver = (assignment: LessonAssignment) =>
       resolveAssignmentEligibility(assignment, { lane: child.lane, installedPacks: context.installedPacks, isDev: context.isDev, appVersion: context.appVersion });
     const result = await requireRepo().reconcile(childId, resolver, options);
-    await refreshChild(childId, set);
+    await refreshFixtureChild(childId, set);
     return result;
   },
 
   async completeAssignment(childId, assignmentId, clientMutationId, context) {
+    if (isSupabaseConfigured()) {
+      const cache = await getSyncCache();
+      await cache.enqueue({
+        id: clientMutationId,
+        childId,
+        kind: 'complete-assignment',
+        payload: { assignmentId },
+        attempts: 0,
+        createdAt: new Date().toISOString(),
+        lastError: null,
+      });
+      const current = get().assignmentsByChild[childId] ?? [];
+      const active = current.find((item) => item.id === assignmentId && item.state === 'active') ?? null;
+      if (active) {
+        const completed = { ...active, state: 'completed' as const, completedAt: new Date().toISOString(), revision: active.revision + 1 };
+        set((s) => ({
+          assignmentsByChild: {
+            ...s.assignmentsByChild,
+            [childId]: current.map((item) => (item.id === assignmentId ? completed : item)),
+          },
+          syncByChild: {
+            ...s.syncByChild,
+            [childId]: {
+              status: 'syncing',
+              lastSyncedAt: s.syncByChild[childId]?.lastSyncedAt ?? null,
+              pendingCount: (s.syncByChild[childId]?.pendingCount ?? 0) + 1,
+            },
+          },
+        }));
+        const state = get();
+        await cache.saveSnapshot({
+          childId,
+          assignments: state.assignmentsByChild[childId] ?? [],
+          crate: state.crateByChild[childId] ?? [],
+          reflections: state.reflectionsByChild[childId] ?? [],
+          syncRevision: state.children.find((item) => item.id === childId)?.syncRevision ?? 0,
+          syncedAt: state.syncByChild[childId]?.lastSyncedAt ?? null,
+        });
+      }
+      await get().syncChild(childId);
+      return { assignments: get().assignmentsByChild[childId] ?? [], completed: active };
+    }
     const result = await requireRepo().completeAssignment(assignmentId, clientMutationId);
     if (result.completed) {
       await get().reconcileChild(childId, context);
     } else {
-      await refreshChild(childId, set);
+      await refreshFixtureChild(childId, set);
     }
     return result;
   },
 
   async skipAssignment(childId, assignmentId, context) {
+    if (isSupabaseConfigured()) {
+      await (await getBackend()).transitionAssignment(assignmentId, 'skip', { continue: true });
+      await get().syncChild(childId);
+      return;
+    }
     await requireRepo().skipAssignment(assignmentId);
     await get().reconcileChild(childId, context);
   },
 
   async withdrawAssignment(childId, assignmentId, context) {
+    if (isSupabaseConfigured()) {
+      await (await getBackend()).transitionAssignment(assignmentId, 'withdraw', { continue: true });
+      await get().syncChild(childId);
+      return;
+    }
     await requireRepo().withdrawAssignment(assignmentId);
     await get().reconcileChild(childId, context);
   },
 
   async reopenAssignment(childId, assignmentId, options) {
+    if (isSupabaseConfigured()) {
+      await (await getBackend()).transitionAssignment(assignmentId, 'reopen', options);
+      await get().syncChild(childId);
+      return;
+    }
     await requireRepo().reopenAssignment(assignmentId, options);
-    await refreshChild(childId, set);
+    await refreshFixtureChild(childId, set);
   },
 
   async addChildCrateEntry(childId, draft) {
     const existing = get().crateByChild[childId] ?? (await requireRepo().listChildCrate(childId));
     if (isDuplicate(existing, draft)) return { ok: false, reason: 'duplicate' };
+    if (isSupabaseConfigured()) {
+      const optimistic = { ...draft, id: newId('crate'), addedAt: new Date().toISOString() } as CrateEntry;
+      const mutationId = newId('mut');
+      const cache = await getSyncCache();
+      await cache.enqueue({ id: mutationId, childId, kind: 'add-crate-entry', payload: draft, attempts: 0, createdAt: optimistic.addedAt, lastError: null });
+      set((s) => ({ crateByChild: { ...s.crateByChild, [childId]: [...(s.crateByChild[childId] ?? []), optimistic] } }));
+      const state = get();
+      await cache.saveSnapshot({
+        childId,
+        assignments: state.assignmentsByChild[childId] ?? [],
+        crate: state.crateByChild[childId] ?? [],
+        reflections: state.reflectionsByChild[childId] ?? [],
+        syncRevision: state.children.find((item) => item.id === childId)?.syncRevision ?? 0,
+        syncedAt: state.syncByChild[childId]?.lastSyncedAt ?? null,
+      });
+      await get().syncChild(childId);
+      return { ok: true, entry: optimistic };
+    }
     const entry = await requireRepo().addChildCrateEntry(childId, draft);
     set((s) => ({ crateByChild: { ...s.crateByChild, [childId]: [...(s.crateByChild[childId] ?? []), entry] } }));
     return { ok: true, entry };
   },
 
   async addChildReflection(childId, input) {
+    if (isSupabaseConfigured()) {
+      const reflection: Reflection = { ...input, id: newId('refl'), createdAt: new Date().toISOString() };
+      const mutationId = newId('mut');
+      const cache = await getSyncCache();
+      await cache.enqueue({ id: mutationId, childId, kind: 'add-reflection', payload: input, attempts: 0, createdAt: reflection.createdAt, lastError: null });
+      set((s) => ({ reflectionsByChild: { ...s.reflectionsByChild, [childId]: [...(s.reflectionsByChild[childId] ?? []), reflection] } }));
+      const state = get();
+      await cache.saveSnapshot({
+        childId,
+        assignments: state.assignmentsByChild[childId] ?? [],
+        crate: state.crateByChild[childId] ?? [],
+        reflections: state.reflectionsByChild[childId] ?? [],
+        syncRevision: state.children.find((item) => item.id === childId)?.syncRevision ?? 0,
+        syncedAt: state.syncByChild[childId]?.lastSyncedAt ?? null,
+      });
+      await get().syncChild(childId);
+      return reflection;
+    }
     const reflection = await requireRepo().addChildReflection(childId, input);
     set((s) => ({
       reflectionsByChild: { ...s.reflectionsByChild, [childId]: [...(s.reflectionsByChild[childId] ?? []), reflection] },
     }));
     return reflection;
+  },
+
+  async recordAssignmentProgress(childId, assignmentId, stage) {
+    if (!isSupabaseConfigured()) return;
+    const cache = await getSyncCache();
+    await cache.enqueue({
+      id: `progress:${assignmentId}:${stage}`, childId, kind: 'record-progress',
+      payload: { assignmentId, stage }, attempts: 0, createdAt: new Date().toISOString(), lastError: null,
+    });
+    await get().syncChild(childId);
+  },
+
+  async exportConnectedFamily() {
+    if (!isSupabaseConfigured()) throw new Error('Cloud export requires the connected backend.');
+    return (await getBackend()).exportConnectedFamily();
+  },
+
+  async unlinkListenerDevice() {
+    if (!isSupabaseConfigured()) return;
+    await (await getBackend()).unlinkThisDevice();
+    await (await import('../services/auth-session')).signOut();
+    const childId = get().listenerChildId;
+    if (childId) await (await getSyncCache()).clearChild(childId);
+    set({ mode: 'revoked', listenerChildId: null, listenerDeviceId: null });
+  },
+
+  async deleteConnectedFamily() {
+    if (!isSupabaseConfigured()) throw new Error('Cloud deletion requires the connected backend.');
+    await (await getBackend()).deleteFamily();
+    await (await getSyncCache()).clearAll();
+    set({
+      mode: 'unconfigured', family: null, children: [], activeChildId: null,
+      assignmentsByChild: {}, crateByChild: {}, reflectionsByChild: {}, deviceMemberships: [], syncByChild: {},
+    });
+  },
+
+  async importLocalFamily(childId, payload) {
+    if (!isSupabaseConfigured()) throw new Error('Local-family import requires the connected backend.');
+    const result = await (await getBackend()).importLocalFamily(childId, `local-family-v1:${childId}`, payload);
+    await get().syncChild(childId);
+    return result;
   },
 }));
 

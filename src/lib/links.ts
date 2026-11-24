@@ -49,6 +49,25 @@ export function isAllowedUrl(url: string, enabled: readonly Provider[] = PROVIDE
   return enabled.some((p) => ALLOWED_HOSTS[p] === parsed.hostname);
 }
 
+/**
+ * Stricter Connected Families rule: the URL must identify a recording, not a changing search page.
+ * The provider host is necessary but insufficient because every provider also hosts search results.
+ */
+export function isAllowedExactDestination(url: string, provider: Provider): boolean {
+  if (!isAllowedUrl(url, [provider])) return false;
+  const parsed = new URL(url);
+  switch (provider) {
+    case 'spotify':
+      return /^\/track\/[^/]+/.test(parsed.pathname);
+    case 'apple-music':
+      return (/\/song\//.test(parsed.pathname) || /\/album\//.test(parsed.pathname)) &&
+        (parsed.pathname.includes('/song/') || parsed.searchParams.has('i'));
+    case 'youtube-music':
+    case 'youtube':
+      return parsed.pathname === '/watch' && Boolean(parsed.searchParams.get('v'));
+  }
+}
+
 export function searchQueryFor(track: { title: string; artist: string; searchQuery?: string }): string {
   return track.searchQuery ?? `${track.title} ${track.artist}`;
 }

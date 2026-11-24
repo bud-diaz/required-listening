@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { PROVIDERS } from '../lib/links';
+import { isAllowedExactDestination, PROVIDERS } from '../lib/links';
 
 /**
  * Per-child lesson assignment state machine and auto-release selector
@@ -31,7 +31,12 @@ export const DestinationPolicy = z.discriminatedUnion('kind', [
     })
     .strict(),
   z.object({ kind: z.literal('listen-together') }).strict(),
-]);
+]).superRefine((policy, ctx) => {
+  if (policy.kind !== 'approved-exact') return;
+  if (!isAllowedExactDestination(policy.url, policy.provider)) {
+    ctx.addIssue({ code: 'custom', message: 'Exact destinations must identify one recording on the approved provider host' });
+  }
+});
 export type DestinationPolicy = z.infer<typeof DestinationPolicy>;
 
 export const RELEASE_REASONS = ['manual', 'automatic'] as const;

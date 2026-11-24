@@ -4,6 +4,7 @@ import {
   approveAndAddAssignment,
   completeAssignment,
   completedAssignmentsFor,
+  DestinationPolicy,
   evaluateEligibility,
   type LessonAssignment,
   queuedAssignmentsFor,
@@ -15,6 +16,39 @@ import {
   withdrawAssignment,
   type EligibilityContext,
 } from '../src/domain/assignments';
+
+describe('DestinationPolicy exact recording safety', () => {
+  it('accepts canonical recording URLs for every supported provider', () => {
+    const urls = [
+      ['spotify', 'https://open.spotify.com/track/abc123'],
+      ['apple-music', 'https://music.apple.com/us/album/example/123?i=456'],
+      ['youtube-music', 'https://music.youtube.com/watch?v=abc123'],
+      ['youtube', 'https://www.youtube.com/watch?v=abc123'],
+    ] as const;
+    for (const [provider, url] of urls) {
+      expect(DestinationPolicy.safeParse({
+        kind: 'approved-exact', provider, url, trackLabel: 'Track (clean)',
+        approvedAt: new Date().toISOString(), approvedBy: 'caregiver',
+      }).success).toBe(true);
+    }
+  });
+
+  it('rejects search pages, mismatched provider hosts, custom schemes, and unrelated hosts', () => {
+    const urls = [
+      ['spotify', 'https://open.spotify.com/search/example'],
+      ['youtube', 'https://www.youtube.com/results?search_query=example'],
+      ['spotify', 'https://music.apple.com/us/album/example/123?i=456'],
+      ['spotify', 'spotify://track/abc123'],
+      ['youtube', 'https://example.com/watch?v=abc123'],
+    ] as const;
+    for (const [provider, url] of urls) {
+      expect(DestinationPolicy.safeParse({
+        kind: 'approved-exact', provider, url, trackLabel: 'Track',
+        approvedAt: new Date().toISOString(), approvedBy: 'caregiver',
+      }).success).toBe(false);
+    }
+  });
+});
 
 const ELIGIBLE: EligibilityContext = {
   contentExists: true,
