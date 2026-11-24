@@ -23,17 +23,54 @@ standalone test), to be bundled into further packs the same way Pack 01 and Pack
 Unverified tracks publish only behind a repeated parent-preview requirement.
 The app display name is **Listening Required**; the book/curriculum title remains *Required Listening*.
 Phase 0 (product, rights and safety decisions) and the byline are still open and need the author.
-**Connected Families: Phase 0 is resolved; Phase 1 (local-only domain model) is starting.** The plan
-keeps one app and preserves the current account-free local mode while adding authenticated Grown-up
-and child-scoped Listener modes, two-device pairing, per-child approved queues, exactly one active
-lesson, completed lessons and crate, an optional default-off automatic release setting enforced by an
-idempotent server transaction, and release-blocking cross-OS support in both iOS caregiver → Android
-listener and Android caregiver → iOS listener directions.
+**Connected Families: Phase 0 is resolved and Phase 1 (local-only domain model, repository, store,
+and route shells) is implemented and verified in-browser.** The plan keeps one app and preserves the
+current account-free local mode while adding authenticated Grown-up and child-scoped Listener modes,
+two-device pairing, per-child approved queues, exactly one active lesson, completed lessons and crate,
+an optional default-off automatic release setting enforced by an idempotent server transaction, and
+release-blocking cross-OS support in both iOS caregiver → Android listener and Android caregiver → iOS
+listener directions.
 See `docs/CONNECTED_FAMILIES_PLAN.md` for the full plan and `docs/CONNECTED_FAMILIES_PHASE0.md` for
 the resolved audience/age floor, reflection-visibility default, caregiver recovery method, retention
 period, support contact, feature-flag mechanism, and threat model. Phase 2's real backend/auth/pairing
 still needs a qualified privacy/store review against the actual schema before it ships — Phase 0 here
-is a design-time decision record, not that review. No cloud child data exists yet.
+is a design-time decision record, not that review. **No cloud child data or backend exists yet** —
+everything below is local/in-memory only, scoped to one app process.
+Implemented: `src/domain/connected-family.ts` (roles, device mode, child profile, device membership,
+pairing-challenge lifecycle with expiry/rate-limit/claim/approve), `src/domain/assignments.ts` (the
+full `queued/active/completed/skipped/withdrawn` state machine, the pure auto-release reconciliation
+selector mirroring the planned `reconcile_active_assignment`/`complete_assignment` transactions,
+idempotent completion via a mutation-id set, and `resolveListenerAssignmentAccess` guarding listener
+direct/notification links), `src/domain/assignment-content.ts` (eligibility/content lookup against
+the real catalog), `src/domain/capabilities.ts` (threaded into `LessonFlow` as an optional prop so
+Listener mode can't open an unapproved provider destination), an in-memory
+`ConnectedFamilyRepository`, and `useConnectedFamilyStore`. Route shells: `/connect` and
+`/connect/pair` (opt-in entry from Grown-up Settings, plus a one-device demo of the pairing
+lifecycle — generate code → claim → explicit caregiver approval, since there's no second physical
+device or Universal Links yet), `/caregiver/children` (+ `[childId]`, `queue`, `devices`, `preview`),
+and `/listener/(tabs)` (Now/Completed/My Crate) plus `/listener/lesson/[assignmentId]` for guarded
+direct links. New assignments default to a "listen together" destination; approving an exact provider
+link is deferred to Phase 3 per the plan.
+**Verified by actually running the app in a browser**, not just typecheck/lint/tests: full
+caregiver→pairing→listener flow (create family/child, approve a lesson, manual release, auto-release
+toggle-then-approve releasing immediately, pairing wrong-code/retry/approve, listener completing a
+lesson, Completed-tab replay, crate add). This found and fixed two real bugs: an Expo Router route
+collision (`[childId].tsx` beside a `[childId]/` directory caused an infinite remount loop) and
+unstable zustand selectors (`?? []` fresh-array fallbacks broke `useSyncExternalStore`'s equality
+check, same failure mode) — both are exactly the kind of bug `npx tsc`/`expo lint`/`vitest` cannot
+catch. Also found and fixed a correctness gap against the plan: `setAutoRelease`,
+`approveAndAddAssignment`, `skipAssignment`, and `withdrawAssignment` now all trigger reconciliation
+afterward (previously only `completeAssignment` did), matching the plan's full trigger list for
+`reconcile_active_assignment`.
+69 new tests across `tests/assignments.test.ts` (45), `tests/connected-family.test.ts` (12),
+`tests/connected-family-repository.test.ts` (6), and `tests/connected-family-store.test.ts` (6) —
+272 total, up from 203 pre-Connected-Families; `npx tsc --noEmit`, `npx expo lint`, and both web/iOS
+`expo export` all pass with the new routes bundled in.
+Not yet built: Phase 2's Supabase backend, real auth, RLS, cross-device Universal Links, the
+exact-destination approval UI, and the full `LessonFlow` reuse for Listener mode (Listener currently
+renders lesson content read-only via a separate `AssignmentLessonCard`, not the shared `LessonFlow`
+component, since wiring `LessonFlow`'s local-family-coupled reflection/explored-state logic through a
+child-scoped data source is a larger refactor than Phase 1's scope — flagged for Phase 3).
 **Lesson Packs Phase 2 is complete and live in production.** Pack 01 — The Soul Foundation bundles
 its five requested units (per `docs/req_packs.md`); Pack 02 — The New Wave bundles catalog-drafts
 units 11–15 (Drake, Future, The Weeknd, Young Thug, Wale) in their existing catalog order — its
@@ -285,44 +322,55 @@ approval separately from their overall unit review; their app-specific Notice/Ta
 
 ## Next step
 
-**Lesson Packs Phase 2 is fully closed. Connected Families Phase 0 is resolved; Phase 1 (local-only
-domain model) is in progress. Reminder and accessibility verification remain required.**
+**Lesson Packs Phase 2 is fully closed. Connected Families Phase 0 and Phase 1 (local-only domain
+model, fixture repository, store, route shells) are both done and verified in-browser. Phase 2
+(Supabase backend/auth/pairing) has not been started. Reminder and accessibility verification remain
+required.**
 
 1. ~~Review `docs/CONNECTED_FAMILIES_PLAN.md` Phase 0...~~ — done 2026-11-24, see
    `docs/CONNECTED_FAMILIES_PHASE0.md`. Do not create cloud child data before Phase 2's privacy/store
    review.
-2. Build the Phase 1 local-only Connected Families slice: assignment schemas/state machine, protected
-   caregiver/listener shells, fixture repository, and exhaustive auto-release tests. Do not add a
-   backend until the role/capability and release invariants pass locally.
-3. Build a fresh native development client containing `expo-notifications`; on-device, verify the
+2. ~~Build the Phase 1 local-only Connected Families slice...~~ — done 2026-11-24: assignment
+   state machine, pairing lifecycle, protected caregiver/listener route shells, in-memory fixture
+   repository/store, and 69 new tests, with two bugs (an Expo Router route collision and unstable
+   zustand selectors) found and fixed by actually running the app in a browser. Do not add a real
+   backend until Phase 2's privacy/store review is complete — see item 1.
+3. Start Phase 2 when ready: Supabase local dev config, committed migrations, caregiver/anonymous-
+   listener auth, the real schema from `CONNECTED_FAMILIES_PLAN.md`'s "Proposed server schema" table,
+   RLS policies with cross-family/cross-child pgTAP tests, and real QR/manual pairing. Also worth
+   doing in Phase 1's remaining local scope first: the exact-destination approval UI (currently every
+   new assignment defaults to "listen together"), and deciding whether Listener mode should reuse the
+   shared `LessonFlow` component (via a child-scoped data-source abstraction) instead of the separate
+   `AssignmentLessonCard` read-only view built this session.
+4. Build a fresh native development client containing `expo-notifications`; on-device, verify the
    post-first-lesson permission grant/denial flows, weekday/time schedule replacement, foreground
    banner, 24-hour device-local inactivity notification, cold-start/deep-link routing, disable/delete
    cancellation, and Dynamic Type/VoiceOver on the reminder controls. The previously installed
    development client does not contain this module.
-4. ~~Editorially review Pack 1 and Pack 2's source units~~ — done 2026-11-18: bud-diaz approved all
+5. ~~Editorially review Pack 1 and Pack 2's source units~~ — done 2026-11-18: bud-diaz approved all
    10 source units (Al Green, Teddy Pendergrass, Ronald Isley, Frankie Beverly & Maze, Chaka Khan,
    Drake, Future, The Weeknd, Young Thug, Wale). Both packs' own `review.status` is `approved`.
-5. ~~Deploy to paperweighthq.com~~ — done 2026-11-18: `catalog.v1.json` and both pack manifests are
+6. ~~Deploy to paperweighthq.com~~ — done 2026-11-18: `catalog.v1.json` and both pack manifests are
    live at `/required-listening/packs/...` (hosted on the `paperweight-systems-web` Vercel project via
    [PR #17](https://github.com/bud-diaz/paperweight-systems-web/pull/17) and
    [PR #18](https://github.com/bud-diaz/paperweight-systems-web/pull/18)), with `developmentOnly:
    false` and `review.status: approved`.
-6. ~~Test both packs' production download path on-device~~ — done 2026-11-20 on "CJ's iPhone 2" with
+7. ~~Test both packs' production download path on-device~~ — done 2026-11-20 on "CJ's iPhone 2" with
    a fresh EAS development build containing `expo-crypto`/`expo-file-system`: fresh install (both
    packs), offline launch, a failed download classified retryable and recovered via Retry, and
    removal/reinstall reconnecting prior explored/reflection state. Update-replacement wasn't
    exercised (neither pack has a v2 yet) — verify it the first time either pack actually ships one.
-7. Continue bundling the remaining 50 catalog-drafts units (`docs/UNIT_CATALOG_IMPORT.md`) into further
+8. Continue bundling the remaining 50 catalog-drafts units (`docs/UNIT_CATALOG_IMPORT.md`) into further
    packs the same way, rather than re-adding them to `RAW_UNITS`; do not approve a unit until its
    lesson prompts and provider-version notes are reviewed.
-8. Run VoiceOver, Dynamic Type, provider hand-off (including separate YouTube and YouTube Music
+9. Run VoiceOver, Dynamic Type, provider hand-off (including separate YouTube and YouTube Music
    choices), Home route swiping, the Field Manual and unit briefing gates, Final Project flow, Talk
    keyboard clearance, persistence, destructive-data checks, and the About icon-button rows at the
    320px minimum width on the registered iPhone.
-9. Review remaining track spelling, search metadata, and safety lanes. Keep unverified tracks under
+10. Review remaining track spelling, search metadata, and safety lanes. Keep unverified tracks under
    the caregiver-preview policy; this audit no longer blocks approved units from publishing.
-10. Decide the byline (see Open decisions) whenever convenient — it doesn't block curriculum use.
-11. A `.github/workflows/release-app-store.yml` (EAS Build + Submit, modeled on modebi's App Store
+11. Decide the byline (see Open decisions) whenever convenient — it doesn't block curriculum use.
+12. A `.github/workflows/release-app-store.yml` (EAS Build + Submit, modeled on modebi's App Store
    release action) was added 2026-11-20 but hasn't been run — it needs `EXPO_TOKEN`,
    `ASC_API_KEY_ID`, `ASC_API_ISSUER_ID`, and `ASC_API_KEY_P8_BASE64` set as repo secrets first (the
    last three may be reusable from modebi's, since both apps share Apple team `6PA43G2WVX`), and an
@@ -334,6 +382,21 @@ domain model) is in progress. Reminder and accessibility verification remain req
 
 Newest first. One line per commit: date, short hash once known, what changed.
 
+- 2026-11-24: Implemented Connected Families Phase 1 end to end: assignment state machine
+  (`queued/active/completed/skipped/withdrawn`), pure auto-release reconciliation and idempotent
+  completion mirroring the planned server transactions, pairing-challenge lifecycle (expiry, rate
+  limit, claim, explicit caregiver approval), an in-memory `ConnectedFamilyRepository` and
+  `useConnectedFamilyStore`, a `LessonCapabilities` object threaded into `LessonFlow`, and route
+  shells for `/connect`, `/connect/pair`, `/caregiver/children` (+ child detail/queue/devices/preview),
+  and `/listener/(tabs)` (Now/Completed/My Crate) plus a guarded `/listener/lesson/[assignmentId]`
+  direct-link route. Added 69 tests (272 total). Then actually ran the app in a browser end to end
+  (family/child creation, approve+release, auto-release, pairing including a wrong-code retry,
+  listener completion, crate add) and found two real bugs neither typecheck/lint/tests caught: an
+  Expo Router file+folder route collision causing an infinite remount loop, and unstable zustand
+  selectors (`?? []` fresh-array fallbacks) breaking `useSyncExternalStore`'s equality check the same
+  way. Fixed both, plus a correctness gap where only `completeAssignment` triggered reconciliation —
+  `setAutoRelease`, `approveAndAddAssignment`, `skipAssignment`, and `withdrawAssignment` now do too,
+  matching the plan's full trigger list. Re-verified the fixed flow in-browser before committing.
 - 2026-11-24: Resolved Connected Families Phase 0 with the author: caregiver-directed audience with no
   child age floor, family-visible reflections for v1, email-OTP-only caregiver recovery, immediate
   hard delete on family deletion, a support contact, a server-read `feature_flags` kill-switch
