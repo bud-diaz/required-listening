@@ -11,9 +11,9 @@ on conflict (id) do nothing;
 insert into connected_families.families (id, created_by) values
   ('52000000-0000-0000-0000-000000000001', '51000000-0000-0000-0000-000000000001'),
   ('52000000-0000-0000-0000-000000000002', '51000000-0000-0000-0000-000000000003');
-insert into connected_families.family_members (family_id, auth_user_id) values
-  ('52000000-0000-0000-0000-000000000001', '51000000-0000-0000-0000-000000000001'),
-  ('52000000-0000-0000-0000-000000000002', '51000000-0000-0000-0000-000000000003');
+insert into connected_families.family_members (family_id, auth_user_id, role) values
+  ('52000000-0000-0000-0000-000000000001', '51000000-0000-0000-0000-000000000001', 'owner'),
+  ('52000000-0000-0000-0000-000000000002', '51000000-0000-0000-0000-000000000003', 'owner');
 insert into connected_families.children (id, family_id, nickname, avatar, lane, providers) values
   ('53000000-0000-0000-0000-000000000001', '52000000-0000-0000-0000-000000000001', 'Private A', 'A', 'guided', array['spotify']),
   ('53000000-0000-0000-0000-000000000002', '52000000-0000-0000-0000-000000000002', 'Private B', 'B', 'guided', array['spotify']);

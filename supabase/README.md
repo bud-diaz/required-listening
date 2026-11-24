@@ -56,6 +56,11 @@ this project's own migrations (it modifies another app's function).
   outcomes. It has no free-form payload/message column, no client read/direct-write grant, five-minute
   duplicate suppression, family-delete cascade, and a service-role 30-day cleanup RPC. See
   `docs/CONNECTED_FAMILIES_PILOT_RUNBOOK.md` before querying it.
+- `family_invitations`: Phase 6 multi-caregiver invitations. `family_members.role` is now
+  `'owner' | 'caregiver'` (a partial unique index enforces exactly one owner per family at all
+  times); only the owner may invite, revoke an invitation, remove a caregiver, transfer ownership,
+  or delete the family. Every caregiver has equal day-to-day power over every child. See "Multi-
+  caregiver RPCs" below.
 
 ## Pairing RPCs
 
@@ -81,9 +86,31 @@ anything real, so `signInWithOtp` fails immediately — configure real SMTP, or 
 to test it), and QR **scanning** specifically (needs a fresh native build + a real camera; QR
 **generation** is plain SVG and works in the web preview).
 
+## Multi-caregiver RPCs (Phase 6)
+
+`create_family_invitation` (owner only; replaces any still-pending invitation to the same email),
+`revoke_family_invitation` (owner only), `my_pending_invitations` (what a newly-signed-in caregiver
+sees before deciding whether to create their own family — scoped to their own verified email via
+`current_user_email()`), `accept_family_invitation` (fails if the caller already belongs to a
+family, if the invitation doesn't match their email, or if they're anonymous), `list_family_caregivers`
+(any caregiver can see the roster, including fellow caregivers' emails), `remove_caregiver` (owner
+only, can't remove themselves), `transfer_family_ownership` (owner only, target must already be an
+accepted caregiver), `leave_family` (non-owner only — the owner must transfer first). `create_family`
+and `delete_family` were updated in this migration too: the former now rejects an anonymous caller
+outright (`assert_not_anonymous()` — "never let a child-device identity promote itself" is a plan
+invariant, not just an invitation-acceptance rule), and the latter now requires the owner role.
+
+Verified end to end against the live instance (`supabase/tests/connected_multi_caregiver.sql`):
+invite → a stranger can't even SELECT the invitation row (RLS hides it, not just a permission
+error) → a stranger or an anonymous identity who somehow learned the id still can't accept it →
+the genuinely invited caregiver accepts and immediately has equal access to every existing child →
+a non-owner caregiver is rejected for invite/remove/delete → ownership transfer flips exactly one
+owner at a time → the demoted former owner can leave → the new owner cannot leave without
+transferring first.
+
 ## Connected Families database tests
 
-After applying all migrations, run both rollback-only suites:
+After applying all migrations, run all four rollback-only suites:
 
 ```bash
 docker exec -i supabase-db psql -U postgres -d postgres -v ON_ERROR_STOP=1 \
@@ -92,6 +119,8 @@ docker exec -i supabase-db psql -U postgres -d postgres -v ON_ERROR_STOP=1 \
   < supabase/tests/connected_content_transactions.sql
 docker exec -i supabase-db psql -U postgres -d postgres -v ON_ERROR_STOP=1 \
   < supabase/tests/connected_pilot_hardening.sql
+docker exec -i supabase-db psql -U postgres -d postgres -v ON_ERROR_STOP=1 \
+  < supabase/tests/connected_multi_caregiver.sql
 ```
 
 The first proves RLS/constraints/RPC-only grants and safe `SECURITY DEFINER` search paths. The second
@@ -100,5 +129,6 @@ isolation, manual release, idempotent completion, exactly-one automatic release,
 crate/reflection/progress mutations, direct-write denial, and idempotent local-family import. It
 also proves that approval triggers immediate activation when automatic release is already enabled.
 The Phase 5 suite proves monitoring sanitization and write-only client access, cross-family isolation,
-revoked-device denial, hard-deletion cascades, and server enforcement of both kill switches. Every
+revoked-device denial, hard-deletion cascades, and server enforcement of both kill switches. The
+Phase 6 suite proves the full multi-caregiver lifecycle — see "Multi-caregiver RPCs" above. Every
 suite rolls its entire fixture back.
