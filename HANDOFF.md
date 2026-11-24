@@ -23,115 +23,49 @@ standalone test), to be bundled into further packs the same way Pack 01 and Pack
 Unverified tracks publish only behind a repeated parent-preview requirement.
 The app display name is **Listening Required**; the book/curriculum title remains *Required Listening*.
 Phase 0 (product, rights and safety decisions) and the byline are still open and need the author.
-**Connected Families: Phase 0 is resolved and Phase 1 (local-only domain model, repository, store,
-and route shells) is implemented and verified in-browser.** The plan keeps one app and preserves the
-current account-free local mode while adding authenticated Grown-up and child-scoped Listener modes,
-two-device pairing, per-child approved queues, exactly one active lesson, completed lessons and crate,
-an optional default-off automatic release setting enforced by an idempotent server transaction, and
-release-blocking cross-OS support in both iOS caregiver → Android listener and Android caregiver → iOS
-listener directions.
-See `docs/CONNECTED_FAMILIES_PLAN.md` for the full plan and `docs/CONNECTED_FAMILIES_PHASE0.md` for
-the resolved audience/age floor, reflection-visibility default, caregiver recovery method, retention
-period, support contact, feature-flag mechanism, and threat model. Phase 2's real backend/auth/pairing
-still needs a qualified privacy/store review against the actual schema before it ships — Phase 0 here
-is a design-time decision record, not that review. **No cloud child data or backend exists yet** —
-everything below is local/in-memory only, scoped to one app process.
-Implemented: `src/domain/connected-family.ts` (roles, device mode, child profile, device membership,
-pairing-challenge lifecycle with expiry/rate-limit/claim/approve), `src/domain/assignments.ts` (the
-full `queued/active/completed/skipped/withdrawn` state machine, the pure auto-release reconciliation
-selector mirroring the planned `reconcile_active_assignment`/`complete_assignment` transactions,
-idempotent completion via a mutation-id set, and `resolveListenerAssignmentAccess` guarding listener
-direct/notification links), `src/domain/assignment-content.ts` (eligibility/content lookup against
-the real catalog), `src/domain/capabilities.ts` (threaded into `LessonFlow` as an optional prop so
-Listener mode can't open an unapproved provider destination), an in-memory
-`ConnectedFamilyRepository`, and `useConnectedFamilyStore`. Route shells: `/connect` and
-`/connect/pair` (opt-in entry from Grown-up Settings, plus a one-device demo of the pairing
-lifecycle — generate code → claim → explicit caregiver approval, since there's no second physical
-device or Universal Links yet), `/caregiver/children` (+ `[childId]`, `queue`, `devices`, `preview`),
-and `/listener/(tabs)` (Now/Completed/My Crate) plus `/listener/lesson/[assignmentId]` for guarded
-direct links. New assignments default to a "listen together" destination; approving an exact provider
-link is deferred to Phase 3 per the plan.
-**Verified by actually running the app in a browser**, not just typecheck/lint/tests: full
-caregiver→pairing→listener flow (create family/child, approve a lesson, manual release, auto-release
-toggle-then-approve releasing immediately, pairing wrong-code/retry/approve, listener completing a
-lesson, Completed-tab replay, crate add). This found and fixed two real bugs: an Expo Router route
-collision (`[childId].tsx` beside a `[childId]/` directory caused an infinite remount loop) and
-unstable zustand selectors (`?? []` fresh-array fallbacks broke `useSyncExternalStore`'s equality
-check, same failure mode) — both are exactly the kind of bug `npx tsc`/`expo lint`/`vitest` cannot
-catch. Also found and fixed a correctness gap against the plan: `setAutoRelease`,
-`approveAndAddAssignment`, `skipAssignment`, and `withdrawAssignment` now all trigger reconciliation
-afterward (previously only `completeAssignment` did), matching the plan's full trigger list for
-`reconcile_active_assignment`.
-69 new tests across `tests/assignments.test.ts` (45), `tests/connected-family.test.ts` (12),
-`tests/connected-family-repository.test.ts` (6), and `tests/connected-family-store.test.ts` (6) —
-272 total, up from 203 pre-Connected-Families; `npx tsc --noEmit`, `npx expo lint`, and both web/iOS
-`expo export` all pass with the new routes bundled in.
-Not yet built from Phase 1: cross-device Universal Links, the exact-destination approval UI, and
-the full `LessonFlow` reuse for Listener mode (Listener currently renders lesson content read-only
-via a separate `AssignmentLessonCard`, not the shared `LessonFlow` component, since wiring
-`LessonFlow`'s local-family-coupled reflection/explored-state logic through a child-scoped data
-source is a larger refactor than Phase 1's scope — flagged for Phase 3).
+**Connected Families Phases 0–4 and Phase 5's in-repository hardening are implemented in code.** The account-free local mode remains
+intact, while configured builds now use the real Supabase backend for caregiver auth, anonymous
+listener identities, pairing, per-child assignments, queue ordering, manual/automatic release,
+progress, completion, crate entries, family-visible reflections, import/export/delete, device
+revocation and listener unlink. `src/stores/connected-family-store.ts` retains the Phase 1 in-memory
+fixture only when Supabase is not configured.
 
-**Phase 2 (real Supabase backend, auth, and QR pairing) is now live against the user's local
-self-hosted Supabase instance** (`/home/bud/supabase`, the official self-host docker-compose stack —
-not a per-project `supabase start`). Scope was deliberately narrowed to match the plan's own Phase
-2/3 split: family/child/device-membership/pairing are fully real; assignments/crate/reflections
-stay on the Phase 1 in-memory fixture until Phase 3 wires their sync (see `supabase/README.md`).
-- **Schema**: a dedicated `connected_families` Postgres schema (not `public`), so it coexists safely
-  with whatever other apps already use this shared instance. Six migrations under
-  `supabase/migrations/` (no Supabase CLI involved — applied directly via `docker exec supabase-db
-  psql`): the full proposed table set, RLS policies on every table (separate select/insert/update/
-  delete policies, a partial unique index enforcing one active assignment per child), and RPCs for
-  family creation/deletion and the complete pairing lifecycle (create/claim-by-id/claim-by-code/
-  approve/reject/cancel/revoke/cleanup).
-- **Two real cross-instance issues found and fixed**, not just my own code: (1) enabling anonymous
-  auth (`ENABLE_ANONYMOUS_USERS=true`, needed for listener-device identities) is a global GoTrue
-  setting on this shared instance, confirmed with the user before flipping it; (2) an unrelated
-  app's existing `public.handle_new_user()` trigger inserted into its own `profiles` table (NOT NULL
-  email) on every new `auth.users` row, which broke anonymous sign-in — patched to skip emailless
-  users, confirmed with the user first since it touches another project's function.
-- **A real secret-exposure incident**: an early `sed` edit to the shared instance's `.env` triggered
-  the harness's own "file changed externally" notification, which dumped the *entire* file —
-  including `POSTGRES_PASSWORD`, `JWT_SECRET`, `SERVICE_ROLE_KEY`, the private EC signing key, and
-  several other secrets — into this session's context/transcript. Flagged to the user immediately;
-  they chose to continue without rotating (local-only instance). Consider rotating
-  (`utils/generate-keys.sh` / `utils/add-new-auth-keys.sh` in `/home/bud/supabase`, then `docker
-  compose up -d`) if this transcript is stored anywhere that's a concern.
-- **Client**: `@supabase/supabase-js`, `react-native-url-polyfill`, `expo-secure-store` (session
-  storage, chunked — see `src/data/secure-store-adapter.ts` — since a session can exceed one
-  Keychain entry's safe size), `react-native-svg` + `react-native-qrcode-svg` (QR generation),
-  `expo-camera` (QR scanning). `EXPO_PUBLIC_SUPABASE_URL`/`EXPO_PUBLIC_SUPABASE_ANON_KEY` live in
-  `.env` (gitignored; `.env.example` has placeholders) and are safe to ship (publishable anon key).
-  `src/stores/connected-family-store.ts` branches on whether those env vars are present: real
-  backend (`src/services/connected-family-backend.ts`) when configured, Phase 1 fixture otherwise
-  (`vitest` never sets them, so all 272 existing tests kept passing unmodified) — and the backend
-  module is imported *dynamically* inside the store, not statically, because a static import
-  transitively pulls in `react-native`/`expo-secure-store`, which breaks under Vitest's plain-node
-  environment (Flow syntax it can't parse). Caregiver auth is email OTP
-  (`src/app/connect/sign-in.tsx`); listener auth is anonymous sign-in, triggered automatically on
-  first claim attempt.
-- **Real QR pairing**: `/connect/pair` (caregiver: pick a child, generate a code, see it rendered as
-  both text and a QR via `react-native-qrcode-svg`, poll the challenge's status every 2.5s, approve/
-  reject once claimed) and `/connect/join` (listener: scan via `expo-camera`'s `CameraView` or type
-  the code by hand, claim by code alone — no challenge UUID needed, since `claim_pairing_challenge_by_code`
-  looks it up by hash — then "I've been approved, continue" re-discovers its own child binding via
-  `my_active_device_membership()` rather than trusting anything client-side).
-- **Verified against the live instance**, not a mock: two separate Supabase sessions (one real
-  email+password-authenticated caregiver standing in for OTP, one genuinely anonymous listener)
-  exercised family/child creation, cross-family RLS isolation (0 rows, confirmed by also checking
-  the DB directly — an RLS-blocked UPDATE returns success with 0 rows affected, not a thrown error,
-  which the first test run surfaced as a false "bug"), pairing by both challenge-id and by-code,
-  wrong-code/rate-limit/expiry/reuse-after-approval paths, device approval, and revocation. In the
-  browser: `/connect` correctly reports "Backed by your Supabase project," `/connect/sign-in`
-  surfaces a clear error instead of hanging (this instance's SMTP isn't wired to anything real),
-  `/connect/join`'s anonymous sign-in and wrong-code error path both ran for real (confirmed 3 real
-  anonymous `auth.users` rows afterward), and `/connect/pair`'s non-caregiver guard renders
-  correctly.
-- **Not verified this session** (both require things outside this sandbox, flagged the same way
-  prior native-only features were): the caregiver email-OTP screen end-to-end (needs real SMTP or a
-  local mail-catcher — this instance has neither configured), and QR **scanning** specifically
-  (needs a fresh native build and a real camera; QR *generation* is plain SVG/web-safe and was
-  confirmed to bundle and the scan-permission gate to render without crashing).
+The server authority is migration `supabase/migrations/0007_connected_content_sync.sql`: connected
+content writes are RPC-only; transactions lock the child, enforce the one-active-assignment invariant,
+reconcile auto-release, validate the pinned eligibility/destination contract, record idempotent
+mutation receipts, bump sync revisions and emit audit events. SQL contract and transaction suites
+under `supabase/tests/` pass against the live local `supabase-db`, including replayed completion,
+sibling-child RLS isolation, denied direct writes, and idempotent crate/reflection/progress/import.
+The server-side pairing and auto-release kill switches are also enforced by RPCs.
+
+The client now has a native SQLite cache and ordered outbox (with an in-memory web implementation),
+uploads stable mutation IDs before pulling authoritative state, reports pending/offline work honestly,
+syncs when Listener returns to the foreground, and drops to revoked mode when membership disappears.
+Grown-up queue controls cover core and installed-pack lessons, exact canonical provider URLs or
+listen-together, reorder/release/skip/withdraw/reopen, and a confirmation naming the lesson that an
+auto-release toggle will activate. Listener routes expose only active/completed assignments plus the
+child's crate, save stage progress and family-visible reflections, and keep provider access behind the
+approved exact destination. Local-family import previews its scope and uses an idempotency key.
+
+Pairing QR codes now carry an OS-neutral HTTPS link and `/connect/join` accepts its code query.
+`app.json` registers the corresponding iOS Associated Domain and verified Android App Link; the
+website-side AASA and `assetlinks.json` deployment requirements are documented in
+`docs/CONNECTED_FAMILIES_LINK_ASSOCIATION.md`. Those website files, a fresh native build, live
+email-OTP/camera checks, offline restart/reconnect QA, accessibility, privacy/store review, and the
+two-physical-device iOS↔Android matrix remain release acceptance gates. They are not code-completion
+claims. Phase 5 adds migration 0008's allow-listed operational monitoring, an adversarial SQL suite
+for monitoring/RLS/revocation/deletion/kill switches, accessibility headings and pairing labels,
+keyboard avoidance, motion-free pressed feedback, and
+`docs/CONNECTED_FAMILIES_PILOT_RUNBOOK.md`. Remote notifications remain deliberately off because
+foreground sync is sufficient and no pilot evidence justifies the additional token/credential surface.
+Phase 5's external exit (privacy review, trusted-family pilot, physical cross-OS matrix, real deletion
+check and isolated backup/restore drill) is not signed off. Phase 6's multi-caregiver ownership/
+invitation model remains deferred until after the pilot.
+
+The earlier shared-Supabase caveats still apply: anonymous auth was enabled globally; an unrelated
+`public.handle_new_user()` trigger was patched to ignore emailless users; and a harness notification
+exposed the shared instance's `.env` secrets in the session transcript. The user chose not to rotate
+the local-only instance, but rotation remains prudent if that transcript is retained.
 **Lesson Packs Phase 2 is complete and live in production.** Pack 01 — The Soul Foundation bundles
 its five requested units (per `docs/req_packs.md`); Pack 02 — The New Wave bundles catalog-drafts
 units 11–15 (Drake, Future, The Weeknd, Young Thug, Wale) in their existing catalog order — its
@@ -383,9 +317,8 @@ approval separately from their overall unit review; their app-specific Notice/Ta
 
 ## Next step
 
-**Lesson Packs Phase 2 is fully closed. Connected Families Phase 0, Phase 1, and the core of Phase 2
-(real Supabase backend, auth, RLS, and QR/manual pairing) are done and verified against the user's
-live local instance. Reminder and accessibility verification remain required.**
+**Lesson Packs Phase 2 is fully closed. Connected Families Phases 0–4 and Phase 5's repository work
+are code-complete; the next Connected Families work is physical/policy pilot acceptance.**
 
 1. ~~Review `docs/CONNECTED_FAMILIES_PLAN.md` Phase 0...~~ — done 2026-11-24, see
    `docs/CONNECTED_FAMILIES_PHASE0.md`.
@@ -393,30 +326,23 @@ live local instance. Reminder and accessibility verification remain required.**
    state machine, pairing lifecycle, protected caregiver/listener route shells, in-memory fixture
    repository/store, and 69 new tests, with two bugs (an Expo Router route collision and unstable
    zustand selectors) found and fixed by actually running the app in a browser.
-3. ~~Start Phase 2: Supabase schema/RLS/RPCs, caregiver/anonymous-listener auth, real QR/manual
-   pairing~~ — done 2026-11-24 against `/home/bud/supabase` (the user's shared self-hosted instance);
-   see `supabase/README.md` and this file's Current State for what was built, two cross-project
-   issues found and fixed, and a secret-exposure incident disclosed to the user. Scoped narrowly to
-   family/child/device/pairing per the plan's own Phase 2/3 split — explicitly not done yet:
-   - Caregiver email-OTP screen hasn't been verified end-to-end (needs real SMTP or a mail-catcher
-     on the user's Supabase instance; the user chose to verify this themselves rather than have a
-     local mail-catcher added this session).
-   - QR **scanning** needs a fresh native development client (`expo-camera` is a new native module)
-     and a real camera to verify on-device; QR *generation* is confirmed working (web-safe SVG).
-   - Assignments/crate/reflections are still Phase 1's in-memory fixture, not synced through the
-     new `lesson_assignments`/`crate_entries`/`reflections` tables (schema + RLS exist; no RPCs or
-     client wiring yet) — that, plus `reconcile_active_assignment`/`complete_assignment` as real
-     Postgres transactions, is Phase 3/4 per the plan.
-   - The exact-destination approval UI (every new assignment still defaults to "listen together"),
-     and whether Listener mode should reuse the shared `LessonFlow` component instead of the
-     separate `AssignmentLessonCard` read-only view, remain open per the Phase 1 note below.
-   - A qualified privacy/store review hasn't happened — required before marketing this or treating
-     it as collecting real child-linked data, per `docs/CONNECTED_FAMILIES_PHASE0.md`.
-4. Build a fresh native development client containing `expo-notifications`; on-device, verify the
-   post-first-lesson permission grant/denial flows, weekday/time schedule replacement, foreground
-   banner, 24-hour device-local inactivity notification, cold-start/deep-link routing, disable/delete
-   cancellation, and Dynamic Type/VoiceOver on the reminder controls. The previously installed
-   development client does not contain this module.
+3. ~~Implement Phases 2–4: backend/RLS/pairing plus server-authoritative connected content and
+   offline sync~~ — done 2026-11-24. Locked, idempotent RPCs now own assignment/release/completion/
+   progress/crate/reflection/import state; the app uses SQLite cache + outbox and the real backend;
+   exact-destination approval, listener reflection/progress, installed-pack assignments, export,
+   delete and unlink are wired. SQL contract/transaction tests pass against the live local database.
+4. Complete Connected Families release acceptance:
+   - deploy the AASA and `assetlinks.json` files described in
+     `docs/CONNECTED_FAMILIES_LINK_ASSOCIATION.md` with the production Android signing fingerprint;
+   - produce a fresh native development/release build containing the current native modules and link
+     configuration, then verify caregiver email OTP and real-camera QR scanning;
+   - test offline completion/reflection/crate/progress through app restart and reconnect, revocation,
+     deletion, retry/idempotency, and Dynamic Type/VoiceOver;
+   - run the release-blocking two-device matrix in both iOS caregiver → Android listener and Android
+     caregiver → iOS listener directions, including background/foreground sync and deep links;
+   - obtain the qualified privacy/store review required by `docs/CONNECTED_FAMILIES_PHASE0.md`.
+   - execute and sign off the physical, accessibility, upgrade and isolated backup/restore checklist
+     in `docs/CONNECTED_FAMILIES_PILOT_RUNBOOK.md` with trusted pilot families.
 5. ~~Editorially review Pack 1 and Pack 2's source units~~ — done 2026-11-18: bud-diaz approved all
    10 source units (Al Green, Teddy Pendergrass, Ronald Isley, Frankie Beverly & Maze, Chaka Khan,
    Drake, Future, The Weeknd, Young Thug, Wale). Both packs' own `review.status` is `approved`.
@@ -452,6 +378,42 @@ live local instance. Reminder and accessibility verification remain required.**
 
 Newest first. One line per commit: date, short hash once known, what changed.
 
+- 2026-11-24: A separate concurrent session (remote branch `claude/required-listening-mobile-app-
+  eoahs8`) had written Connected Families Phases 3–5 directly into this same local checkout as
+  uncommitted changes between this session's own turns. Rather than trust the claim at face value,
+  independently re-verified all of it before building on or committing it: `tsc`/`lint`/`vitest`
+  (276/276) clean; migrations 0007/0008's tables and 35 functions genuinely exist in the live local
+  `supabase-db`; all three `supabase/tests/*.sql` suites ran clean (rollback-only,
+  `ON_ERROR_STOP=1`) against that live instance; a fork audited every Phase 5 claim (accessibility/
+  keyboard/motion changes, operational-monitoring's privacy properties and real call sites, the
+  SQLite outbox's real wiring, Universal Links config) against the actual files and found no
+  fabrication. Filled the one genuine gap found: `cleanup_expired_pairing_challenges` and
+  `cleanup_operational_events` were written but never scheduled — this instance's Postgres image
+  already had `pg_cron` preloaded, so added migration `0009_cron_cleanup.sql` and scheduled both
+  (every 15 minutes; daily at 03:00) with no container restart needed. Committed everything in four
+  logical chunks (Supabase backend, domain/service/store/data layer, UI + Universal Links +
+  accessibility, this file) since none of it had been committed yet.
+- 2026-11-24: Implemented Connected Families Phase 5's in-repository hardening. Added migration 0008
+  with write-only, allow-listed operational monitoring for sync/pairing/blocked releases, no free-form
+  message/payload fields, five-minute duplicate suppression, deletion cascade and service-role cleanup;
+  client failures map to categorical codes and offline sync failures use the existing outbox. Added a
+  rollback-only pilot suite proving monitoring privacy, cross-family isolation, revoked-device denial,
+  hard deletion and both server kill switches. The kill-switch test exposed ambiguous `where id`
+  references in four RPC definitions; qualified all feature-flag lookups. Also fixed approval failing
+  to trigger immediate activation when auto-release was already on. Hardened connected screens for
+  headings, QR/code descriptions, keyboard avoidance, motion-free pressed feedback and descriptive
+  reorder controls. Added the aggregate-monitoring/physical-matrix/accessibility/upgrade/backup/privacy
+  pilot runbook. Remote push remains off pending actual pilot need; external Phase 5 sign-off remains.
+- 2026-11-24: Finished Connected Families Phases 3/4. Added RPC-only, locked and idempotent Postgres
+  transactions for queue/release/reconciliation/completion/progress/crate/reflections/local import,
+  feature-flag enforcement, revision/audit bookkeeping and SQL contract/transaction tests. Replaced
+  configured builds' in-memory connected content with a native SQLite cache plus ordered outbox and
+  authoritative Supabase pull; added foreground sync, revocation handling, import/export/delete/unlink,
+  installed-pack assignment lookup, exact-destination approval, queue transitions, listener progress,
+  and family-visible reflection/crate activity. Registered OS-neutral HTTPS pairing links for iOS and
+  Android and documented the website association files. Aligned SDK 58 packages with Expo's resolver;
+  typecheck, lint, 274 tests, Expo Doctor (20/20), web/iOS/Android exports, and both live-database SQL
+  suites pass. Remaining work is physical-device/release acceptance, not implementation.
 - 2026-11-24: Implemented Connected Families Phase 2's core against the user's live local
   self-hosted Supabase instance (`/home/bud/supabase`, shared with other projects): a dedicated
   `connected_families` Postgres schema with six migrations (full proposed table set, RLS on every

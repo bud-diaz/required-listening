@@ -2,15 +2,21 @@
 
 ## Status and recommendation
 
-**Phase 0 decisions are resolved** — see `docs/CONNECTED_FAMILIES_PHASE0.md` for the audience/age
-floor, reflection-visibility default, caregiver recovery method, retention period, support contact,
-feature-flag mechanism, and threat model. **Phase 1 is complete** (local-only domain model, fixture
-repository/store, route shells). **Phase 2's core is complete and live** against a real local
-Supabase instance: schema, RLS, auth (caregiver email OTP + anonymous listener), and QR/manual
-pairing — see `supabase/README.md`. Still scoped out of Phase 2 per this plan's own phase split:
-assignment/crate/reflection sync and the `reconcile_active_assignment`/`complete_assignment`
-transactions (Phase 3/4), and a qualified privacy/store review, which is still required before this
-ships to real users with real child-linked data.
+**Phases 0–4 and Phase 5's in-repository hardening are implemented in code as of 2026-11-24.** Phase 0's decisions live in
+`docs/CONNECTED_FAMILIES_PHASE0.md`; Phase 1's local domain/role shells remain as the no-backend
+fixture; Phase 2's auth, RLS, pairing, SQLite cache/outbox and foreground sync are live against the
+local Supabase instance; and Phases 3/4 now use locked, idempotent Postgres transactions for the
+child-scoped queue, manual/automatic release, completion, progress, crate, family-visible
+reflections, import/export/delete, and device unlink. See `supabase/README.md` and migration 0007.
+
+This is **implementation-complete, not public-release-complete**. The qualified privacy/store review,
+website association-file deployment, fresh native build, real camera/OTP verification, offline app-
+restart QA, accessibility pass, and the release-blocking two-physical-device cross-OS matrix remain
+external acceptance gates, so Phase 5's release exit is not yet signed off. Phase 5's optional remote
+notifications remain off because foreground sync is correct and no pilot evidence justifies the extra
+token/credential/delivery surface. Migration 0008, the Phase 5 SQL suite, accessibility/keyboard
+hardening and `docs/CONNECTED_FAMILIES_PILOT_RUNBOOK.md` cover the implementable pilot work. Phase 6's second-caregiver invitation/ownership model remains a future
+expansion after the one-caregiver pilot, exactly as this plan sequences it.
 
 Build **one app** with three operating modes:
 
@@ -476,6 +482,11 @@ auto-release edge cases pass without a backend.
 Exit: a caregiver can pair and revoke a second physical installation, and the child device cannot read
 any unassigned or sibling data even with hand-written API requests.
 
+**Implementation status:** Complete in code. SQLite snapshots/outbox upload mutations in order before
+pulling the authoritative revision, listener sessions rehydrate after restart, revoked membership
+changes route mode, and local-family import is previewed and idempotent. Native/offline acceptance
+testing remains under the release gates below.
+
 ### Phase 3 — manual release vertical slice
 
 - Convert the current Lesson Plan UI into a child-scoped approved queue while preserving local mode.
@@ -492,6 +503,11 @@ any unassigned or sibling data even with hand-written API requests.
 Exit: with auto-release off, a parent can manually release exactly one lesson; the child completes it,
 sees it in Completed, keeps their crate, and waits until the parent manually releases another.
 
+**Implementation status:** Complete in code and in rollback-only multi-identity Postgres tests. The UI
+supports core and installed-pack references, exact-recording or listen-together approval, every
+assignment transition, family-visible reflections, stage progress, crate sync, export/delete/unlink,
+and caregiver preview. The two-device/cross-OS physical acceptance run remains outstanding.
+
 ### Phase 4 — automatic release
 
 - Add the per-child setting, confirmation copy, and queue preview.
@@ -505,6 +521,11 @@ sees it in Completed, keeps their crate, and waits until the parent manually rel
 Exit: with the setting on, completing one lesson activates exactly the first eligible approved lesson;
 with it off, none is activated. This remains true under concurrent and replayed requests.
 
+**Implementation status:** Complete in code and database tests. Postgres locks the child row, the
+partial unique index enforces one active lesson, mutation receipts make replays idempotent, the first
+blocked queue item never gets skipped, audit events cover releases/settings, and the server-side kill
+switch can disable automatic release. Physical concurrency/offline acceptance remains outstanding.
+
 ### Phase 5 — pilot hardening and optional remote notifications
 
 - Add generic remote notifications only if pilot families need immediate cross-device awareness.
@@ -517,6 +538,18 @@ with it off, none is activated. This remains true under concurrent and replayed 
 
 Exit: release/privacy review is complete, two-device acceptance tests pass, account deletion is
 verified, and the server kill switches are documented and tested.
+
+**Implementation status:** In-repository hardening is complete. Migration 0008 adds write-only,
+allow-listed operational monitoring with no free-form payloads and family-delete cascade; the client
+reports categorical sync/pairing/blocked-release outcomes and queues offline sync failures without
+capturing user content. Connected screens now expose headings/selection states and descriptive pairing
+code/QR labels to assistive technology, avoid scale motion, and use cross-platform keyboard avoidance.
+The Phase 5 SQL suite tests monitoring privacy, cross-family reads, revoked writes, hard deletion and
+both server kill switches. The pilot runbook defines aggregate-only monitoring, incident controls,
+the physical two-device matrix, accessibility/offline/upgrade checks, and isolated full-database
+backup/restore procedure. Remote push remains off pending actual pilot need. The external exit remains
+open until the qualified review, trusted-family pilot, physical iOS/Android matrix, deletion check and
+isolated backup/restore drill are performed and signed off.
 
 ### Phase 6 — multiple children and caregivers
 
