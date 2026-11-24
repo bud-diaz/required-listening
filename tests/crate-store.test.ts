@@ -38,6 +38,32 @@ describe('settings validation', () => {
     expect(Settings.safeParse(settings).success).toBe(true);
     expect(Settings.safeParse(completedSettings).success).toBe(true);
     expect(Settings.safeParse({ ...settings, fieldManualCompletedAt: 123 }).success).toBe(false);
+    expect(Settings.safeParse({ ...completedSettings, reminderPermissionPromptedAt: '2026-11-24T00:00:00.000Z' }).success).toBe(true);
+  });
+
+  it('validates local reminder schedules without breaking older settings', () => {
+    expect(Settings.safeParse({
+      ...completedSettings,
+      reminders: { enabled: true, weekdays: [2, 4, 6], hour: 19, minute: 0 },
+    }).success).toBe(true);
+    expect(Settings.safeParse({
+      ...completedSettings,
+      reminders: {
+        inactivityEnabled: true,
+        scheduledEnabled: false,
+        weekdays: [2, 4, 6],
+        hour: 19,
+        minute: 0,
+      },
+    }).success).toBe(true);
+    expect(Settings.safeParse({
+      ...completedSettings,
+      reminders: { enabled: true, weekdays: [], hour: 19, minute: 0 },
+    }).success).toBe(false);
+    expect(Settings.safeParse({
+      ...completedSettings,
+      reminders: { enabled: true, weekdays: [8], hour: 19, minute: 0 },
+    }).success).toBe(false);
   });
 });
 
@@ -105,7 +131,8 @@ describe('family store persistence', () => {
 
     await relaunch();
     const after = useFamilyStore.getState();
-    expect(after.settings).toEqual(completedSettings);
+    expect(after.settings).toMatchObject(completedSettings);
+    expect(after.settings?.lastLessonActivityAt).toMatch(/^\d{4}-\d{2}-\d{2}T/);
     expect(after.crate).toHaveLength(1);
     expect(after.crate[0]).toMatchObject({ title: 'Love Sosa', why: ['move'], moment: 'car-ride' });
     expect(after.reflections[0]).toMatchObject({ lessonId: 'ck-02-the-sound', text: 'the bass slides' });

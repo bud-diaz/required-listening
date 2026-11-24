@@ -1,8 +1,14 @@
 import { useState } from 'react';
-import { Share, Text, View } from 'react-native';
+import { Linking, Platform, Share, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import type { Lane } from '../content/schemas';
+import {
+  formatReminderTime,
+  normalizeReminderPreferences,
+  type ReminderPreferences,
+} from '../domain/reminders';
 import { PROVIDERS, PROVIDER_LABELS, type Provider } from '../lib/links';
+import { clearLessonReminders, requestLessonReminderPermission } from '../services/lesson-reminders';
 import { useFamilyStore } from '../stores/family-store';
 import { Button, Card, Chip, Kicker, Rule, Screen } from '../ui/primitives';
 import { RoadDivider, SignPanel } from '../ui/signage';
@@ -19,10 +25,13 @@ export default function SettingsScreen() {
   const exportAll = useFamilyStore((s) => s.exportAll);
   const deleteAll = useFamilyStore((s) => s.deleteAll);
   const [confirming, setConfirming] = useState(false);
+  const [reminderStatus, setReminderStatus] = useState<string | null>(null);
+  const [savingReminders, setSavingReminders] = useState(false);
 
   if (!settings) return null;
 
   const setLane = (lane: Lane) => saveSettings({ ...settings, lane });
+  const reminders = normalizeReminderPreferences(settings.reminders);
   const toggleProvider = (p: Provider) => {
     const next = settings.providers.includes(p) ? settings.providers.filter((x) => x !== p) : [...settings.providers, p];
     if (next.length) void saveSettings({ ...settings, providers: next });
@@ -34,8 +43,76 @@ export default function SettingsScreen() {
   };
 
   const onDelete = async () => {
+    await clearLessonReminders();
     await deleteAll();
     router.replace('/welcome');
+  };
+
+  const saveReminders = async (next: ReminderPreferences, permissionPromptedAt?: string) => {
+    await saveSettings({
+      ...settings,
+      reminders: next,
+      reminderPermissionPromptedAt: permissionPromptedAt ?? settings.reminderPermissionPromptedAt,
+    });
+    const status = [
+      next.inactivityEnabled ? '24-hour inactivity nudge on.' : null,
+      next.scheduledEnabled
+        ? `Scheduled for ${formatReminderTime(next.hour, next.minute)} on the selected days.`
+        : null,
+    ].filter(Boolean).join(' ');
+    setReminderStatus(status || 'Device reminders are off.');
+  };
+
+  const enableReminder = async (key: 'inactivityEnabled' | 'scheduledEnabled') => {
+    setSavingReminders(true);
+    setReminderStatus(null);
+    const permission = await requestLessonReminderPermission();
+    const permissionPromptedAt = new Date().toISOString();
+    if (permission === 'granted') {
+      await saveReminders({ ...reminders, [key]: true }, permissionPromptedAt);
+    } else if (permission === 'denied') {
+      await saveSettings({ ...settings, reminderPermissionPromptedAt: permissionPromptedAt });
+      setReminderStatus('Notifications are blocked for this app. Allow them in device settings, then try again.');
+    } else {
+      setReminderStatus(
+        Platform.OS === 'web'
+          ? 'Device reminders are available in the installed iOS or Android app.'
+          : 'This build does not include reminders yet. Install a fresh development or release build and try again.'
+      );
+    }
+    setSavingReminders(false);
+  };
+
+  const toggleInactivityNudge = async () => {
+    if (reminders.inactivityEnabled) {
+      await saveReminders({ ...reminders, inactivityEnabled: false });
+      return;
+    }
+    await enableReminder('inactivityEnabled');
+  };
+
+  const toggleScheduledReminders = async () => {
+    if (reminders.scheduledEnabled) {
+      await saveReminders({ ...reminders, scheduledEnabled: false });
+      return;
+    }
+    await enableReminder('scheduledEnabled');
+  };
+
+  const toggleReminderDay = (weekday: number) => {
+    const selected = reminders.weekdays.includes(weekday);
+    if (selected && reminders.weekdays.length === 1) {
+      setReminderStatus('Keep at least one reminder day selected.');
+      return;
+    }
+    const weekdays = selected
+      ? reminders.weekdays.filter((day) => day !== weekday)
+      : [...reminders.weekdays, weekday].sort((a, b) => a - b);
+    void saveReminders({ ...reminders, weekdays });
+  };
+
+  const setReminderTime = (hour: number, minute: number) => {
+    void saveReminders({ ...reminders, hour, minute });
   };
 
   return (
@@ -69,6 +146,69 @@ export default function SettingsScreen() {
 
       <Rule />
       <View style={{ gap: space.sm }}>
+        <Kicker>Lesson reminders</Kicker>
+        <SignPanel title="Keep the route moving">
+          <Text style={[type.small, { color: colors.ink }]}>The 24-hour inactivity nudge is on by default. After your family marks its first lesson explored, the device will ask once for notification permission. You can turn the nudge off without changing scheduled reminders.</Text>
+          <Button
+            label={reminders.inactivityEnabled ? 'Turn 24-hour nudge off' : 'Turn 24-hour nudge on'}
+            variant={reminders.inactivityEnabled ? 'secondary' : 'primary'}
+            disabled={savingReminders}
+            onPress={() => void toggleInactivityNudge()}
+          />
+          <View style={{ gap: space.xs }}>
+            <Text style={[type.small, { color: colors.ink, fontWeight: '800' }]}>Scheduled reminders</Text>
+            <Text style={[type.small, { color: colors.muted }]}>Optional reminders on the days and time your family chooses.</Text>
+          </View>
+          <Button
+            label={reminders.scheduledEnabled ? 'Turn scheduled reminders off' : 'Set up scheduled reminders'}
+            variant={reminders.scheduledEnabled ? 'secondary' : 'primary'}
+            disabled={savingReminders}
+            onPress={() => void toggleScheduledReminders()}
+          />
+          {reminders.scheduledEnabled ? (
+            <>
+              <View style={{ gap: space.xs }}>
+                <Text style={[type.small, { color: colors.ink, fontWeight: '800' }]}>Reminder days</Text>
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
+                  {REMINDER_DAYS.map((day) => (
+                    <Chip
+                      key={day.value}
+                      label={day.label}
+                      selected={reminders.weekdays.includes(day.value)}
+                      onPress={() => toggleReminderDay(day.value)}
+                    />
+                  ))}
+                </View>
+              </View>
+              <View style={{ gap: space.xs }}>
+                <Text style={[type.small, { color: colors.ink, fontWeight: '800' }]}>Reminder time</Text>
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
+                  {REMINDER_TIMES.map((time) => (
+                    <Chip
+                      key={time.label}
+                      label={`${time.label} · ${formatReminderTime(time.hour, time.minute)}`}
+                      selected={reminders.hour === time.hour && reminders.minute === time.minute}
+                      onPress={() => setReminderTime(time.hour, time.minute)}
+                    />
+                  ))}
+                </View>
+              </View>
+            </>
+          ) : null}
+          {reminderStatus ? (
+            <Text accessibilityRole="alert" style={[type.small, { color: colors.ink, fontWeight: '700' }]}>
+              {reminderStatus}
+            </Text>
+          ) : null}
+          {reminderStatus?.startsWith('Notifications are blocked') ? (
+            <Button label="Open device settings" variant="secondary" onPress={() => void Linking.openSettings()} />
+          ) : null}
+          <Text style={[type.small, { color: colors.muted }]}>Reminders stay on this device and never upload listening activity.</Text>
+        </SignPanel>
+      </View>
+
+      <Rule />
+      <View style={{ gap: space.sm }}>
         <Kicker>Your family’s data</Kicker>
         <Text style={[type.small, { color: colors.ink }]}>
           Everything is stored only on this device: settings, crate, saved thoughts and progress. Nothing is uploaded.
@@ -89,3 +229,19 @@ export default function SettingsScreen() {
     </Screen>
   );
 }
+
+const REMINDER_DAYS = [
+  { value: 2, label: 'Mon' },
+  { value: 3, label: 'Tue' },
+  { value: 4, label: 'Wed' },
+  { value: 5, label: 'Thu' },
+  { value: 6, label: 'Fri' },
+  { value: 7, label: 'Sat' },
+  { value: 1, label: 'Sun' },
+];
+
+const REMINDER_TIMES = [
+  { label: 'Morning', hour: 9, minute: 0 },
+  { label: 'Afternoon', hour: 16, minute: 0 },
+  { label: 'Evening', hour: 19, minute: 0 },
+];

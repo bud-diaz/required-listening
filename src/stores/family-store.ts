@@ -46,6 +46,7 @@ export interface FamilyState {
   addToCrate(draft: CrateEntryDraft): Promise<{ ok: true; entry: CrateEntry } | { ok: false; reason: 'duplicate' }>;
   removeFromCrate(id: string): Promise<void>;
   saveReflection(input: Omit<Reflection, 'id' | 'createdAt'>): Promise<Reflection>;
+  recordLessonActivity(): Promise<void>;
   setExplored(ref: ContentRef | string, explored: boolean): Promise<void>;
   acknowledgeUnitOverview(unitId: string, section: UnitOverviewSection): Promise<UnitOverviewAcknowledgementType>;
   saveFinalProjectResponse(input: Omit<FinalProjectResponseType, 'updatedAt'>): Promise<FinalProjectResponseType>;
@@ -146,16 +147,42 @@ export const useFamilyStore = create<FamilyState>()((set, get) => ({
       id: newId('refl'),
       createdAt: new Date().toISOString(),
     };
-    await requireRepo().addReflection(reflection);
-    set({ reflections: [...get().reflections, reflection] });
+    const currentSettings = get().settings;
+    const nextSettings = currentSettings
+      ? { ...currentSettings, lastLessonActivityAt: reflection.createdAt }
+      : null;
+    await Promise.all([
+      requireRepo().addReflection(reflection),
+      nextSettings ? requireRepo().saveSettings(nextSettings) : Promise.resolve(),
+    ]);
+    set({ reflections: [...get().reflections, reflection], settings: nextSettings ?? currentSettings });
     return reflection;
+  },
+
+  async recordLessonActivity() {
+    const currentSettings = get().settings;
+    if (!currentSettings) return;
+    const nextSettings = {
+      ...currentSettings,
+      lastLessonActivityAt: new Date().toISOString(),
+    };
+    await requireRepo().saveSettings(nextSettings);
+    set({ settings: nextSettings });
   },
 
   async setExplored(ref, explored) {
     const key = contentKey(typeof ref === 'string' ? { collectionId: CORE_COLLECTION_ID, lessonId: ref } : ref);
-    await requireRepo().setExplored(key, explored);
+    const currentSettings = get().settings;
+    const activityAt = new Date().toISOString();
+    const nextSettings = currentSettings
+      ? { ...currentSettings, lastLessonActivityAt: activityAt }
+      : null;
+    await Promise.all([
+      requireRepo().setExplored(key, explored),
+      nextSettings ? requireRepo().saveSettings(nextSettings) : Promise.resolve(),
+    ]);
     const rest = get().explored.filter((id) => normalizeContentKey(id) !== key);
-    set({ explored: explored ? [...rest, key] : rest });
+    set({ explored: explored ? [...rest, key] : rest, settings: nextSettings ?? currentSettings });
   },
 
   async acknowledgeUnitOverview(unitId, section) {
@@ -164,11 +191,24 @@ export const useFamilyStore = create<FamilyState>()((set, get) => ({
       section,
       acknowledgedAt: new Date().toISOString(),
     });
-    await requireRepo().addUnitOverviewAcknowledgement(acknowledgement);
+    const currentSettings = get().settings;
+    const nextSettings = currentSettings
+      ? {
+          ...currentSettings,
+          lastLessonActivityAt: acknowledgement.acknowledgedAt,
+        }
+      : null;
+    await Promise.all([
+      requireRepo().addUnitOverviewAcknowledgement(acknowledgement),
+      nextSettings ? requireRepo().saveSettings(nextSettings) : Promise.resolve(),
+    ]);
     const rest = get().unitOverviewAcknowledgements.filter(
       (item) => item.unitId !== unitId || item.section !== section
     );
-    set({ unitOverviewAcknowledgements: [...rest, acknowledgement] });
+    set({
+      unitOverviewAcknowledgements: [...rest, acknowledgement],
+      settings: nextSettings ?? currentSettings,
+    });
     return acknowledgement;
   },
 

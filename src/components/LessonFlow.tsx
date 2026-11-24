@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { router } from 'expo-router';
 import type { Lane, Lesson, Track, Unit } from '../content/schemas';
@@ -60,6 +60,7 @@ export function LessonFlow({ unit, pack, lesson, lane }: LessonFlowProps) {
   const [noticed, setNoticed] = useState(false);
 
   const saveReflection = useFamilyStore((s) => s.saveReflection);
+  const recordLessonActivity = useFamilyStore((s) => s.recordLessonActivity);
   const exploredLessons = useFamilyStore((s) => s.explored);
   const collectionId = pack?.packId ?? CORE_COLLECTION_ID;
   const sourceId = pack ? pack.packId : unit!.id;
@@ -78,6 +79,10 @@ export function LessonFlow({ unit, pack, lesson, lane }: LessonFlowProps) {
         .every((item) => isContentExplored(exploredLessons, { collectionId, lessonId: item.id }));
   const index = stageToIndex[step];
   const stage = stepStage(step);
+
+  useEffect(() => {
+    void recordLessonActivity();
+  }, [collectionId, lesson.id, recordLessonActivity]);
 
   const selectStep = (next: LessonStep) => {
     setStep(next);

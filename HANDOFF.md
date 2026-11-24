@@ -46,6 +46,18 @@ Native lesson-pack modules are loaded on demand so the previously installed deve
 still boot and use bundled content; remote pack downloads require a fresh native build containing
 Expo Crypto and Expo FileSystem.
 
+**Lesson continuation reminders are implemented locally.** The device-local 24-hour inactivity nudge
+is enabled by default, but the app waits until the family marks its first lesson explored before
+requesting the operating system's notification permission. The caregiver can independently turn the
+nudge off in Grown-up Settings.
+Recurring reminders remain optional, with selected weekdays and morning/afternoon/evening times.
+Notification taps deep-link to the same next unfinished route/lesson as Home (or its required
+briefing). There is no in-app inactivity toast. Schedules are rebuilt as progress changes, canceled
+when disabled or when family data is deleted, and never request a push token or upload activity.
+`expo-notifications` is configured with remote notifications disabled, so a fresh native
+development/release build is required before on-device reminder testing; older clients still boot
+because notification loading is guarded.
+
 **Signed build installed and verified on-device**
 - Device "CJ's iPhone 2" (UDID `00008110-000974400A23A01E`) is registered on the Apple team
   (6PA43G2WVX, Rolling Woods Media, LLC — same team/credentials used for the `/4lake` project;
@@ -184,7 +196,13 @@ approval separately from their overall unit review; their app-specific Notice/Ta
 - Byline was **not** decided — `catalog.v1.json`'s `byline` stays `null`, unattributed, per the
   existing plan default.
 
-**Checks (last run after deploying both packs to production, 2026-11-18)**
+**Checks (latest run 2026-11-24)**
+- 2026-11-24 lesson reminders: `npm run lint`, `npx tsc --noEmit`, and `npm test` pass (203/203,
+  including next-lesson targeting, briefing routing, reminder schedule validation, and exact 24-hour
+  device-notification timing, default-on inactivity preference, and legacy combined-toggle migration).
+  `npx expo config --type public` resolves the local-only notifications plugin;
+  `npx expo install --check` reports dependencies current from the SDK 58 local compatibility map
+  (network validation unavailable); web and iOS exports pass at 974 and 1,414 modules respectively.
 - 2026-11-20 icon refresh: `npm run lint` and `npx tsc --noEmit` pass; `npx expo config --type
   public` resolves the new 1024px launcher icon, safely inset Android adaptive foreground, 432px
   themed-icon mask, and 48px web favicon.
@@ -254,32 +272,38 @@ approval separately from their overall unit review; their app-specific Notice/Ta
 
 ## Next step
 
-**Lesson Packs Phase 2 is fully closed. Next: broader accessibility QA, then continue the catalog.**
+**Lesson Packs Phase 2 is fully closed. Next: verify reminders in a fresh native build, then broader
+accessibility QA and continued catalog work.**
 
-1. ~~Editorially review Pack 1 and Pack 2's source units~~ — done 2026-11-18: bud-diaz approved all
+1. Build a fresh native development client containing `expo-notifications`; on-device, verify the
+   post-first-lesson permission grant/denial flows, weekday/time schedule replacement, foreground
+   banner, 24-hour device-local inactivity notification, cold-start/deep-link routing, disable/delete
+   cancellation, and Dynamic Type/VoiceOver on the reminder controls. The previously installed
+   development client does not contain this module.
+2. ~~Editorially review Pack 1 and Pack 2's source units~~ — done 2026-11-18: bud-diaz approved all
    10 source units (Al Green, Teddy Pendergrass, Ronald Isley, Frankie Beverly & Maze, Chaka Khan,
    Drake, Future, The Weeknd, Young Thug, Wale). Both packs' own `review.status` is `approved`.
-2. ~~Deploy to paperweighthq.com~~ — done 2026-11-18: `catalog.v1.json` and both pack manifests are
+3. ~~Deploy to paperweighthq.com~~ — done 2026-11-18: `catalog.v1.json` and both pack manifests are
    live at `/required-listening/packs/...` (hosted on the `paperweight-systems-web` Vercel project via
    [PR #17](https://github.com/bud-diaz/paperweight-systems-web/pull/17) and
    [PR #18](https://github.com/bud-diaz/paperweight-systems-web/pull/18)), with `developmentOnly:
    false` and `review.status: approved`.
-3. ~~Test both packs' production download path on-device~~ — done 2026-11-20 on "CJ's iPhone 2" with
+4. ~~Test both packs' production download path on-device~~ — done 2026-11-20 on "CJ's iPhone 2" with
    a fresh EAS development build containing `expo-crypto`/`expo-file-system`: fresh install (both
    packs), offline launch, a failed download classified retryable and recovered via Retry, and
    removal/reinstall reconnecting prior explored/reflection state. Update-replacement wasn't
    exercised (neither pack has a v2 yet) — verify it the first time either pack actually ships one.
-4. Continue bundling the remaining 50 catalog-drafts units (`docs/UNIT_CATALOG_IMPORT.md`) into further
+5. Continue bundling the remaining 50 catalog-drafts units (`docs/UNIT_CATALOG_IMPORT.md`) into further
    packs the same way, rather than re-adding them to `RAW_UNITS`; do not approve a unit until its
    lesson prompts and provider-version notes are reviewed.
-5. Run VoiceOver, Dynamic Type, provider hand-off (including separate YouTube and YouTube Music
+6. Run VoiceOver, Dynamic Type, provider hand-off (including separate YouTube and YouTube Music
    choices), Home route swiping, the Field Manual and unit briefing gates, Final Project flow, Talk
    keyboard clearance, persistence, destructive-data checks, and the About icon-button rows at the
    320px minimum width on the registered iPhone.
-6. Review remaining track spelling, search metadata, and safety lanes. Keep unverified tracks under
+7. Review remaining track spelling, search metadata, and safety lanes. Keep unverified tracks under
    the caregiver-preview policy; this audit no longer blocks approved units from publishing.
-7. Decide the byline (see Open decisions) whenever convenient — it doesn't block curriculum use.
-8. A `.github/workflows/release-app-store.yml` (EAS Build + Submit, modeled on modebi's App Store
+8. Decide the byline (see Open decisions) whenever convenient — it doesn't block curriculum use.
+9. A `.github/workflows/release-app-store.yml` (EAS Build + Submit, modeled on modebi's App Store
    release action) was added 2026-11-20 but hasn't been run — it needs `EXPO_TOKEN`,
    `ASC_API_KEY_ID`, `ASC_API_ISSUER_ID`, and `ASC_API_KEY_P8_BASE64` set as repo secrets first (the
    last three may be reusable from modebi's, since both apps share Apple team `6PA43G2WVX`), and an
@@ -291,6 +315,12 @@ approval separately from their overall unit review; their app-specific Notice/Ta
 
 Newest first. One line per commit: date, short hash once known, what changed.
 
+- 2026-11-24: Added private lesson-continuation nudges: a device-local notification after 24
+  hours without lesson activity (now enabled by default, with an independent caregiver off switch)
+  plus optional recurring reminders with selected weekdays and time windows, current-next-lesson
+  deep links, a permission request deferred until the first lesson is marked explored, permission
+  recovery, automatic schedule refresh/cancellation, local-only notification configuration,
+  backward-compatible persistence, and tests.
 - 2026-11-20: Replaced the railroad-sign app icon with the supplied yellow-and-black hand-and-
   cassette artwork across the 1024px launcher icon, Android adaptive and themed icon layers, and web
   favicon; preserved the original 1254px JPEG in `docs/`.

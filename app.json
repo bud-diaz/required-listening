@@ -30,7 +30,15 @@
     "plugins": [
       "expo-router",
       "expo-sqlite",
-      "expo-status-bar"
+      "expo-status-bar",
+      [
+        "expo-notifications",
+        {
+          "color": "#FFD43B",
+          "defaultChannel": "lesson-reminders",
+          "enableRemoteNotifications": false
+        }
+      ]
     ],
     "extra": {
       "router": {

@@ -66,6 +66,20 @@ export const Settings = z.object({
   onboardedAt: z.string(),
   /** Set after the family finishes the one-time, three-page Field Manual gate. */
   fieldManualCompletedAt: z.string().optional(),
+  /** Device-local lesson reminders. Weekdays use 1 = Sunday through 7 = Saturday. */
+  reminders: z.object({
+    /** Legacy combined toggle retained so pre-split local records still load. */
+    enabled: z.boolean().optional(),
+    inactivityEnabled: z.boolean().optional(),
+    scheduledEnabled: z.boolean().optional(),
+    weekdays: z.array(z.number().int().min(1).max(7)).min(1),
+    hour: z.number().int().min(0).max(23),
+    minute: z.number().int().min(0).max(59),
+  }).optional(),
+  /** Set after the post-first-lesson operating-system permission request is attempted. */
+  reminderPermissionPromptedAt: z.string().optional(),
+  /** Most recent saved lesson interaction, used for a single 24-hour continuation nudge. */
+  lastLessonActivityAt: z.string().optional(),
 });
 export type Settings = z.infer<typeof Settings>;
 
