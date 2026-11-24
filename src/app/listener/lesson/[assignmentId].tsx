@@ -3,6 +3,7 @@ import { AssignmentLessonCard } from '../../../components/AssignmentLessonCard';
 import { findAssignmentLessonContent } from '../../../domain/assignment-content';
 import { resolveListenerAssignmentAccess } from '../../../domain/assignments';
 import { EMPTY_ASSIGNMENTS, useConnectedFamilyStore } from '../../../stores/connected-family-store';
+import { useFamilyStore } from '../../../stores/family-store';
 import { Body, Screen } from '../../../ui/primitives';
 
 /**
@@ -15,6 +16,7 @@ export default function ListenerLessonScreen() {
   const mode = useConnectedFamilyStore((s) => s.mode);
   const listenerChildId = useConnectedFamilyStore((s) => s.listenerChildId);
   const assignments = useConnectedFamilyStore((s) => s.assignmentsByChild[listenerChildId ?? ''] ?? EMPTY_ASSIGNMENTS);
+  const installedPacks = useFamilyStore((s) => s.installedPacks);
 
   if (mode !== 'listener' || !listenerChildId) return <Redirect href="/connect" />;
 
@@ -27,7 +29,7 @@ export default function ListenerLessonScreen() {
     );
   }
 
-  const content = findAssignmentLessonContent(access.assignment, []);
+  const content = findAssignmentLessonContent(access.assignment, installedPacks);
   if (!content) {
     return (
       <Screen>

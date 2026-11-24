@@ -22,7 +22,7 @@ export default function DevicesScreen() {
     <Screen>
       <View style={{ gap: space.xs }}>
         <Kicker color={colors.ink}>{child.avatar} {child.nickname}</Kicker>
-        <Text style={[type.display, { color: colors.ink }]}>Devices</Text>
+        <Text accessibilityRole="header" style={[type.display, { color: colors.ink }]}>Devices</Text>
       </View>
       <RoadDivider />
 

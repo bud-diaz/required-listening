@@ -10,7 +10,7 @@ import { colors, space, type } from '../../ui/theme';
 const POLL_INTERVAL_MS = 2500;
 
 export function pairingDeepLink(code: string): string {
-  return `required-listening://connect/join?code=${code}`;
+  return `https://paperweighthq.com/connect/join?code=${encodeURIComponent(code)}`;
 }
 
 /**
@@ -70,7 +70,7 @@ export default function PairScreen() {
     <Screen>
       <View style={{ gap: space.xs }}>
         <Kicker color={colors.ink}>Pairing</Kicker>
-        <Text style={[type.display, { color: colors.ink }]}>Connect a listener device</Text>
+        <Text accessibilityRole="header" style={[type.display, { color: colors.ink }]}>Connect a listener device</Text>
       </View>
       <RoadDivider />
 
@@ -94,8 +94,16 @@ export default function PairScreen() {
         ) : (
           <SignPanel title="Pairing code">
             <View style={{ alignItems: 'center', gap: space.sm }}>
-              <QRCode value={pairingDeepLink(pendingChallenge.code)} size={180} />
-              <Text style={[type.display, { color: colors.ink, letterSpacing: 4 }]}>{pendingChallenge.code}</Text>
+              <View accessible accessibilityRole="image" accessibilityLabel="Pairing QR code">
+                <QRCode value={pairingDeepLink(pendingChallenge.code)} size={180} />
+              </View>
+              <Text
+                accessible
+                accessibilityLabel={`Pairing code ${pendingChallenge.code.split('').join(' ')}`}
+                style={[type.display, { color: colors.ink, letterSpacing: 4 }]}
+              >
+                {pendingChallenge.code}
+              </Text>
             </View>
             <Body>
               Confirmation phrase: <Text style={{ fontWeight: '800' }}>{pendingChallenge.confirmationPhrase}</Text>

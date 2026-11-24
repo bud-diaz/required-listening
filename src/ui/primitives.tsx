@@ -1,5 +1,15 @@
 import type { ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import {
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+  type StyleProp,
+  type ViewStyle,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { BodyBlock } from '../content/schemas';
 import { colors, geometry, space, TOUCH, type } from './theme';
@@ -7,9 +17,16 @@ import { colors, geometry, space, TOUCH, type } from './theme';
 export function Screen({ children, edges = ['bottom'] }: { children: ReactNode; edges?: ('top' | 'bottom')[] }) {
   return (
     <SafeAreaView style={styles.safe} edges={edges}>
-      <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
-        <View style={styles.column}>{children}</View>
-      </ScrollView>
+      <KeyboardAvoidingView style={styles.safe} behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+        <ScrollView
+          automaticallyAdjustKeyboardInsets
+          contentContainerStyle={styles.scroll}
+          keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}
+          keyboardShouldPersistTaps="handled"
+        >
+          <View style={styles.column}>{children}</View>
+        </ScrollView>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }
@@ -149,7 +166,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   buttonText: { fontSize: 15, fontWeight: '800', letterSpacing: 1.2, textTransform: 'uppercase' },
-  buttonPressed: { opacity: 0.82, transform: [{ scale: 0.98 }] },
+  // Opacity provides pressed feedback without motion, so Reduce Motion needs no special branch.
+  buttonPressed: { opacity: 0.82 },
   chip: {
     minHeight: TOUCH,
     paddingHorizontal: space.md,

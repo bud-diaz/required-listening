@@ -8,7 +8,7 @@ export function SignPanel({ children, title, tone = 'paper' }: { children: React
   const visual = tones[tone];
   return (
     <View style={[styles.panel, visual.box]}>
-      {title ? <Text style={[type.kicker, visual.text]}>{title}</Text> : null}
+      {title ? <Text accessibilityRole="header" style={[type.kicker, visual.text]}>{title}</Text> : null}
       {children}
     </View>
   );

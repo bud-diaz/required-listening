@@ -10,12 +10,29 @@
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.requiredlistening.app",
+      "associatedDomains": [
+        "applinks:paperweighthq.com"
+      ],
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
       }
     },
     "android": {
       "package": "com.requiredlistening.app",
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "autoVerify": true,
+          "data": [
+            {
+              "scheme": "https",
+              "host": "paperweighthq.com",
+              "pathPrefix": "/connect/join"
+            }
+          ],
+          "category": ["BROWSABLE", "DEFAULT"]
+        }
+      ],
       "adaptiveIcon": {
         "backgroundColor": "#000000",
         "foregroundImage": "./assets/android-icon-foreground.png",

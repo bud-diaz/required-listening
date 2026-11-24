@@ -56,7 +56,7 @@ export default function CaregiverSignIn() {
     <Screen>
       <View style={{ gap: space.xs }}>
         <Kicker color={colors.ink}>Grown-up sign-in</Kicker>
-        <Text style={[type.display, { color: colors.ink }]}>Connected Families</Text>
+        <Text accessibilityRole="header" style={[type.display, { color: colors.ink }]}>Connected Families</Text>
       </View>
       <RoadDivider />
 

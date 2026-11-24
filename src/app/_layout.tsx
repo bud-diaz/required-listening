@@ -5,6 +5,7 @@ import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { units } from '../content';
 import { createRepository } from '../data/repository';
+import { getConnectedFamilyRepository } from '../data/connected-family-session';
 import {
   DEFAULT_REMINDER_PREFERENCES,
   getNextLessonNudgeTarget,
@@ -18,6 +19,9 @@ import {
   syncLessonReminders,
 } from '../services/lesson-reminders';
 import { useFamilyStore } from '../stores/family-store';
+import { useConnectedFamilyStore } from '../stores/connected-family-store';
+import { getCurrentSession } from '../services/auth-session';
+import { isSupabaseConfigured } from '../services/supabase-client';
 import { colors, space, type } from '../ui/theme';
 
 export default function RootLayout() {
@@ -57,6 +61,8 @@ function ReadyApp() {
   const installedPacks = useFamilyStore((s) => s.installedPacks);
   const lessonPlan = useFamilyStore((s) => s.lessonPlan);
   const saveSettings = useFamilyStore((s) => s.saveSettings);
+  const connectedMode = useConnectedFamilyStore((s) => s.mode);
+  const completeListenerPairing = useConnectedFamilyStore((s) => s.completeListenerPairing);
   const autoPermissionAttempted = useRef(false);
   const lane = settings?.lane;
 
@@ -77,6 +83,18 @@ function ReadyApp() {
   const lastActivityAt = settings?.lastLessonActivityAt;
   const hasCompletedLesson = explored.length > 0;
   const permissionWasPrompted = !!settings?.reminderPermissionPromptedAt;
+
+  useEffect(() => {
+    if (!isSupabaseConfigured || connectedMode !== 'unconfigured') return;
+    let cancelled = false;
+    void (async () => {
+      const session = await getCurrentSession();
+      if (cancelled || !session?.user.is_anonymous) return;
+      const childId = await completeListenerPairing(getConnectedFamilyRepository());
+      if (!cancelled && childId) router.replace('/listener');
+    })();
+    return () => { cancelled = true; };
+  }, [completeListenerPairing, connectedMode]);
 
   useEffect(() => {
     let dispose: (() => void) | undefined;
@@ -154,7 +172,7 @@ function ReadyApp() {
           <Stack.Screen name="field-manual" options={{ headerShown: false }} />
         </Stack.Protected>
         <Stack.Protected
-          guard={!!settings?.fieldManualCompletedAt}
+          guard={!!settings?.fieldManualCompletedAt && connectedMode !== 'listener' && connectedMode !== 'pending-listener' && connectedMode !== 'revoked'}
           redirectTo={settings ? '/field-manual' : '/welcome'}
         >
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
@@ -167,6 +185,13 @@ function ReadyApp() {
           <Stack.Screen name="pack-lesson/[packId]/[lessonId]" options={{ title: '', headerShown: false }} />
           <Stack.Screen name="crate/add" options={{ title: 'Add to My Crate', presentation: 'modal', headerStyle: { backgroundColor: colors.red }, headerTintColor: colors.paper }} />
           <Stack.Screen name="settings" options={{ title: 'Grown-up settings' }} />
+        </Stack.Protected>
+        <Stack.Screen name="connect" options={{ headerShown: false }} />
+        <Stack.Protected guard={connectedMode === 'caregiver'} redirectTo="/connect">
+          <Stack.Screen name="caregiver" options={{ headerShown: false }} />
+        </Stack.Protected>
+        <Stack.Protected guard={connectedMode === 'listener'} redirectTo="/connect">
+          <Stack.Screen name="listener" options={{ headerShown: false }} />
         </Stack.Protected>
       </Stack>
     </>

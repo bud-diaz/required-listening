@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { Text, TextInput, View } from 'react-native';
 import { crateActivity } from '../../../content';
 import { EMPTY_CRATE, useConnectedFamilyStore } from '../../../stores/connected-family-store';
+import { isSupabaseConfigured } from '../../../services/supabase-client';
+import { router } from 'expo-router';
 import { Body, Button, Card, Chip, Screen } from '../../../ui/primitives';
 import { RoadDivider } from '../../../ui/signage';
 import { colors, space, TOUCH, type } from '../../../ui/theme';
@@ -10,12 +12,14 @@ export default function ListenerCrateScreen() {
   const listenerChildId = useConnectedFamilyStore((s) => s.listenerChildId)!;
   const crate = useConnectedFamilyStore((s) => s.crateByChild[listenerChildId] ?? EMPTY_CRATE);
   const addChildCrateEntry = useConnectedFamilyStore((s) => s.addChildCrateEntry);
+  const unlinkListenerDevice = useConnectedFamilyStore((s) => s.unlinkListenerDevice);
 
   const [title, setTitle] = useState('');
   const [artist, setArtist] = useState('');
   const [why, setWhy] = useState<string[]>([]);
   const [moment, setMoment] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const [confirmUnlink, setConfirmUnlink] = useState(false);
 
   const toggleWhy = (id: string) => setWhy((cur) => (cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id]));
 
@@ -38,7 +42,7 @@ export default function ListenerCrateScreen() {
 
   return (
     <Screen>
-      <Text style={[type.display, { color: colors.ink }]}>My Crate</Text>
+      <Text accessibilityRole="header" style={[type.display, { color: colors.ink }]}>My Crate</Text>
       <RoadDivider />
 
       {crate.map((entry) => (
@@ -83,6 +87,20 @@ export default function ListenerCrateScreen() {
           <Button label="Add to my crate" onPress={() => void onAdd()} />
         </View>
       </Card>
+
+      {isSupabaseConfigured ? (
+        <Card>
+          {!confirmUnlink ? (
+            <Button label="Unlink this listener device" variant="danger" onPress={() => setConfirmUnlink(true)} />
+          ) : (
+            <View style={{ gap: space.sm }}>
+              <Body>This removes this phone’s access. Your grown-up can pair it again later.</Body>
+              <Button label="Unlink this device" variant="danger" onPress={() => void (async () => { await unlinkListenerDevice(); router.replace('/connect'); })()} />
+              <Button label="Cancel" variant="ghost" onPress={() => setConfirmUnlink(false)} />
+            </View>
+          )}
+        </Card>
+      ) : null}
     </Screen>
   );
 }

@@ -4,6 +4,7 @@ import { AssignmentLessonCard } from '../../../../components/AssignmentLessonCar
 import { activeAssignmentFor } from '../../../../domain/assignments';
 import { findAssignmentLessonContent } from '../../../../domain/assignment-content';
 import { EMPTY_ASSIGNMENTS, useConnectedFamilyStore } from '../../../../stores/connected-family-store';
+import { useFamilyStore } from '../../../../stores/family-store';
 import { Body, Screen } from '../../../../ui/primitives';
 import { RoadDivider, SignPanel } from '../../../../ui/signage';
 import { colors, space, type } from '../../../../ui/theme';
@@ -18,18 +19,19 @@ export default function PreviewAsListenerScreen() {
   const mode = useConnectedFamilyStore((s) => s.mode);
   const children = useConnectedFamilyStore((s) => s.children);
   const assignments = useConnectedFamilyStore((s) => s.assignmentsByChild[childId] ?? EMPTY_ASSIGNMENTS);
+  const installedPacks = useFamilyStore((s) => s.installedPacks);
 
   if (mode !== 'caregiver') return <Redirect href="/connect" />;
   const child = children.find((c) => c.id === childId);
   if (!child) return <Redirect href="/caregiver/children" />;
 
   const active = activeAssignmentFor(assignments, childId);
-  const content = active ? findAssignmentLessonContent(active, []) : null;
+  const content = active ? findAssignmentLessonContent(active, installedPacks) : null;
 
   return (
     <Screen>
       <View style={{ gap: space.xs }}>
-        <Text style={[type.display, { color: colors.ink }]}>Preview: {child.nickname}’s “Now” screen</Text>
+        <Text accessibilityRole="header" style={[type.display, { color: colors.ink }]}>Preview: {child.nickname}’s “Now” screen</Text>
         <Body>Read-only. Actions here don’t affect the real listener device.</Body>
       </View>
       <RoadDivider />

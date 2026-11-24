@@ -40,7 +40,7 @@ export default function ConnectIndex() {
     <Screen>
       <View style={{ gap: space.xs }}>
         <Kicker color={colors.ink}>Optional</Kicker>
-        <Text style={[type.display, { color: colors.ink }]}>Connect family devices</Text>
+        <Text accessibilityRole="header" style={[type.display, { color: colors.ink }]}>Connect family devices</Text>
       </View>
       <RoadDivider />
       <Body>
@@ -50,7 +50,7 @@ export default function ConnectIndex() {
       <SignPanel title={isSupabaseConfigured ? 'Backed by your Supabase project' : 'Local preview (no backend)'}>
         <Body>
           {isSupabaseConfigured
-            ? 'Family, child, and pairing data syncs to your configured Supabase project. Lessons and the crate still run locally for now.'
+            ? 'Family, approved lessons, progress, reflections, and crate entries sync through your configured Supabase project.'
             : 'No Supabase project is configured, so this demonstrates the caregiver and listener experience with local, in-memory data only.'}
         </Body>
       </SignPanel>

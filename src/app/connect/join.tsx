@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { Text, TextInput, View } from 'react-native';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { getConnectedFamilyRepository } from '../../data/connected-family-session';
 import { signInListenerAnonymously } from '../../services/auth-session';
@@ -21,10 +21,11 @@ export function extractPairingCode(scanned: string): string {
  * the grown-up to approve before continuing.
  */
 export default function JoinScreen() {
+  const { code } = useLocalSearchParams<{ code?: string }>();
   const claimPairingByCode = useConnectedFamilyStore((s) => s.claimPairingByCode);
   const completeListenerPairing = useConnectedFamilyStore((s) => s.completeListenerPairing);
 
-  const [enteredCode, setEnteredCode] = useState('');
+  const [enteredCode, setEnteredCode] = useState(code ? extractPairingCode(code) : '');
   const [scanning, setScanning] = useState(false);
   const [claimError, setClaimError] = useState<string | null>(null);
   const [claimedPhrase, setClaimedPhrase] = useState<string | null>(null);
@@ -80,7 +81,7 @@ export default function JoinScreen() {
   return (
     <Screen>
       <View style={{ gap: space.xs }}>
-        <Text style={[type.display, { color: colors.ink }]}>Connect to my grown-up</Text>
+        <Text accessibilityRole="header" style={[type.display, { color: colors.ink }]}>Connect to my grown-up</Text>
       </View>
       <RoadDivider />
 
