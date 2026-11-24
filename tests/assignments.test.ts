@@ -10,6 +10,7 @@ import {
   reconcileActiveAssignment,
   reopenAssignment,
   reorderQueuedAssignment,
+  resolveListenerAssignmentAccess,
   skipAssignment,
   withdrawAssignment,
   type EligibilityContext,
@@ -307,6 +308,46 @@ describe('reorderQueuedAssignment', () => {
     const active = activeAssignmentFor(reordered, CHILD);
     expect(active?.id).toBe('a');
     expect(active?.queuePosition).toBe(0);
+  });
+});
+
+describe('resolveListenerAssignmentAccess — direct/notification link guard', () => {
+  it('allows reading the active assignment', () => {
+    const activated = reconcileActiveAssignment(queueOf('a'), true, eligibleResolver).assignments;
+    const result = resolveListenerAssignmentAccess(activated, CHILD, 'a');
+    expect(result.ok).toBe(true);
+  });
+
+  it('allows reading a completed assignment', () => {
+    const activated = reconcileActiveAssignment(queueOf('a'), true, eligibleResolver).assignments;
+    const completed = completeAssignment(activated, 'a', 'mut_1', new Set()).assignments;
+    expect(resolveListenerAssignmentAccess(completed, CHILD, 'a').ok).toBe(true);
+  });
+
+  it('refuses a queued assignment', () => {
+    const result = resolveListenerAssignmentAccess(queueOf('a'), CHILD, 'a');
+    expect(result).toEqual({ ok: false, reason: 'not-visible' });
+  });
+
+  it('refuses a skipped assignment', () => {
+    const result = resolveListenerAssignmentAccess(skipAssignment(queueOf('a'), 'a'), CHILD, 'a');
+    expect(result).toEqual({ ok: false, reason: 'not-visible' });
+  });
+
+  it('refuses a withdrawn assignment', () => {
+    const result = resolveListenerAssignmentAccess(withdrawAssignment(queueOf('a'), 'a'), CHILD, 'a');
+    expect(result).toEqual({ ok: false, reason: 'not-visible' });
+  });
+
+  it('refuses an assignment belonging to another child', () => {
+    const activated = reconcileActiveAssignment(queueOf('a'), true, eligibleResolver).assignments;
+    const result = resolveListenerAssignmentAccess(activated, 'child_2', 'a');
+    expect(result).toEqual({ ok: false, reason: 'wrong-child' });
+  });
+
+  it('refuses an unknown assignment id', () => {
+    const result = resolveListenerAssignmentAccess(queueOf('a'), CHILD, 'does-not-exist');
+    expect(result).toEqual({ ok: false, reason: 'not-found' });
   });
 });
 

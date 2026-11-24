@@ -328,3 +328,27 @@ export function queuedAssignmentsFor(assignments: readonly LessonAssignment[], c
     .filter((a) => a.childId === childId && a.state === 'queued')
     .sort((a, b) => a.queuePosition - b.queuePosition);
 }
+
+export type AssignmentAccessResult =
+  | { ok: true; assignment: LessonAssignment }
+  | { ok: false; reason: 'not-found' | 'wrong-child' | 'not-visible' };
+
+/**
+ * Guards a listener direct/notification link (plan: "a direct or notification link must fetch the
+ * assignment, verify that it belongs to the device's child, and confirm that its state is `active`
+ * or `completed` before rendering"). A real build also needs server-side RLS for this — this
+ * function is the client-side UX guard half of that, not a substitute for it.
+ */
+export function resolveListenerAssignmentAccess(
+  assignments: readonly LessonAssignment[],
+  childId: string,
+  assignmentId: string
+): AssignmentAccessResult {
+  const assignment = assignments.find((a) => a.id === assignmentId);
+  if (!assignment) return { ok: false, reason: 'not-found' };
+  if (assignment.childId !== childId) return { ok: false, reason: 'wrong-child' };
+  if (assignment.state !== 'active' && assignment.state !== 'completed') {
+    return { ok: false, reason: 'not-visible' };
+  }
+  return { ok: true, assignment };
+}

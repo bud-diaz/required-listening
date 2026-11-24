@@ -4,6 +4,7 @@ import { router } from 'expo-router';
 import type { Lane, Lesson, Track, Unit } from '../content/schemas';
 import { getNextLesson, getNextUnit, visibleLessons, visibleTracks } from '../content';
 import { FEELINGS } from '../domain/crate';
+import { FULL_LESSON_CAPABILITIES, type LessonCapabilities } from '../domain/capabilities';
 import { CORE_COLLECTION_ID, isContentExplored } from '../domain/content-ref';
 import type { LessonPack } from '../domain/lesson-packs';
 import { isRouteComplete } from '../domain/progress';
@@ -44,16 +45,17 @@ const symbols: Record<LessonStep, string> = {
 
 const stepStage = (step: LessonStep): Stage => (step === 'briefing' ? 'briefing' : step);
 
-type LessonFlowProps = { lesson: Lesson; lane: Lane } & (
+type LessonFlowProps = { lesson: Lesson; lane: Lane; capabilities?: LessonCapabilities } & (
   | { unit: Unit; pack?: never }
   | { pack: LessonPack; unit?: never }
 );
 
 /** One core or optional-pack lesson as Briefing → Listen → Notice → Talk → Add to Crate. */
-export function LessonFlow({ unit, pack, lesson, lane }: LessonFlowProps) {
+export function LessonFlow({ unit, pack, lesson, lane, capabilities = FULL_LESSON_CAPABILITIES }: LessonFlowProps) {
   const [step, setStep] = useState<LessonStep>('briefing');
   const [visited, setVisited] = useState<PlacardStage[]>([]);
   const [sheetTrack, setSheetTrack] = useState<Track | null>(null);
+  const [listenTogetherNotice, setListenTogetherNotice] = useState(false);
   const [feelings, setFeelings] = useState<string[]>([]);
   const [text, setText] = useState('');
   const [saved, setSaved] = useState(false);
@@ -180,14 +182,30 @@ export function LessonFlow({ unit, pack, lesson, lane }: LessonFlowProps) {
               <SignPanel>
                 <Body>{lesson.listen.length === 0 ? 'No track for this one. Talk about it, or replay the passed-down track.' : 'The tracks for this lesson are hidden on your listening lane.'}</Body>
               </SignPanel>
-            ) : tracks.map((track) => <TrackRow key={track.id} track={track} onListen={setSheetTrack} />)}
+            ) : tracks.map((track) => (
+              <TrackRow
+                key={track.id}
+                track={track}
+                onListen={capabilities.canOpenProviderDestination ? setSheetTrack : () => setListenTogetherNotice(true)}
+              />
+            ))}
             {hiddenCount > 0 && tracks.length > 0 ? (
               <Text style={[type.small, { color: colors.paper, fontWeight: '700' }]}>{hiddenCount} more {hiddenCount === 1 ? 'pick is' : 'picks are'} hidden on your listening lane.</Text>
             ) : null}
           </View>
-          <SignPanel title="Music opens elsewhere">
-            <Body>The app opens an allowlisted search in a music service. Check the version before you press play.</Body>
-          </SignPanel>
+          {capabilities.canOpenProviderDestination ? (
+            <SignPanel title="Music opens elsewhere">
+              <Body>The app opens an allowlisted search in a music service. Check the version before you press play.</Body>
+            </SignPanel>
+          ) : (
+            <SignPanel title="Listen together">
+              <Body>
+                {listenTogetherNotice
+                  ? 'Ask your grown-up to open this one with you — this lesson doesn’t have an approved listening link yet.'
+                  : 'Your grown-up hasn’t approved an exact listening link for this one yet. Listen together when they’re free.'}
+              </Body>
+            </SignPanel>
+          )}
           {nav}
         </>
       ) : null}
