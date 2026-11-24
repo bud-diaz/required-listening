@@ -1,0 +1,88 @@
+import { useState } from 'react';
+import { Text, TextInput, View } from 'react-native';
+import { crateActivity } from '../../../content';
+import { useConnectedFamilyStore } from '../../../stores/connected-family-store';
+import { Body, Button, Card, Chip, Screen } from '../../../ui/primitives';
+import { RoadDivider } from '../../../ui/signage';
+import { colors, space, TOUCH, type } from '../../../ui/theme';
+
+export default function ListenerCrateScreen() {
+  const listenerChildId = useConnectedFamilyStore((s) => s.listenerChildId)!;
+  const crate = useConnectedFamilyStore((s) => s.crateByChild[listenerChildId] ?? []);
+  const addChildCrateEntry = useConnectedFamilyStore((s) => s.addChildCrateEntry);
+
+  const [title, setTitle] = useState('');
+  const [artist, setArtist] = useState('');
+  const [why, setWhy] = useState<string[]>([]);
+  const [moment, setMoment] = useState('');
+  const [error, setError] = useState<string | null>(null);
+
+  const toggleWhy = (id: string) => setWhy((cur) => (cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id]));
+
+  const onAdd = async () => {
+    if (!title.trim() || !artist.trim() || why.length === 0 || !moment) {
+      setError('Add a title, artist, at least one reason, and when you’d play it.');
+      return;
+    }
+    const result = await addChildCrateEntry(listenerChildId, { title, artist, why, moment });
+    if (!result.ok) {
+      setError('That song is already in your crate.');
+      return;
+    }
+    setTitle('');
+    setArtist('');
+    setWhy([]);
+    setMoment('');
+    setError(null);
+  };
+
+  return (
+    <Screen>
+      <Text style={[type.display, { color: colors.ink }]}>My Crate</Text>
+      <RoadDivider />
+
+      {crate.map((entry) => (
+        <Card key={entry.id}>
+          <Text style={[type.body, { color: colors.ink, fontWeight: '700' }]}>{entry.title}</Text>
+          <Text style={[type.small, { color: colors.muted }]}>{entry.artist}</Text>
+        </Card>
+      ))}
+      {crate.length === 0 ? <Body>Nothing in the crate yet.</Body> : null}
+
+      <Card>
+        <View style={{ gap: space.sm }}>
+          <TextInput
+            value={title}
+            onChangeText={setTitle}
+            placeholder="Song title"
+            accessibilityLabel="Song title"
+            placeholderTextColor={colors.muted}
+            style={{ minHeight: TOUCH, borderWidth: 1.5, borderColor: colors.ink, borderRadius: 6, paddingHorizontal: space.md, fontSize: 16, color: colors.ink, backgroundColor: colors.paper }}
+          />
+          <TextInput
+            value={artist}
+            onChangeText={setArtist}
+            placeholder="Who made it"
+            accessibilityLabel="Artist"
+            placeholderTextColor={colors.muted}
+            style={{ minHeight: TOUCH, borderWidth: 1.5, borderColor: colors.ink, borderRadius: 6, paddingHorizontal: space.md, fontSize: 16, color: colors.ink, backgroundColor: colors.paper }}
+          />
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
+            {crateActivity.whyOptions.map((o) => (
+              <Chip key={o.id} label={o.label} selected={why.includes(o.id)} onPress={() => toggleWhy(o.id)} />
+            ))}
+          </View>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
+            {crateActivity.momentOptions.map((o) => (
+              <Chip key={o.id} label={o.label} selected={moment === o.id} onPress={() => setMoment(o.id)} />
+            ))}
+          </View>
+          {error ? (
+            <Text accessibilityRole="alert" style={[type.small, { color: colors.danger, fontWeight: '700' }]}>{error}</Text>
+          ) : null}
+          <Button label="Add to my crate" onPress={() => void onAdd()} />
+        </View>
+      </Card>
+    </Screen>
+  );
+}

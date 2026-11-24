@@ -146,6 +146,16 @@ export default function SettingsScreen() {
 
       <Rule />
       <View style={{ gap: space.sm }}>
+        <Kicker>Connected Families</Kicker>
+        <Text style={[type.small, { color: colors.ink }]}>
+          Optional: let one grown-up approve lessons for a child on their own device. Your local family
+          keeps working without an account either way.
+        </Text>
+        <Button label="Connect family devices" variant="secondary" onPress={() => router.push('/connect')} />
+      </View>
+
+      <Rule />
+      <View style={{ gap: space.sm }}>
         <Kicker>Lesson reminders</Kicker>
         <SignPanel title="Keep the route moving">
           <Text style={[type.small, { color: colors.ink }]}>The 24-hour inactivity nudge is on by default. After your family marks its first lesson explored, the device will ask once for notification permission. You can turn the nudge off without changing scheduled reminders.</Text>
