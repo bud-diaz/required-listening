@@ -4,7 +4,7 @@ import { AssignmentLessonCard } from '../../../components/AssignmentLessonCard';
 import { activeAssignmentFor } from '../../../domain/assignments';
 import { findAssignmentLessonContent } from '../../../domain/assignment-content';
 import { newId } from '../../../domain/crate';
-import { useConnectedFamilyStore, type ContentContext } from '../../../stores/connected-family-store';
+import { EMPTY_ASSIGNMENTS, useConnectedFamilyStore, type ContentContext } from '../../../stores/connected-family-store';
 import { Body, Screen } from '../../../ui/primitives';
 import { SignPanel } from '../../../ui/signage';
 import { colors, space, type } from '../../../ui/theme';
@@ -13,7 +13,7 @@ const CONTENT_CONTEXT: ContentContext = { installedPacks: [], isDev: __DEV__, ap
 
 export default function ListenerNowScreen() {
   const listenerChildId = useConnectedFamilyStore((s) => s.listenerChildId)!;
-  const assignments = useConnectedFamilyStore((s) => s.assignmentsByChild[listenerChildId] ?? []);
+  const assignments = useConnectedFamilyStore((s) => s.assignmentsByChild[listenerChildId] ?? EMPTY_ASSIGNMENTS);
   const reconcileChild = useConnectedFamilyStore((s) => s.reconcileChild);
   const completeAssignment = useConnectedFamilyStore((s) => s.completeAssignment);
   const [completing, setCompleting] = useState(false);

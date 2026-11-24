@@ -1,14 +1,14 @@
 import { useState } from 'react';
 import { Text, TextInput, View } from 'react-native';
 import { crateActivity } from '../../../content';
-import { useConnectedFamilyStore } from '../../../stores/connected-family-store';
+import { EMPTY_CRATE, useConnectedFamilyStore } from '../../../stores/connected-family-store';
 import { Body, Button, Card, Chip, Screen } from '../../../ui/primitives';
 import { RoadDivider } from '../../../ui/signage';
 import { colors, space, TOUCH, type } from '../../../ui/theme';
 
 export default function ListenerCrateScreen() {
   const listenerChildId = useConnectedFamilyStore((s) => s.listenerChildId)!;
-  const crate = useConnectedFamilyStore((s) => s.crateByChild[listenerChildId] ?? []);
+  const crate = useConnectedFamilyStore((s) => s.crateByChild[listenerChildId] ?? EMPTY_CRATE);
   const addChildCrateEntry = useConnectedFamilyStore((s) => s.addChildCrateEntry);
 
   const [title, setTitle] = useState('');

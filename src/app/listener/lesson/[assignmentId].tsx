@@ -2,7 +2,7 @@ import { Redirect, useLocalSearchParams } from 'expo-router';
 import { AssignmentLessonCard } from '../../../components/AssignmentLessonCard';
 import { findAssignmentLessonContent } from '../../../domain/assignment-content';
 import { resolveListenerAssignmentAccess } from '../../../domain/assignments';
-import { useConnectedFamilyStore } from '../../../stores/connected-family-store';
+import { EMPTY_ASSIGNMENTS, useConnectedFamilyStore } from '../../../stores/connected-family-store';
 import { Body, Screen } from '../../../ui/primitives';
 
 /**
@@ -14,7 +14,7 @@ export default function ListenerLessonScreen() {
   const { assignmentId } = useLocalSearchParams<{ assignmentId: string }>();
   const mode = useConnectedFamilyStore((s) => s.mode);
   const listenerChildId = useConnectedFamilyStore((s) => s.listenerChildId);
-  const assignments = useConnectedFamilyStore((s) => s.assignmentsByChild[listenerChildId ?? ''] ?? []);
+  const assignments = useConnectedFamilyStore((s) => s.assignmentsByChild[listenerChildId ?? ''] ?? EMPTY_ASSIGNMENTS);
 
   if (mode !== 'listener' || !listenerChildId) return <Redirect href="/connect" />;
 

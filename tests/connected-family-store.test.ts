@@ -82,14 +82,17 @@ describe('listener releases end to end through the store', () => {
     await store.initCaregiver(repo, 'auth_1');
     const child = await store.createChild({ nickname: 'Jam', avatar: '🎧', lane: 'guided', providers: ['spotify'] });
 
-    await store.approveAndAddAssignment({
-      childId: child.id,
-      collectionId: CORE_LESSON.collectionId,
-      lessonId: CORE_LESSON.lessonId,
-      contentVersion: 'v1',
-      destinationPolicy: { kind: 'listen-together' },
-      approvedBy: 'auth_1',
-    });
+    await store.approveAndAddAssignment(
+      {
+        childId: child.id,
+        collectionId: CORE_LESSON.collectionId,
+        lessonId: CORE_LESSON.lessonId,
+        contentVersion: 'v1',
+        destinationPolicy: { kind: 'listen-together' },
+        approvedBy: 'auth_1',
+      },
+      CONTEXT
+    );
 
     const released = await store.reconcileChild(child.id, CONTEXT, { explicitReleaseNow: true });
     expect(released.activated?.lessonId).toBe(CORE_LESSON.lessonId);
@@ -108,24 +111,30 @@ describe('listener releases end to end through the store', () => {
     const store = useConnectedFamilyStore.getState();
     await store.initCaregiver(repo, 'auth_1');
     const child = await store.createChild({ nickname: 'Jam', avatar: '🎧', lane: 'guided', providers: ['spotify'] });
-    await store.setAutoRelease(child.id, true);
+    await store.setAutoRelease(child.id, true, CONTEXT);
 
-    await store.approveAndAddAssignment({
-      childId: child.id,
-      collectionId: CORE_LESSON.collectionId,
-      lessonId: CORE_LESSON.lessonId,
-      contentVersion: 'v1',
-      destinationPolicy: { kind: 'listen-together' },
-      approvedBy: 'auth_1',
-    });
-    await store.approveAndAddAssignment({
-      childId: child.id,
-      collectionId: CORE_LESSON.collectionId,
-      lessonId: 'ck-02-the-sound',
-      contentVersion: 'v1',
-      destinationPolicy: { kind: 'listen-together' },
-      approvedBy: 'auth_1',
-    });
+    await store.approveAndAddAssignment(
+      {
+        childId: child.id,
+        collectionId: CORE_LESSON.collectionId,
+        lessonId: CORE_LESSON.lessonId,
+        contentVersion: 'v1',
+        destinationPolicy: { kind: 'listen-together' },
+        approvedBy: 'auth_1',
+      },
+      CONTEXT
+    );
+    await store.approveAndAddAssignment(
+      {
+        childId: child.id,
+        collectionId: CORE_LESSON.collectionId,
+        lessonId: 'ck-02-the-sound',
+        contentVersion: 'v1',
+        destinationPolicy: { kind: 'listen-together' },
+        approvedBy: 'auth_1',
+      },
+      CONTEXT
+    );
 
     await store.reconcileChild(child.id, CONTEXT);
     const first = activeAssignmentFor(useConnectedFamilyStore.getState().assignmentsByChild[child.id], child.id);

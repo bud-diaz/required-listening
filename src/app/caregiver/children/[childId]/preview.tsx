@@ -3,7 +3,7 @@ import { Redirect, useLocalSearchParams } from 'expo-router';
 import { AssignmentLessonCard } from '../../../../components/AssignmentLessonCard';
 import { activeAssignmentFor } from '../../../../domain/assignments';
 import { findAssignmentLessonContent } from '../../../../domain/assignment-content';
-import { useConnectedFamilyStore } from '../../../../stores/connected-family-store';
+import { EMPTY_ASSIGNMENTS, useConnectedFamilyStore } from '../../../../stores/connected-family-store';
 import { Body, Screen } from '../../../../ui/primitives';
 import { RoadDivider, SignPanel } from '../../../../ui/signage';
 import { colors, space, type } from '../../../../ui/theme';
@@ -17,7 +17,7 @@ export default function PreviewAsListenerScreen() {
   const { childId } = useLocalSearchParams<{ childId: string }>();
   const mode = useConnectedFamilyStore((s) => s.mode);
   const children = useConnectedFamilyStore((s) => s.children);
-  const assignments = useConnectedFamilyStore((s) => s.assignmentsByChild[childId] ?? []);
+  const assignments = useConnectedFamilyStore((s) => s.assignmentsByChild[childId] ?? EMPTY_ASSIGNMENTS);
 
   if (mode !== 'caregiver') return <Redirect href="/connect" />;
   const child = children.find((c) => c.id === childId);

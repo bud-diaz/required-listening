@@ -2,13 +2,13 @@ import { Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { completedAssignmentsFor } from '../../../domain/assignments';
 import { findAssignmentLessonContent } from '../../../domain/assignment-content';
-import { useConnectedFamilyStore } from '../../../stores/connected-family-store';
+import { EMPTY_ASSIGNMENTS, useConnectedFamilyStore } from '../../../stores/connected-family-store';
 import { Body, Button, Card, Screen } from '../../../ui/primitives';
 import { colors, space, type } from '../../../ui/theme';
 
 export default function ListenerCompletedScreen() {
   const listenerChildId = useConnectedFamilyStore((s) => s.listenerChildId)!;
-  const assignments = useConnectedFamilyStore((s) => s.assignmentsByChild[listenerChildId] ?? []);
+  const assignments = useConnectedFamilyStore((s) => s.assignmentsByChild[listenerChildId] ?? EMPTY_ASSIGNMENTS);
   const completed = completedAssignmentsFor(assignments, listenerChildId);
 
   return (

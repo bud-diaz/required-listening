@@ -1,18 +1,20 @@
 import { Text, View } from 'react-native';
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
-import { activeAssignmentFor, queuedAssignmentsFor } from '../../../domain/assignments';
-import { findAssignmentLessonContent } from '../../../domain/assignment-content';
-import { useConnectedFamilyStore } from '../../../stores/connected-family-store';
-import { Body, Button, Card, Kicker, Screen } from '../../../ui/primitives';
-import { LANE_INFO } from '../../../ui/lanes';
-import { RoadDivider, SignPanel } from '../../../ui/signage';
-import { colors, space, type } from '../../../ui/theme';
+import { activeAssignmentFor, queuedAssignmentsFor } from '../../../../domain/assignments';
+import { findAssignmentLessonContent } from '../../../../domain/assignment-content';
+import { EMPTY_ASSIGNMENTS, useConnectedFamilyStore, type ContentContext } from '../../../../stores/connected-family-store';
+import { Body, Button, Card, Kicker, Screen } from '../../../../ui/primitives';
+import { LANE_INFO } from '../../../../ui/lanes';
+import { RoadDivider, SignPanel } from '../../../../ui/signage';
+import { colors, space, type } from '../../../../ui/theme';
+
+const CONTENT_CONTEXT: ContentContext = { installedPacks: [], isDev: __DEV__, appVersion: '0.1.0' };
 
 export default function ChildDetailScreen() {
   const { childId } = useLocalSearchParams<{ childId: string }>();
   const mode = useConnectedFamilyStore((s) => s.mode);
   const children = useConnectedFamilyStore((s) => s.children);
-  const assignments = useConnectedFamilyStore((s) => s.assignmentsByChild[childId] ?? []);
+  const assignments = useConnectedFamilyStore((s) => s.assignmentsByChild[childId] ?? EMPTY_ASSIGNMENTS);
   const setAutoRelease = useConnectedFamilyStore((s) => s.setAutoRelease);
 
   if (mode !== 'caregiver') return <Redirect href="/connect" />;
@@ -66,7 +68,7 @@ export default function ChildDetailScreen() {
         <Button
           label={child.autoReleaseNext ? 'Turn automatic release off' : 'Turn automatic release on'}
           variant={child.autoReleaseNext ? 'secondary' : 'primary'}
-          onPress={() => void setAutoRelease(childId, !child.autoReleaseNext)}
+          onPress={() => void setAutoRelease(childId, !child.autoReleaseNext, CONTENT_CONTEXT)}
         />
       </View>
 

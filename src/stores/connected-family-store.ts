@@ -50,7 +50,12 @@ export interface ConnectedFamilyState {
   selectChild(childId: string): void;
 
   createChild(draft: Pick<ChildProfile, 'nickname' | 'avatar' | 'lane' | 'providers'>): Promise<ChildProfile>;
-  setAutoRelease(childId: string, autoReleaseNext: boolean): Promise<void>;
+  /**
+   * Turning auto-release on is itself a reconcile trigger (plan: "Auto-release is turned on"), so
+   * this reconciles immediately after saving — pass the real content context, not a stub, or an
+   * eligible queued lesson won't release until the next unrelated reconcile call.
+   */
+  setAutoRelease(childId: string, autoReleaseNext: boolean, context: ContentContext): Promise<void>;
 
   startPairing(childId: string): Promise<PairingChallenge>;
   cancelPairing(): Promise<void>;
@@ -59,7 +64,8 @@ export interface ConnectedFamilyState {
   rejectPairing(): Promise<void>;
   revokeDevice(membershipId: string): Promise<void>;
 
-  approveAndAddAssignment(draft: Omit<NewAssignmentDraft, 'id'>): Promise<void>;
+  /** Approving while nothing is active is a reconcile trigger too — see `setAutoRelease` above. */
+  approveAndAddAssignment(draft: Omit<NewAssignmentDraft, 'id'>, context: ContentContext): Promise<void>;
   reorderAssignment(childId: string, assignmentId: string, direction: -1 | 1): Promise<void>;
   reconcileChild(childId: string, context: ContentContext, options?: ReconcileOptions): Promise<ReconcileResult>;
   completeAssignment(
@@ -68,8 +74,9 @@ export interface ConnectedFamilyState {
     clientMutationId: string,
     context: ContentContext
   ): Promise<CompleteAssignmentResult>;
-  skipAssignment(childId: string, assignmentId: string): Promise<void>;
-  withdrawAssignment(childId: string, assignmentId: string): Promise<void>;
+  /** Skipping/withdrawing the active assignment frees the slot, so this reconciles afterward too. */
+  skipAssignment(childId: string, assignmentId: string, context: ContentContext): Promise<void>;
+  withdrawAssignment(childId: string, assignmentId: string, context: ContentContext): Promise<void>;
   reopenAssignment(childId: string, assignmentId: string, options?: { replaceActive?: boolean }): Promise<void>;
 
   addChildCrateEntry(
@@ -78,6 +85,15 @@ export interface ConnectedFamilyState {
   ): Promise<{ ok: true; entry: CrateEntry } | { ok: false; reason: 'duplicate' }>;
   addChildReflection(childId: string, input: Omit<Reflection, 'id' | 'createdAt'>): Promise<Reflection>;
 }
+
+/**
+ * Stable empty fallbacks for `assignmentsByChild[id] ?? ...` style selectors. A fresh `[]` literal
+ * on every call breaks zustand's `useSyncExternalStore` equality check and causes an infinite
+ * render loop ("Maximum update depth exceeded") — always fall back to one of these instead.
+ */
+export const EMPTY_ASSIGNMENTS: readonly LessonAssignment[] = [];
+export const EMPTY_CRATE: readonly CrateEntry[] = [];
+export const EMPTY_REFLECTIONS: readonly Reflection[] = [];
 
 let repo: ConnectedFamilyRepository | null = null;
 const requireRepo = (): ConnectedFamilyRepository => {
@@ -164,9 +180,10 @@ export const useConnectedFamilyStore = create<ConnectedFamilyState>()((set, get)
     return child;
   },
 
-  async setAutoRelease(childId, autoReleaseNext) {
+  async setAutoRelease(childId, autoReleaseNext, context) {
     const child = await requireRepo().setAutoRelease(childId, autoReleaseNext);
     set((s) => ({ children: s.children.map((c) => (c.id === childId ? child : c)) }));
+    if (autoReleaseNext) await get().reconcileChild(childId, context);
   },
 
   async startPairing(childId) {
@@ -214,9 +231,9 @@ export const useConnectedFamilyStore = create<ConnectedFamilyState>()((set, get)
     }));
   },
 
-  async approveAndAddAssignment(draft) {
+  async approveAndAddAssignment(draft, context) {
     await requireRepo().approveAndAdd(draft);
-    await refreshChild(draft.childId, set);
+    await get().reconcileChild(draft.childId, context);
   },
 
   async reorderAssignment(childId, assignmentId, direction) {
@@ -244,14 +261,14 @@ export const useConnectedFamilyStore = create<ConnectedFamilyState>()((set, get)
     return result;
   },
 
-  async skipAssignment(childId, assignmentId) {
+  async skipAssignment(childId, assignmentId, context) {
     await requireRepo().skipAssignment(assignmentId);
-    await refreshChild(childId, set);
+    await get().reconcileChild(childId, context);
   },
 
-  async withdrawAssignment(childId, assignmentId) {
+  async withdrawAssignment(childId, assignmentId, context) {
     await requireRepo().withdrawAssignment(assignmentId);
-    await refreshChild(childId, set);
+    await get().reconcileChild(childId, context);
   },
 
   async reopenAssignment(childId, assignmentId, options) {
