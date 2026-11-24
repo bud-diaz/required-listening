@@ -4,7 +4,9 @@
 > add a line to the top of **Log**, and rewrite **Next step**. Anyone (person or agent) picking up the
 > work should be able to start from here without reading the whole history.
 
-Plan of record: [`docs/APP_PLAN.md`](docs/APP_PLAN.md) · Source guide: `docs/Required_Listening_11-5.pdf`
+Plan of record: [`docs/APP_PLAN.md`](docs/APP_PLAN.md) · Connected Families:
+[`docs/CONNECTED_FAMILIES_PLAN.md`](docs/CONNECTED_FAMILIES_PLAN.md) · Source guide:
+`docs/Required_Listening_11-5.pdf`
 
 ---
 
@@ -21,6 +23,17 @@ standalone test), to be bundled into further packs the same way Pack 01 and Pack
 Unverified tracks publish only behind a repeated parent-preview requirement.
 The app display name is **Listening Required**; the book/curriculum title remains *Required Listening*.
 Phase 0 (product, rights and safety decisions) and the byline are still open and need the author.
+**Connected Families: Phase 0 is resolved; Phase 1 (local-only domain model) is starting.** The plan
+keeps one app and preserves the current account-free local mode while adding authenticated Grown-up
+and child-scoped Listener modes, two-device pairing, per-child approved queues, exactly one active
+lesson, completed lessons and crate, an optional default-off automatic release setting enforced by an
+idempotent server transaction, and release-blocking cross-OS support in both iOS caregiver → Android
+listener and Android caregiver → iOS listener directions.
+See `docs/CONNECTED_FAMILIES_PLAN.md` for the full plan and `docs/CONNECTED_FAMILIES_PHASE0.md` for
+the resolved audience/age floor, reflection-visibility default, caregiver recovery method, retention
+period, support contact, feature-flag mechanism, and threat model. Phase 2's real backend/auth/pairing
+still needs a qualified privacy/store review against the actual schema before it ships — Phase 0 here
+is a design-time decision record, not that review. No cloud child data exists yet.
 **Lesson Packs Phase 2 is complete and live in production.** Pack 01 — The Soul Foundation bundles
 its five requested units (per `docs/req_packs.md`); Pack 02 — The New Wave bundles catalog-drafts
 units 11–15 (Drake, Future, The Weeknd, Young Thug, Wale) in their existing catalog order — its
@@ -272,38 +285,44 @@ approval separately from their overall unit review; their app-specific Notice/Ta
 
 ## Next step
 
-**Lesson Packs Phase 2 is fully closed. Next: verify reminders in a fresh native build, then broader
-accessibility QA and continued catalog work.**
+**Lesson Packs Phase 2 is fully closed. Connected Families Phase 0 is resolved; Phase 1 (local-only
+domain model) is in progress. Reminder and accessibility verification remain required.**
 
-1. Build a fresh native development client containing `expo-notifications`; on-device, verify the
+1. ~~Review `docs/CONNECTED_FAMILIES_PLAN.md` Phase 0...~~ — done 2026-11-24, see
+   `docs/CONNECTED_FAMILIES_PHASE0.md`. Do not create cloud child data before Phase 2's privacy/store
+   review.
+2. Build the Phase 1 local-only Connected Families slice: assignment schemas/state machine, protected
+   caregiver/listener shells, fixture repository, and exhaustive auto-release tests. Do not add a
+   backend until the role/capability and release invariants pass locally.
+3. Build a fresh native development client containing `expo-notifications`; on-device, verify the
    post-first-lesson permission grant/denial flows, weekday/time schedule replacement, foreground
    banner, 24-hour device-local inactivity notification, cold-start/deep-link routing, disable/delete
    cancellation, and Dynamic Type/VoiceOver on the reminder controls. The previously installed
    development client does not contain this module.
-2. ~~Editorially review Pack 1 and Pack 2's source units~~ — done 2026-11-18: bud-diaz approved all
+4. ~~Editorially review Pack 1 and Pack 2's source units~~ — done 2026-11-18: bud-diaz approved all
    10 source units (Al Green, Teddy Pendergrass, Ronald Isley, Frankie Beverly & Maze, Chaka Khan,
    Drake, Future, The Weeknd, Young Thug, Wale). Both packs' own `review.status` is `approved`.
-3. ~~Deploy to paperweighthq.com~~ — done 2026-11-18: `catalog.v1.json` and both pack manifests are
+5. ~~Deploy to paperweighthq.com~~ — done 2026-11-18: `catalog.v1.json` and both pack manifests are
    live at `/required-listening/packs/...` (hosted on the `paperweight-systems-web` Vercel project via
    [PR #17](https://github.com/bud-diaz/paperweight-systems-web/pull/17) and
    [PR #18](https://github.com/bud-diaz/paperweight-systems-web/pull/18)), with `developmentOnly:
    false` and `review.status: approved`.
-4. ~~Test both packs' production download path on-device~~ — done 2026-11-20 on "CJ's iPhone 2" with
+6. ~~Test both packs' production download path on-device~~ — done 2026-11-20 on "CJ's iPhone 2" with
    a fresh EAS development build containing `expo-crypto`/`expo-file-system`: fresh install (both
    packs), offline launch, a failed download classified retryable and recovered via Retry, and
    removal/reinstall reconnecting prior explored/reflection state. Update-replacement wasn't
    exercised (neither pack has a v2 yet) — verify it the first time either pack actually ships one.
-5. Continue bundling the remaining 50 catalog-drafts units (`docs/UNIT_CATALOG_IMPORT.md`) into further
+7. Continue bundling the remaining 50 catalog-drafts units (`docs/UNIT_CATALOG_IMPORT.md`) into further
    packs the same way, rather than re-adding them to `RAW_UNITS`; do not approve a unit until its
    lesson prompts and provider-version notes are reviewed.
-6. Run VoiceOver, Dynamic Type, provider hand-off (including separate YouTube and YouTube Music
+8. Run VoiceOver, Dynamic Type, provider hand-off (including separate YouTube and YouTube Music
    choices), Home route swiping, the Field Manual and unit briefing gates, Final Project flow, Talk
    keyboard clearance, persistence, destructive-data checks, and the About icon-button rows at the
    320px minimum width on the registered iPhone.
-7. Review remaining track spelling, search metadata, and safety lanes. Keep unverified tracks under
+9. Review remaining track spelling, search metadata, and safety lanes. Keep unverified tracks under
    the caregiver-preview policy; this audit no longer blocks approved units from publishing.
-8. Decide the byline (see Open decisions) whenever convenient — it doesn't block curriculum use.
-9. A `.github/workflows/release-app-store.yml` (EAS Build + Submit, modeled on modebi's App Store
+10. Decide the byline (see Open decisions) whenever convenient — it doesn't block curriculum use.
+11. A `.github/workflows/release-app-store.yml` (EAS Build + Submit, modeled on modebi's App Store
    release action) was added 2026-11-20 but hasn't been run — it needs `EXPO_TOKEN`,
    `ASC_API_KEY_ID`, `ASC_API_ISSUER_ID`, and `ASC_API_KEY_P8_BASE64` set as repo secrets first (the
    last three may be reusable from modebi's, since both apps share Apple team `6PA43G2WVX`), and an
@@ -315,6 +334,21 @@ accessibility QA and continued catalog work.**
 
 Newest first. One line per commit: date, short hash once known, what changed.
 
+- 2026-11-24: Resolved Connected Families Phase 0 with the author: caregiver-directed audience with no
+  child age floor, family-visible reflections for v1, email-OTP-only caregiver recovery, immediate
+  hard delete on family deletion, a support contact, a server-read `feature_flags` kill-switch
+  mechanism, and a threat-model table mapping each named threat to its mitigation and implementing
+  phase. Wireframes and exact-destination policy were confirmed already covered by existing plan
+  sections/Phase 1 implementation. Recorded in `docs/CONNECTED_FAMILIES_PHASE0.md`; updated the plan
+  and this file to reflect Phase 0 as resolved for Phase 1's local-only scope (Phase 2 still needs a
+  qualified privacy/store review before real backend/child data).
+- 2026-11-24: Added the Connected Families implementation plan: one app with preserved local mode,
+  authenticated Grown-up and child-scoped Listener modes, confirmed QR/code device pairing, per-child
+  approved queues, one active lesson, completed archive and crate, exact provider-destination safety,
+  offline/outbox behavior, Supabase/RLS schema, phased delivery and tests, plus a default-off automatic
+  release setting implemented as an idempotent locked server transaction. Made cross-OS pairing and
+  sync a release invariant, with physical-device coverage required for iOS parent → Android child and
+  Android parent → iOS child.
 - 2026-11-24: Added private lesson-continuation nudges: a device-local notification after 24
   hours without lesson activity (now enabled by default, with an independent caregiver off switch)
   plus optional recurring reminders with selected weekdays and time windows, current-next-lesson
