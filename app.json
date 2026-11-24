@@ -38,7 +38,8 @@
           "defaultChannel": "lesson-reminders",
           "enableRemoteNotifications": false
         }
-      ]
+      ],
+      "expo-secure-store"
     ],
     "extra": {
       "router": {

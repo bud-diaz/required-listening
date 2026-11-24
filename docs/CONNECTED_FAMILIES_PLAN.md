@@ -4,11 +4,13 @@
 
 **Phase 0 decisions are resolved** — see `docs/CONNECTED_FAMILIES_PHASE0.md` for the audience/age
 floor, reflection-visibility default, caregiver recovery method, retention period, support contact,
-feature-flag mechanism, and threat model. Phase 1 (local-only domain model, no backend, no real child
-data) is in progress; Phase 2's backend/auth/pairing work still needs a qualified privacy/store review
-against the real schema before it ships, per that doc's carry-forward note.
-
-This plan is ready for implementation but no connected-family code or backend has been created yet.
+feature-flag mechanism, and threat model. **Phase 1 is complete** (local-only domain model, fixture
+repository/store, route shells). **Phase 2's core is complete and live** against a real local
+Supabase instance: schema, RLS, auth (caregiver email OTP + anonymous listener), and QR/manual
+pairing — see `supabase/README.md`. Still scoped out of Phase 2 per this plan's own phase split:
+assignment/crate/reflection sync and the `reconcile_active_assignment`/`complete_assignment`
+transactions (Phase 3/4), and a qualified privacy/store review, which is still required before this
+ships to real users with real child-linked data.
 
 Build **one app** with three operating modes:
 
