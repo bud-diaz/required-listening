@@ -95,6 +95,9 @@ declare
   v_expires timestamptz := now() + interval '10 minutes';
   v_id uuid;
 begin
+  if not coalesce((select ff.pairing_enabled from connected_families.feature_flags ff where ff.id = true), false) then
+    raise exception 'pairing is temporarily disabled';
+  end if;
   if not connected_families.is_family_caregiver(connected_families.caregiver_family_id_for_child(p_child_id)) then
     raise exception 'not authorized for this child';
   end if;
@@ -122,6 +125,9 @@ as $$
 declare
   row_ record;
 begin
+  if not coalesce((select ff.pairing_enabled from connected_families.feature_flags ff where ff.id = true), false) then
+    raise exception 'pairing is temporarily disabled';
+  end if;
   if auth.uid() is null then
     raise exception 'authentication required';
   end if;
@@ -172,6 +178,9 @@ declare
   fam uuid;
   result connected_families.device_memberships;
 begin
+  if not coalesce((select ff.pairing_enabled from connected_families.feature_flags ff where ff.id = true), false) then
+    raise exception 'pairing is temporarily disabled';
+  end if;
   select * into row_ from connected_families.pairing_challenges where id = p_challenge_id for update;
   if not found or row_.status <> 'claimed' or row_.claimed_by_auth_user_id is null then
     raise exception 'challenge is not in a claimable-approved state';

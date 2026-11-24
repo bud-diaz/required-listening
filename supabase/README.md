@@ -41,16 +41,21 @@ this project's own migrations (it modifies another app's function).
 
 ## Schema layout
 
-- `families`, `family_members`, `children`, `device_memberships`, `pairing_challenges`: fully live,
-  with RLS and RPCs (Phase 2 scope).
+- `families`, `family_members`, `children`, `device_memberships`, `pairing_challenges`: live, with
+  RLS, feature-flag enforcement, and pairing/device RPCs.
 - `lesson_assignments`, `lesson_progress`, `crate_entries`, `reflections`, `mutation_receipts`,
-  `device_push_tokens`, `family_audit_events`: schema + RLS only. No app code reads or writes these
-  yet — assignments/crate/reflections still run on the Phase 1 in-memory fixture repository
-  (`src/data/ConnectedFamilyRepository.ts`). Wiring real sync through these tables, including the
-  `reconcile_active_assignment`/`complete_assignment` transactions, is Phase 3/4 work per
-  `docs/CONNECTED_FAMILIES_PLAN.md`.
+  `family_audit_events`, and `local_import_receipts`: live and wired to the app. Migration 0007
+  makes content writes RPC-only, implements locked/idempotent manual and automatic release,
+  completion, reorder/skip/withdraw/reopen, progress, crate/reflection mutations, device touch and
+  unlink, caregiver export/delete, and idempotent local-family import.
+- `device_push_tokens`: reserved only. Remote notifications remain deliberately disabled; foreground
+  sync and pull-to-refresh are sufficient for correctness.
 - `feature_flags`: a seeded singleton row (`pairing_enabled`, `auto_release_enabled`), read-only
   from the app. Flip it from the dashboard/service role, not from app code.
+- `operational_events`: Phase 5 allow-listed monitoring for sync, pairing and blocked-release
+  outcomes. It has no free-form payload/message column, no client read/direct-write grant, five-minute
+  duplicate suppression, family-delete cascade, and a service-role 30-day cleanup RPC. See
+  `docs/CONNECTED_FAMILIES_PILOT_RUNBOOK.md` before querying it.
 
 ## Pairing RPCs
 
@@ -60,8 +65,12 @@ manual-entry flow actually uses, so a listener device never needs to know a chal
 `approve_pairing_challenge`, `reject_pairing_challenge`, `cancel_pairing_challenge`,
 `revoke_device_membership`, `my_active_device_membership` (how a listener discovers which child
 it's bound to after approval), `create_family`, `delete_family`,
-`cleanup_expired_pairing_challenges` (not scheduled — no `pg_cron` in this instance; call manually
-or wire to a cron job later).
+`cleanup_expired_pairing_challenges`. This instance's Postgres image already had `pg_cron` in
+`shared_preload_libraries` (no container restart needed) — migration `0009_cron_cleanup.sql`
+enables the extension and schedules both `cleanup_expired_pairing_challenges` (every 15 minutes)
+and `cleanup_operational_events` (daily at 03:00) via `cron.schedule`, idempotently (re-running the
+migration is a no-op if the named job already exists). Check `select * from cron.job` /
+`cron.job_run_details` to confirm they're firing.
 
 Verified end to end against the live instance (two separate Supabase sessions — one email+password
 caregiver, one anonymous listener — standing in for two physical devices): family/child creation,
@@ -71,3 +80,25 @@ session: the caregiver email-OTP sign-in screen itself (this instance's SMTP isn
 anything real, so `signInWithOtp` fails immediately — configure real SMTP, or a local mail-catcher,
 to test it), and QR **scanning** specifically (needs a fresh native build + a real camera; QR
 **generation** is plain SVG and works in the web preview).
+
+## Connected Families database tests
+
+After applying all migrations, run both rollback-only suites:
+
+```bash
+docker exec -i supabase-db psql -U postgres -d postgres -v ON_ERROR_STOP=1 \
+  < supabase/tests/connected_content_contract.sql
+docker exec -i supabase-db psql -U postgres -d postgres -v ON_ERROR_STOP=1 \
+  < supabase/tests/connected_content_transactions.sql
+docker exec -i supabase-db psql -U postgres -d postgres -v ON_ERROR_STOP=1 \
+  < supabase/tests/connected_pilot_hardening.sql
+```
+
+The first proves RLS/constraints/RPC-only grants and safe `SECURITY DEFINER` search paths. The second
+uses two temporary `auth.users` identities and PostgREST-style JWT claim settings to prove listener
+isolation, manual release, idempotent completion, exactly-one automatic release, replay-safe
+crate/reflection/progress mutations, direct-write denial, and idempotent local-family import. It
+also proves that approval triggers immediate activation when automatic release is already enabled.
+The Phase 5 suite proves monitoring sanitization and write-only client access, cross-family isolation,
+revoked-device denial, hard-deletion cascades, and server enforcement of both kill switches. Every
+suite rolls its entire fixture back.

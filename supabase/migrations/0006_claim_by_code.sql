@@ -14,6 +14,9 @@ declare
   row_ record;
   v_hash text := encode(extensions.digest(p_code, 'sha256'), 'hex');
 begin
+  if not coalesce((select ff.pairing_enabled from connected_families.feature_flags ff where ff.id = true), false) then
+    raise exception 'pairing is temporarily disabled';
+  end if;
   if auth.uid() is null then
     raise exception 'authentication required';
   end if;
