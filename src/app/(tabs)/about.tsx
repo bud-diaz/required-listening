@@ -10,16 +10,6 @@ import { Blocks, DraftBanner, Kicker, Screen } from '../../ui/primitives';
 import { CollapsibleSection, RoadDivider, SignButton, SignPanel } from '../../ui/signage';
 import { colors, geometry, space, TOUCH, type } from '../../ui/theme';
 
-function BookIcon() {
-  return (
-    <View aria-hidden style={styles.bookIcon}>
-      <View style={styles.bookCover} />
-      <View style={styles.bookPages} />
-      <View style={styles.bookBookmark} />
-    </View>
-  );
-}
-
 export default function About() {
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
   const [linkError, setLinkError] = useState<string | null>(null);
@@ -69,7 +59,7 @@ export default function About() {
           </SignPanel>
         );
       })}
-      <SignPanel title="Get the guide">
+      <SignPanel tone="ink" title="Get the guide">
         <View style={styles.quickActionsRow}>
           <Pressable
             accessibilityRole="button"
@@ -87,16 +77,50 @@ export default function About() {
             onPress={() => router.push('/packs')}
             style={({ pressed }) => [styles.quickActionButton, styles.quickActionInk, pressed && styles.pressed]}
           >
-            <Text aria-hidden style={[styles.quickActionGlyph, styles.quickActionGlyphInk]}>+</Text>
+            <View aria-hidden style={styles.downloadIcon}>
+              <Text style={styles.downloadArrow}>↓</Text>
+              <View style={styles.downloadTray} />
+            </View>
+            <Text aria-hidden style={styles.quickActionLabel}>BROWSE PACKS</Text>
+          </Pressable>
+          {ABOUT_LINKS.map((link) => (
+            <Pressable
+              key={link.id}
+              accessibilityRole="link"
+              accessibilityLabel={link.label}
+              accessibilityHint="Opens this page outside Listening Required"
+              onPress={() => void openLink(link.url)}
+              style={({ pressed }) => [styles.quickActionButton, styles.quickActionInk, pressed && styles.pressed]}
+            >
+              <Image
+                accessible={false}
+                resizeMode="contain"
+                source={require('../../../assets/paperweight-brand-mark.png')}
+                style={styles.paperweightLogoSmall}
+              />
+            </Pressable>
+          ))}
+        </View>
+        <View style={styles.guideLinksRow}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Suggest an artist or unit"
+            accessibilityHint="Opens a form to request new artists or topics"
+            onPress={() => router.push('/request-unit')}
+            style={({ pressed }) => [styles.guideLinkButton, styles.guideLinkSuggest, pressed && styles.pressed]}
+          >
+            <Text aria-hidden style={styles.suggestGlyph}>+</Text>
+            <Text aria-hidden style={styles.suggestLabel}>SUGGEST AN ARTIST</Text>
           </Pressable>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Remove downloaded packs and clear family data"
             accessibilityHint="Opens a confirmation before deleting local data"
             onPress={() => setConfirmingWipe(true)}
-            style={({ pressed }) => [styles.quickActionButton, styles.quickActionDanger, pressed && styles.pressed]}
+            style={({ pressed }) => [styles.guideLinkButton, styles.guideLinkDanger, pressed && styles.pressed]}
           >
             <Text aria-hidden style={[styles.quickActionGlyph, styles.quickActionGlyphDanger]}>−</Text>
+            <Text aria-hidden style={[styles.quickActionLabel, styles.quickActionLabelDanger]}>CLEAR DATA</Text>
           </Pressable>
         </View>
         {confirmingWipe ? (
@@ -108,33 +132,6 @@ export default function About() {
             <SignButton label="Cancel" variant="ghost" onPress={() => setConfirmingWipe(false)} />
           </SignPanel>
         ) : null}
-        <View style={styles.guideLinksRow}>
-          {ABOUT_LINKS.map((link, index) => (
-            <Pressable
-              key={link.id}
-              accessibilityRole="link"
-              accessibilityLabel={link.label}
-              accessibilityHint="Opens this page outside Listening Required"
-              onPress={() => void openLink(link.url)}
-              style={({ pressed }) => [
-                styles.guideLinkButton,
-                index === 0 ? styles.guideLinkInk : styles.guideLinkPaper,
-                pressed && styles.pressed,
-              ]}
-            >
-              {index === 0 ? (
-                <Image
-                  accessible={false}
-                  resizeMode="contain"
-                  source={require('../../../assets/paperweight-brand-mark.png')}
-                  style={styles.paperweightLogo}
-                />
-              ) : (
-                <BookIcon />
-              )}
-            </Pressable>
-          ))}
-        </View>
         {linkError ? (
           <Text accessibilityRole="alert" style={[type.small, styles.linkError]}>
             {linkError}
@@ -155,13 +152,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  guideLinkInk: { backgroundColor: colors.ink, borderColor: colors.ink },
-  guideLinkPaper: { backgroundColor: colors.paper, borderColor: colors.ink },
-  paperweightLogo: { width: 56, height: 56 },
-  bookIcon: { width: 44, height: 42, position: 'relative', alignItems: 'center', justifyContent: 'flex-end' },
-  bookCover: { width: 32, height: 36, backgroundColor: colors.yellow, borderColor: colors.ink, borderWidth: 3, borderRadius: 5 },
-  bookPages: { position: 'absolute', left: 13, top: 3, bottom: 3, width: 3, borderRadius: 1, backgroundColor: colors.ink },
-  bookBookmark: { position: 'absolute', top: -8, right: 9, width: 7, height: 16, backgroundColor: colors.ink },
+  guideLinkDanger: { backgroundColor: colors.ink, borderColor: colors.danger },
+  guideLinkSuggest: { backgroundColor: colors.ink, borderColor: colors.yellow },
+  paperweightLogoSmall: { width: 36, height: 36 },
+  suggestGlyph: { color: colors.yellow, fontSize: 30, lineHeight: 32, fontWeight: '700' },
+  suggestLabel: { color: colors.yellow, fontSize: 10, lineHeight: 12, fontWeight: '900', letterSpacing: 1, textAlign: 'center' },
   quickActionsRow: { flexDirection: 'row', gap: space.sm, marginBottom: space.xs },
   quickActionButton: {
     flex: 1,
@@ -172,15 +167,20 @@ const styles = StyleSheet.create({
     backgroundColor: colors.yellowSoft,
     alignItems: 'center',
     justifyContent: 'center',
+    gap: 2,
+    paddingVertical: space.xs,
   },
-  quickActionInk: { backgroundColor: colors.ink, borderColor: colors.ink },
-  quickActionDanger: { backgroundColor: colors.paper, borderColor: colors.danger },
+  quickActionInk: { backgroundColor: colors.ink, borderColor: colors.paper },
+  quickActionLabel: { color: colors.paper, fontSize: 10, lineHeight: 12, fontWeight: '900', letterSpacing: 1, textAlign: 'center' },
+  quickActionLabelDanger: { color: colors.danger },
+  downloadIcon: { alignItems: 'center', height: 32, justifyContent: 'flex-end' },
+  downloadArrow: { color: colors.paper, fontSize: 22, lineHeight: 24, fontWeight: '900' },
+  downloadTray: { width: 22, height: 6, marginTop: -2, borderWidth: 2.5, borderTopWidth: 0, borderColor: colors.paper, borderBottomLeftRadius: 2, borderBottomRightRadius: 2 },
   quickActionGlyph: { color: colors.ink, fontSize: 30, lineHeight: 32, fontWeight: '700' },
-  quickActionGlyphInk: { color: colors.paper },
-  quickActionGlyphDanger: { color: colors.danger },
-  lessonPlanButton: { backgroundColor: colors.ink, gap: 2 },
+    quickActionGlyphDanger: { color: colors.danger },
+  lessonPlanButton: { backgroundColor: colors.ink, borderColor: colors.paper },
   lessonPlanCount: { color: colors.paper, fontSize: 20, lineHeight: 22, fontWeight: '900' },
   lessonPlanLabel: { color: colors.paper, fontSize: 10, lineHeight: 12, fontWeight: '900', letterSpacing: 1 },
-  linkError: { color: colors.danger, fontWeight: '700' },
+  linkError: { color: colors.yellow, fontWeight: '700' },
   pressed: { opacity: 0.7 },
 });

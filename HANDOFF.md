@@ -22,6 +22,12 @@ files remain on disk as unseeded, strict-schema-valid source material for Lesson
 standalone test), to be bundled into further packs the same way Pack 01 and Pack 02 were.
 Unverified tracks publish only behind a repeated parent-preview requirement.
 The app display name is **Listening Required**; the book/curriculum title remains *Required Listening*.
+The About tab's "Get the guide" panel no longer links to Amazon: its second tile now opens
+`/request-unit`, a form where families suggest an artist, album, genre/era or theme (with why, must-hear
+picks, listener age, lane and optional name/email). Submissions go through the RPC-only
+`submit_unit_request` in migration `0011_unit_requests.sql` into a client-unreadable
+`connected_families.unit_requests` table (kill switch `feature_flags.unit_requests_enabled`, idempotent
+client id, per-user and global hourly caps). Builds without Supabase configured show the form disabled.
 Phase 0 (product, rights and safety decisions) and the byline are still open and need the author.
 **Connected Families Phases 0–6 are all implemented in code.** The account-free local mode remains
 intact, while configured builds now use the real Supabase backend for caregiver auth, anonymous
@@ -262,7 +268,12 @@ approval separately from their overall unit review; their app-specific Notice/Ta
 - Byline was **not** decided — `catalog.v1.json`'s `byline` stays `null`, unattributed, per the
   existing plan default.
 
-**Checks (latest run 2026-11-24)**
+**Checks (latest run 2026-11-30)**
+- 2026-11-30 unit requests: `npm run lint`, `npx tsc --noEmit`, and `npm test` pass (283/283, incl.
+  new `tests/unit-requests.test.ts`). `supabase/tests/unit_requests.sql` passes against a local Postgres 16
+  with a stubbed `auth` schema (RLS/grant denials, validation, idempotent replay, rate limit, kill switch).
+  Web preview screenshots confirm the new About tile and form; a live end-to-end submit against a
+  configured Supabase project was not run.
 - 2026-11-24 lesson reminders: `npm run lint`, `npx tsc --noEmit`, and `npm test` pass (203/203,
   including next-lesson targeting, briefing routing, reminder schedule validation, and exact 24-hour
   device-notification timing, default-on inactivity preference, and legacy combined-toggle migration).
@@ -338,6 +349,10 @@ approval separately from their overall unit review; their app-specific Notice/Ta
 
 ## Next step
 
+**Artist/unit requests:** apply `supabase/migrations/0011_unit_requests.sql` to the hosted Supabase
+project, submit one test request from a configured build, and decide who reviews
+`connected_families.unit_requests` (e.g. the Supabase table editor) and how often.
+
 **Lesson Packs Phase 2 is fully closed. Connected Families Phases 0–6 are all code-complete; the
 next Connected Families work is physical/policy pilot acceptance, not further implementation.**
 
@@ -409,6 +424,12 @@ next Connected Families work is physical/policy pilot acceptance, not further im
 
 Newest first. One line per commit: date, short hash once known, what changed.
 
+- 2026-11-30: Rearranged "Get the guide": top row Plan | Browse Packs | Paperweight, bottom row
+  Suggest an artist | Clear data (delete confirmation now appears below the bottom row).
+- 2026-11-30: Restyled the About tab's "Get the guide" panel in ink: browse button now uses a download
+  icon labelled BROWSE PACKS, the red − button is labelled CLEAR DATA, and the suggest tile is yellow-on-black.
+- 2026-11-30: Replaced the About tab's Amazon/book tile with a "Suggest an artist" button and form
+  (`src/app/request-unit.tsx`) backed by migration 0011's RPC-only `unit_requests` table.
 - 2026-11-30: Documented Connected Families Phase 7's pointer to its dedicated plan and added the
   interactive Ubuntu helper that provisions EAS's first App Store distribution credential/profile for
   `com.requiredlistening.app`; the release workflow can subsequently run non-interactively once its
