@@ -83,12 +83,41 @@ export default function About() {
             </View>
             <Text aria-hidden style={styles.quickActionLabel}>BROWSE PACKS</Text>
           </Pressable>
+          {ABOUT_LINKS.map((link) => (
+            <Pressable
+              key={link.id}
+              accessibilityRole="link"
+              accessibilityLabel={link.label}
+              accessibilityHint="Opens this page outside Listening Required"
+              onPress={() => void openLink(link.url)}
+              style={({ pressed }) => [styles.quickActionButton, styles.quickActionInk, pressed && styles.pressed]}
+            >
+              <Image
+                accessible={false}
+                resizeMode="contain"
+                source={require('../../../assets/paperweight-brand-mark.png')}
+                style={styles.paperweightLogoSmall}
+              />
+            </Pressable>
+          ))}
+        </View>
+        <View style={styles.guideLinksRow}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Suggest an artist or unit"
+            accessibilityHint="Opens a form to request new artists or topics"
+            onPress={() => router.push('/request-unit')}
+            style={({ pressed }) => [styles.guideLinkButton, styles.guideLinkSuggest, pressed && styles.pressed]}
+          >
+            <Text aria-hidden style={styles.suggestGlyph}>+</Text>
+            <Text aria-hidden style={styles.suggestLabel}>SUGGEST AN ARTIST</Text>
+          </Pressable>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Remove downloaded packs and clear family data"
             accessibilityHint="Opens a confirmation before deleting local data"
             onPress={() => setConfirmingWipe(true)}
-            style={({ pressed }) => [styles.quickActionButton, styles.quickActionDanger, pressed && styles.pressed]}
+            style={({ pressed }) => [styles.guideLinkButton, styles.guideLinkDanger, pressed && styles.pressed]}
           >
             <Text aria-hidden style={[styles.quickActionGlyph, styles.quickActionGlyphDanger]}>−</Text>
             <Text aria-hidden style={[styles.quickActionLabel, styles.quickActionLabelDanger]}>CLEAR DATA</Text>
@@ -103,35 +132,6 @@ export default function About() {
             <SignButton label="Cancel" variant="ghost" onPress={() => setConfirmingWipe(false)} />
           </SignPanel>
         ) : null}
-        <View style={styles.guideLinksRow}>
-          {ABOUT_LINKS.map((link) => (
-            <Pressable
-              key={link.id}
-              accessibilityRole="link"
-              accessibilityLabel={link.label}
-              accessibilityHint="Opens this page outside Listening Required"
-              onPress={() => void openLink(link.url)}
-              style={({ pressed }) => [styles.guideLinkButton, styles.guideLinkInk, pressed && styles.pressed]}
-            >
-              <Image
-                accessible={false}
-                resizeMode="contain"
-                source={require('../../../assets/paperweight-brand-mark.png')}
-                style={styles.paperweightLogo}
-              />
-            </Pressable>
-          ))}
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Suggest an artist or unit"
-            accessibilityHint="Opens a form to request new artists or topics"
-            onPress={() => router.push('/request-unit')}
-            style={({ pressed }) => [styles.guideLinkButton, styles.guideLinkSuggest, pressed && styles.pressed]}
-          >
-            <Text aria-hidden style={styles.suggestGlyph}>+</Text>
-            <Text aria-hidden style={styles.suggestLabel}>SUGGEST AN ARTIST</Text>
-          </Pressable>
-        </View>
         {linkError ? (
           <Text accessibilityRole="alert" style={[type.small, styles.linkError]}>
             {linkError}
@@ -152,9 +152,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  guideLinkInk: { backgroundColor: colors.ink, borderColor: colors.paper },
+  guideLinkDanger: { backgroundColor: colors.ink, borderColor: colors.danger },
   guideLinkSuggest: { backgroundColor: colors.ink, borderColor: colors.yellow },
-  paperweightLogo: { width: 56, height: 56 },
+  paperweightLogoSmall: { width: 36, height: 36 },
   suggestGlyph: { color: colors.yellow, fontSize: 30, lineHeight: 32, fontWeight: '700' },
   suggestLabel: { color: colors.yellow, fontSize: 10, lineHeight: 12, fontWeight: '900', letterSpacing: 1, textAlign: 'center' },
   quickActionsRow: { flexDirection: 'row', gap: space.sm, marginBottom: space.xs },
@@ -171,7 +171,6 @@ const styles = StyleSheet.create({
     paddingVertical: space.xs,
   },
   quickActionInk: { backgroundColor: colors.ink, borderColor: colors.paper },
-  quickActionDanger: { backgroundColor: colors.ink, borderColor: colors.danger },
   quickActionLabel: { color: colors.paper, fontSize: 10, lineHeight: 12, fontWeight: '900', letterSpacing: 1, textAlign: 'center' },
   quickActionLabelDanger: { color: colors.danger },
   downloadIcon: { alignItems: 'center', height: 32, justifyContent: 'flex-end' },

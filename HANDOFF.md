@@ -424,6 +424,8 @@ next Connected Families work is physical/policy pilot acceptance, not further im
 
 Newest first. One line per commit: date, short hash once known, what changed.
 
+- 2026-11-30: Rearranged "Get the guide": top row Plan | Browse Packs | Paperweight, bottom row
+  Suggest an artist | Clear data (delete confirmation now appears below the bottom row).
 - 2026-11-30: Restyled the About tab's "Get the guide" panel in ink: browse button now uses a download
   icon labelled BROWSE PACKS, the red − button is labelled CLEAR DATA, and the suggest tile is yellow-on-black.
 - 2026-11-30: Replaced the About tab's Amazon/book tile with a "Suggest an artist" button and form
