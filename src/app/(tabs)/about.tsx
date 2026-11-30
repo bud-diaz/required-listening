@@ -59,7 +59,7 @@ export default function About() {
           </SignPanel>
         );
       })}
-      <SignPanel title="Get the guide">
+      <SignPanel tone="ink" title="Get the guide">
         <View style={styles.quickActionsRow}>
           <Pressable
             accessibilityRole="button"
@@ -77,7 +77,11 @@ export default function About() {
             onPress={() => router.push('/packs')}
             style={({ pressed }) => [styles.quickActionButton, styles.quickActionInk, pressed && styles.pressed]}
           >
-            <Text aria-hidden style={[styles.quickActionGlyph, styles.quickActionGlyphInk]}>+</Text>
+            <View aria-hidden style={styles.downloadIcon}>
+              <Text style={styles.downloadArrow}>↓</Text>
+              <View style={styles.downloadTray} />
+            </View>
+            <Text aria-hidden style={styles.quickActionLabel}>BROWSE PACKS</Text>
           </Pressable>
           <Pressable
             accessibilityRole="button"
@@ -87,6 +91,7 @@ export default function About() {
             style={({ pressed }) => [styles.quickActionButton, styles.quickActionDanger, pressed && styles.pressed]}
           >
             <Text aria-hidden style={[styles.quickActionGlyph, styles.quickActionGlyphDanger]}>−</Text>
+            <Text aria-hidden style={[styles.quickActionLabel, styles.quickActionLabelDanger]}>CLEAR DATA</Text>
           </Pressable>
         </View>
         {confirmingWipe ? (
@@ -121,7 +126,7 @@ export default function About() {
             accessibilityLabel="Suggest an artist or unit"
             accessibilityHint="Opens a form to request new artists or topics"
             onPress={() => router.push('/request-unit')}
-            style={({ pressed }) => [styles.guideLinkButton, styles.guideLinkPaper, pressed && styles.pressed]}
+            style={({ pressed }) => [styles.guideLinkButton, styles.guideLinkSuggest, pressed && styles.pressed]}
           >
             <Text aria-hidden style={styles.suggestGlyph}>+</Text>
             <Text aria-hidden style={styles.suggestLabel}>SUGGEST AN ARTIST</Text>
@@ -147,11 +152,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  guideLinkInk: { backgroundColor: colors.ink, borderColor: colors.ink },
-  guideLinkPaper: { backgroundColor: colors.paper, borderColor: colors.ink },
+  guideLinkInk: { backgroundColor: colors.ink, borderColor: colors.paper },
+  guideLinkSuggest: { backgroundColor: colors.ink, borderColor: colors.yellow },
   paperweightLogo: { width: 56, height: 56 },
-  suggestGlyph: { color: colors.ink, fontSize: 30, lineHeight: 32, fontWeight: '700' },
-  suggestLabel: { color: colors.ink, fontSize: 10, lineHeight: 12, fontWeight: '900', letterSpacing: 1, textAlign: 'center' },
+  suggestGlyph: { color: colors.yellow, fontSize: 30, lineHeight: 32, fontWeight: '700' },
+  suggestLabel: { color: colors.yellow, fontSize: 10, lineHeight: 12, fontWeight: '900', letterSpacing: 1, textAlign: 'center' },
   quickActionsRow: { flexDirection: 'row', gap: space.sm, marginBottom: space.xs },
   quickActionButton: {
     flex: 1,
@@ -162,15 +167,21 @@ const styles = StyleSheet.create({
     backgroundColor: colors.yellowSoft,
     alignItems: 'center',
     justifyContent: 'center',
+    gap: 2,
+    paddingVertical: space.xs,
   },
-  quickActionInk: { backgroundColor: colors.ink, borderColor: colors.ink },
-  quickActionDanger: { backgroundColor: colors.paper, borderColor: colors.danger },
+  quickActionInk: { backgroundColor: colors.ink, borderColor: colors.paper },
+  quickActionDanger: { backgroundColor: colors.ink, borderColor: colors.danger },
+  quickActionLabel: { color: colors.paper, fontSize: 10, lineHeight: 12, fontWeight: '900', letterSpacing: 1, textAlign: 'center' },
+  quickActionLabelDanger: { color: colors.danger },
+  downloadIcon: { alignItems: 'center', height: 32, justifyContent: 'flex-end' },
+  downloadArrow: { color: colors.paper, fontSize: 22, lineHeight: 24, fontWeight: '900' },
+  downloadTray: { width: 22, height: 6, marginTop: -2, borderWidth: 2.5, borderTopWidth: 0, borderColor: colors.paper, borderBottomLeftRadius: 2, borderBottomRightRadius: 2 },
   quickActionGlyph: { color: colors.ink, fontSize: 30, lineHeight: 32, fontWeight: '700' },
-  quickActionGlyphInk: { color: colors.paper },
-  quickActionGlyphDanger: { color: colors.danger },
-  lessonPlanButton: { backgroundColor: colors.ink, gap: 2 },
+    quickActionGlyphDanger: { color: colors.danger },
+  lessonPlanButton: { backgroundColor: colors.ink, borderColor: colors.paper },
   lessonPlanCount: { color: colors.paper, fontSize: 20, lineHeight: 22, fontWeight: '900' },
   lessonPlanLabel: { color: colors.paper, fontSize: 10, lineHeight: 12, fontWeight: '900', letterSpacing: 1 },
-  linkError: { color: colors.danger, fontWeight: '700' },
+  linkError: { color: colors.yellow, fontWeight: '700' },
   pressed: { opacity: 0.7 },
 });
