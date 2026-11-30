@@ -395,10 +395,13 @@ next Connected Families work is physical/policy pilot acceptance, not further im
    the caregiver-preview policy; this audit no longer blocks approved units from publishing.
 12. Decide the byline (see Open decisions) whenever convenient — it doesn't block curriculum use.
 13. A `.github/workflows/release-app-store.yml` (EAS Build + Submit, modeled on modebi's App Store
-   release action) was added 2026-11-20 but hasn't been run — it needs `EXPO_TOKEN`,
-   `ASC_API_KEY_ID`, `ASC_API_ISSUER_ID`, and `ASC_API_KEY_P8_BASE64` set as repo secrets first (the
-   last three may be reusable from modebi's, since both apps share Apple team `6PA43G2WVX`), and an
-   App Store Connect app record must already exist for `com.requiredlistening.app` under that team.
+    release action) was added 2026-11-20 but hasn't been run — it needs `EXPO_TOKEN`,
+    `ASC_API_KEY_ID`, `ASC_API_ISSUER_ID`, and `ASC_API_KEY_P8_BASE64` set as repo secrets first (the
+    last three may be reusable from modebi's, since both apps share Apple team `6PA43G2WVX`), and an
+    App Store Connect app record must already exist for `com.requiredlistening.app` under that team.
+    Before the first production build, run
+    `scripts/ubuntu/setup-production-build-credentials.sh` interactively once to create or confirm
+    the App Store distribution credential and provisioning profile in EAS.
 
 ---
 
@@ -406,6 +409,10 @@ next Connected Families work is physical/policy pilot acceptance, not further im
 
 Newest first. One line per commit: date, short hash once known, what changed.
 
+- 2026-11-30: Documented Connected Families Phase 7's pointer to its dedicated plan and added the
+  interactive Ubuntu helper that provisions EAS's first App Store distribution credential/profile for
+  `com.requiredlistening.app`; the release workflow can subsequently run non-interactively once its
+  repository secrets and App Store Connect record exist.
 - 2026-11-24: Implemented Connected Families Phase 6 (multiple caregivers per family): migration
   `0010_multi_caregiver.sql` adds an owner/caregiver role distinction (exactly one owner per family
   at all times, a partial unique index enforces it), email-addressed invitations

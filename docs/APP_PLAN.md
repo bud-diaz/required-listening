@@ -239,6 +239,11 @@ Each lesson needs a heading, body blocks, listening selections, one observation 
 
 **Objective:** Add cloud capability only if justified, then clear privacy, accessibility, and store-release gates.
 
+The connected-device product and implementation details for this phase now live in
+[`docs/CONNECTED_FAMILIES_PLAN.md`](CONNECTED_FAMILIES_PLAN.md). That plan preserves local-only mode,
+adds caregiver/listener roles within the same app, scopes child devices to one profile, and defines
+the optional server-transactional **automatically release the next approved lesson** behavior.
+
 **Create only if approved:**
 - `supabase/migrations/001_family_profiles.sql`
 - `src/features/sync/SyncAdapter.ts`
