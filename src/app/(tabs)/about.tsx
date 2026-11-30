@@ -10,16 +10,6 @@ import { Blocks, DraftBanner, Kicker, Screen } from '../../ui/primitives';
 import { CollapsibleSection, RoadDivider, SignButton, SignPanel } from '../../ui/signage';
 import { colors, geometry, space, TOUCH, type } from '../../ui/theme';
 
-function BookIcon() {
-  return (
-    <View aria-hidden style={styles.bookIcon}>
-      <View style={styles.bookCover} />
-      <View style={styles.bookPages} />
-      <View style={styles.bookBookmark} />
-    </View>
-  );
-}
-
 export default function About() {
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
   const [linkError, setLinkError] = useState<string | null>(null);
@@ -109,31 +99,33 @@ export default function About() {
           </SignPanel>
         ) : null}
         <View style={styles.guideLinksRow}>
-          {ABOUT_LINKS.map((link, index) => (
+          {ABOUT_LINKS.map((link) => (
             <Pressable
               key={link.id}
               accessibilityRole="link"
               accessibilityLabel={link.label}
               accessibilityHint="Opens this page outside Listening Required"
               onPress={() => void openLink(link.url)}
-              style={({ pressed }) => [
-                styles.guideLinkButton,
-                index === 0 ? styles.guideLinkInk : styles.guideLinkPaper,
-                pressed && styles.pressed,
-              ]}
+              style={({ pressed }) => [styles.guideLinkButton, styles.guideLinkInk, pressed && styles.pressed]}
             >
-              {index === 0 ? (
-                <Image
-                  accessible={false}
-                  resizeMode="contain"
-                  source={require('../../../assets/paperweight-brand-mark.png')}
-                  style={styles.paperweightLogo}
-                />
-              ) : (
-                <BookIcon />
-              )}
+              <Image
+                accessible={false}
+                resizeMode="contain"
+                source={require('../../../assets/paperweight-brand-mark.png')}
+                style={styles.paperweightLogo}
+              />
             </Pressable>
           ))}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Suggest an artist or unit"
+            accessibilityHint="Opens a form to request new artists or topics"
+            onPress={() => router.push('/request-unit')}
+            style={({ pressed }) => [styles.guideLinkButton, styles.guideLinkPaper, pressed && styles.pressed]}
+          >
+            <Text aria-hidden style={styles.suggestGlyph}>+</Text>
+            <Text aria-hidden style={styles.suggestLabel}>SUGGEST AN ARTIST</Text>
+          </Pressable>
         </View>
         {linkError ? (
           <Text accessibilityRole="alert" style={[type.small, styles.linkError]}>
@@ -158,10 +150,8 @@ const styles = StyleSheet.create({
   guideLinkInk: { backgroundColor: colors.ink, borderColor: colors.ink },
   guideLinkPaper: { backgroundColor: colors.paper, borderColor: colors.ink },
   paperweightLogo: { width: 56, height: 56 },
-  bookIcon: { width: 44, height: 42, position: 'relative', alignItems: 'center', justifyContent: 'flex-end' },
-  bookCover: { width: 32, height: 36, backgroundColor: colors.yellow, borderColor: colors.ink, borderWidth: 3, borderRadius: 5 },
-  bookPages: { position: 'absolute', left: 13, top: 3, bottom: 3, width: 3, borderRadius: 1, backgroundColor: colors.ink },
-  bookBookmark: { position: 'absolute', top: -8, right: 9, width: 7, height: 16, backgroundColor: colors.ink },
+  suggestGlyph: { color: colors.ink, fontSize: 30, lineHeight: 32, fontWeight: '700' },
+  suggestLabel: { color: colors.ink, fontSize: 10, lineHeight: 12, fontWeight: '900', letterSpacing: 1, textAlign: 'center' },
   quickActionsRow: { flexDirection: 'row', gap: space.sm, marginBottom: space.xs },
   quickActionButton: {
     flex: 1,

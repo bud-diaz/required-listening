@@ -185,6 +185,7 @@ function ReadyApp() {
           <Stack.Screen name="pack-lesson/[packId]/[lessonId]" options={{ title: '', headerShown: false }} />
           <Stack.Screen name="crate/add" options={{ title: 'Add to My Crate', presentation: 'modal', headerStyle: { backgroundColor: colors.red }, headerTintColor: colors.paper }} />
           <Stack.Screen name="settings" options={{ title: 'Grown-up settings' }} />
+          <Stack.Screen name="request-unit" options={{ title: 'Suggest an artist' }} />
         </Stack.Protected>
         <Stack.Screen name="connect" options={{ headerShown: false }} />
         <Stack.Protected guard={connectedMode === 'caregiver'} redirectTo="/connect">

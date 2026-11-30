@@ -79,7 +79,6 @@ describe('content contract', () => {
   it('keeps the requested About links', () => {
     expect(ABOUT_LINKS.map((link) => link.url)).toEqual([
       'https://paperweighthq.com/required-listening',
-      'https://www.amazon.com/s?k=required+listening+the+art+of+passing+down+the+bangers&crid=CG0V2O57539K&sprefix=required+listening+the+art+of+passing+down+the+bangers%2Caps%2C139&ref=nb_sb_noss',
     ]);
   });
 
