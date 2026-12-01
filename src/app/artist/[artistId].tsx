@@ -1,5 +1,6 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import { units } from '../../content';
 import { CORE_COLLECTION_ID, isContentExplored } from '../../domain/content-ref';
 import {
@@ -10,13 +11,12 @@ import {
   versionAvailability,
   versionsForTrack,
 } from '../../music/catalog';
-import { useFamilyStore } from '../../stores/family-store';
 import { createSavedArtist, savedMusicItemId } from '../../music/collections';
+import { useFamilyStore } from '../../stores/family-store';
 import { useMusicLibraryStore } from '../../stores/music-library-store';
 import { MusicArtwork, MusicStatePanel, TrackRow } from '../../ui/music';
-import { Kicker, Screen } from '../../ui/primitives';
-import { RoadDivider, SignButton, SignPanel } from '../../ui/signage';
-import { colors, space, type } from '../../ui/theme';
+import { MusicScreen, RoundIconButton, SectionHeading } from '../../ui/music/ShowcaseUI';
+import { colors, semanticColors } from '../../ui/theme';
 
 export default function ArtistProfile() {
   const params = useLocalSearchParams<{ artistId?: string | string[] }>();
@@ -30,9 +30,7 @@ export default function ArtistProfile() {
   const artist = catalog.artists.find((candidate) => candidate.id === artistId);
   const tracks = artist ? tracksForArtist(catalog, artist.id) : [];
   const trackIds = new Set(tracks.map((track) => track.id));
-  const versionIds = new Set(
-    catalog.trackVersions.filter((version) => trackIds.has(version.trackId)).map((version) => version.id),
-  );
+  const versionIds = new Set(catalog.trackVersions.filter((version) => trackIds.has(version.trackId)).map((version) => version.id));
   const references = catalog.educationalReferences.filter((reference) => versionIds.has(reference.trackVersionId));
   const learningLinks = learningLinksForReferences(references);
   const lessonReferences = references.filter((reference) => reference.lessonId);
@@ -46,14 +44,14 @@ export default function ArtistProfile() {
 
   if (!artist) {
     return (
-      <Screen>
+      <MusicScreen>
         <MusicStatePanel
           state="restricted"
           title="Artist unavailable"
           message="This artist is not in the approved catalog for the current family, lane, and installed curriculum."
           action={{ label: 'Back to Explore', onPress: () => router.replace('/explore') }}
         />
-      </Screen>
+      </MusicScreen>
     );
   }
 
@@ -61,67 +59,48 @@ export default function ArtistProfile() {
   const coreSource = artist.sources.find((source) => source.collectionId === CORE_COLLECTION_ID && source.unitId);
   const coreUnit = coreSource?.unitId ? units.find((unit) => unit.id === coreSource.unitId) : undefined;
   const contextSummary = context?.summary || coreUnit?.whyItMatters || null;
+  const primaryLearningLink = learningLinks[0];
 
   return (
-    <Screen>
+    <MusicScreen contentContainerStyle={styles.screen}>
+      <StatusBar style="light" />
       <View style={styles.hero}>
-        <MusicArtwork monogram={artist.monogram ?? artist.name.slice(0, 2).toUpperCase()} shape="disc" size={128} />
-        <View style={styles.heroCopy}>
-          <Kicker color={colors.ink}>Verified curriculum identity</Kicker>
-          <Text accessibilityRole="header" style={[type.display, { color: colors.ink }]}>{artist.name}</Text>
-          <Text style={[type.small, { color: colors.muted }]}>Monogram art · no unlicensed portrait</Text>
+        <View style={styles.heroActions}>
+          <RoundIconButton label="Go back" glyph="‹" onPress={() => router.back()} />
+          <View style={styles.headerSpacer} />
         </View>
-      </View>
-      <SignButton
-        label={isSaved ? 'Remove saved artist' : '+ Save artist'}
-        variant={isSaved ? 'outline' : 'ink'}
-        onPress={() => {
-          if (!artist || !savedId) return;
-          void (isSaved ? removeItem(savedId) : saveItem(createSavedArtist(artist)));
-        }}
-      />
-      <RoadDivider />
-
-      <View style={styles.section}>
-        <Text accessibilityRole="header" style={[type.h2, { color: colors.ink }]}>Cultural Context</Text>
-        {context && contextSummary ? (
-          <SignPanel>
-            <Text style={[type.body, { color: colors.ink }]}>{contextSummary}</Text>
-            <SignButton label={`${context.routeLabel} →`} variant="ink" onPress={() => router.push(context.routeHref)} />
-          </SignPanel>
-        ) : (
-          <MusicStatePanel
-            state="empty"
-            title="No reviewed artist context"
-            message="This verified credit appears in approved listening selections, but the catalog has no reviewed biography or artist briefing. We will not invent one."
-          />
-        )}
+        <View style={styles.heroArt}>
+          <View style={styles.sun} />
+          <View style={[styles.band, styles.bandOne]} />
+          <View style={[styles.band, styles.bandTwo]} />
+          <View style={[styles.band, styles.bandThree]} />
+          <MusicArtwork monogram={artist.monogram ?? artist.name.slice(0, 2).toUpperCase()} shape="disc" size={124} />
+        </View>
+        <Text accessibilityRole="header" style={styles.artistName}>{artist.name.toUpperCase()}</Text>
       </View>
 
-      <View style={styles.section}>
-        <Text accessibilityRole="header" style={[type.h2, { color: colors.ink }]}>Required Listening</Text>
-        <Text style={[type.small, { color: colors.ink }]}>
-          {lessonCount > 0 ? `${exploredLessonCount} of ${lessonCount} linked lessons explored` : 'No linked lesson is available for this lane.'}
-        </Text>
-        {learningLinks.length === 0 ? (
-          <MusicStatePanel
-            state="empty"
-            title="No linked learning route"
-            message="The local artist credit is verified, but it has no eligible lesson reference in the current catalog."
-          />
-        ) : (
-          learningLinks.map((link) => (
-            <SignPanel key={link.key}>
-              <Kicker color={colors.ink}>{link.title}</Kicker>
-              <Text style={[type.small, { color: colors.muted }]}>{link.detail}</Text>
-              <SignButton label="Open learning →" variant="outline" onPress={() => router.push(link.href)} />
-            </SignPanel>
-          ))
-        )}
+      <View style={styles.primaryActions}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Open artist learning route"
+          disabled={!primaryLearningLink && !context}
+          onPress={() => router.push((primaryLearningLink?.href ?? context?.routeHref ?? '/units') as Parameters<typeof router.push>[0])}
+          style={({ pressed }) => [styles.playButton, pressed && styles.pressed, !primaryLearningLink && !context && styles.disabled]}
+        >
+          <Text style={styles.playButtonText}>▶  OPEN ROUTE</Text>
+        </Pressable>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={isSaved ? 'Remove saved artist' : 'Add artist to Crate'}
+          onPress={() => void (isSaved ? removeItem(savedId!) : saveItem(createSavedArtist(artist)))}
+          style={({ pressed }) => [styles.saveButton, pressed && styles.pressed]}
+        >
+          <Text style={styles.saveButtonText}>{isSaved ? '✓ SAVED' : '＋ ADD TO CRATE'}</Text>
+        </Pressable>
       </View>
 
       <View style={styles.section}>
-        <Text accessibilityRole="header" style={[type.h2, { color: colors.ink }]}>Approved tracks</Text>
+        <SectionHeading title="Essential Tracks" />
         {tracks.length === 0 ? (
           <MusicStatePanel state="empty" title="No eligible tracks" />
         ) : (
@@ -132,7 +111,7 @@ export default function ArtistProfile() {
                 key={track.id}
                 title={track.title}
                 artist={artist.name}
-                metadata={`${track.selectionType} · ${version?.descriptor.vocalStatus ?? 'version unknown'}`}
+                metadata={track.selectionType}
                 monogram={artist.monogram ?? undefined}
                 availability={versionAvailability(version)}
                 onPress={() => router.push({ pathname: '/track/[trackId]', params: { trackId: track.id } })}
@@ -142,17 +121,67 @@ export default function ArtistProfile() {
         )}
       </View>
 
-      <MusicStatePanel
-        state="empty"
-        title="No verified release list"
-        message="Albums, dates, genres, related artists, and cover art stay hidden until the normalized catalog has reviewed metadata and rights."
-      />
-    </Screen>
+      <View style={styles.contextPanel}>
+        <Text style={styles.contextHeader}>ⓘ  Cultural Context</Text>
+        <Text style={styles.contextBody}>
+          {contextSummary ?? 'This verified artist credit appears in approved listening selections. Reviewed context has not been published yet.'}
+        </Text>
+        <Text style={styles.contextProgress}>
+          {lessonCount > 0 ? `${exploredLessonCount} of ${lessonCount} linked lessons explored` : 'No linked lesson is available for this lane.'}
+        </Text>
+      </View>
+
+      {learningLinks.length > 1 ? (
+        <View style={styles.section}>
+          <SectionHeading title="Required Listening" />
+          {learningLinks.slice(1).map((link) => (
+            <Pressable
+              key={link.key}
+              accessibilityRole="button"
+              accessibilityLabel={`${link.title}. ${link.detail}`}
+              onPress={() => router.push(link.href as Parameters<typeof router.push>[0])}
+              style={({ pressed }) => [styles.learningRow, pressed && styles.pressed]}
+            >
+              <View style={styles.learningCopy}>
+                <Text style={styles.learningTitle}>{link.title}</Text>
+                <Text style={styles.learningDetail}>{link.detail}</Text>
+              </View>
+              <Text style={styles.learningArrow}>›</Text>
+            </Pressable>
+          ))}
+        </View>
+      ) : null}
+    </MusicScreen>
   );
 }
 
 const styles = StyleSheet.create({
-  hero: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: space.lg },
-  heroCopy: { flex: 1, minWidth: 180, gap: space.xs },
-  section: { gap: space.sm },
+  screen: { paddingHorizontal: 0, paddingTop: 0 },
+  hero: { minHeight: 388, overflow: 'hidden', paddingTop: 8, backgroundColor: '#253B28' },
+  heroActions: { zIndex: 3, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 14 },
+  headerSpacer: { width: 48, height: 48 },
+  heroArt: { flex: 1, alignItems: 'center', justifyContent: 'center', position: 'relative' },
+  sun: { position: 'absolute', top: 18, width: 225, height: 225, borderRadius: 113, backgroundColor: colors.yellow },
+  band: { position: 'absolute', height: 32, borderRadius: 18, backgroundColor: '#D5422C', transform: [{ rotate: '-10deg' }] },
+  bandOne: { width: '90%', top: 142, left: '-8%' },
+  bandTwo: { width: '78%', top: 205, right: '-6%' },
+  bandThree: { width: '60%', top: 267, left: '8%' },
+  artistName: { zIndex: 4, color: colors.paper, fontSize: 39, lineHeight: 38, fontWeight: '900', letterSpacing: -1.6, paddingHorizontal: 14, paddingBottom: 18 },
+  primaryActions: { flexDirection: 'row', gap: 9, paddingHorizontal: 14 },
+  playButton: { flex: 1, minHeight: 52, alignItems: 'center', justifyContent: 'center', borderRadius: 26, backgroundColor: colors.yellow },
+  playButtonText: { color: colors.ink, fontSize: 13, fontWeight: '900' },
+  saveButton: { flex: 1, minHeight: 52, alignItems: 'center', justifyContent: 'center', borderRadius: 26, borderWidth: 2, borderColor: colors.ink },
+  saveButtonText: { color: colors.ink, fontSize: 13, fontWeight: '900' },
+  section: { gap: 8, paddingHorizontal: 14 },
+  contextPanel: { marginHorizontal: 14, overflow: 'hidden', borderWidth: 1.5, borderColor: semanticColors.status.info, borderRadius: 10, backgroundColor: '#F5F1E7' },
+  contextHeader: { color: colors.paper, fontSize: 15, fontWeight: '900', paddingHorizontal: 12, paddingVertical: 8, backgroundColor: semanticColors.status.info },
+  contextBody: { color: colors.ink, fontSize: 13, lineHeight: 19, paddingHorizontal: 12, paddingTop: 11 },
+  contextProgress: { color: colors.muted, fontSize: 11, fontWeight: '800', padding: 12 },
+  learningRow: { minHeight: 64, flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 9, borderBottomWidth: 1, borderBottomColor: semanticColors.border.subtle },
+  learningCopy: { flex: 1, gap: 2 },
+  learningTitle: { color: colors.ink, fontSize: 15, fontWeight: '900' },
+  learningDetail: { color: colors.muted, fontSize: 12 },
+  learningArrow: { color: colors.ink, fontSize: 29 },
+  pressed: { opacity: 0.75 },
+  disabled: { opacity: 0.4 },
 });

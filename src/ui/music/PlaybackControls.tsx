@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { musicGeometry, semanticColors, space, TOUCH, type } from '../theme';
+import { semanticColors, space, TOUCH } from '../theme';
 import {
   type PlaybackCapabilities,
   type PlaybackControlId,
@@ -8,11 +8,11 @@ import {
 } from './model';
 
 const CONTROL_COPY: Record<PlaybackControlId, { label: string; glyph: string }> = {
-  previous: { label: 'Previous track', glyph: 'PREV' },
+  previous: { label: 'Previous track', glyph: '|◀' },
   'seek-back': { label: 'Seek back 15 seconds', glyph: '−15' },
-  'play-pause': { label: 'Play or pause', glyph: 'PLAY' },
+  'play-pause': { label: 'Play or pause', glyph: '▶' },
   'seek-forward': { label: 'Seek forward 15 seconds', glyph: '+15' },
-  next: { label: 'Next track', glyph: 'NEXT' },
+  next: { label: 'Next track', glyph: '▶|' },
 };
 
 export function PlaybackControls({
@@ -30,14 +30,13 @@ export function PlaybackControls({
   const controls = (Object.keys(CONTROL_COPY) as PlaybackControlId[]).map((id) => {
     const copy = CONTROL_COPY[id];
     const glyph = id === 'play-pause'
-      ? (isPlaying ?? state === 'observed-playing') ? 'PAUSE' : 'PLAY'
+      ? (isPlaying ?? state === 'observed-playing') ? 'Ⅱ' : '▶'
       : copy.glyph;
-    return { id, label: id === 'play-pause' ? glyph === 'PAUSE' ? 'Pause' : 'Play' : copy.label, glyph };
+    return { id, label: id === 'play-pause' ? glyph === 'Ⅱ' ? 'Pause' : 'Play' : copy.label, glyph };
   });
 
   return (
     <View accessibilityRole="toolbar" accessibilityLabel="Playback controls" style={styles.panel}>
-      <Text style={styles.heading}>AVAILABLE CONTROLS</Text>
       <View style={styles.row}>
         {controls.map((control) => {
           const enabled = capabilities[control.id];
@@ -65,38 +64,30 @@ export function PlaybackControls({
           );
         })}
       </View>
-      <Text style={styles.note}>Unavailable controls stay visible and are announced as unavailable.</Text>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   panel: {
-    padding: space.md,
-    gap: space.md,
-    borderRadius: musicGeometry.radius,
+    paddingVertical: space.sm,
+    gap: space.sm,
     backgroundColor: semanticColors.surface.player,
-    borderWidth: 2,
-    borderColor: semanticColors.border.strong,
   },
-  heading: { ...type.kicker, color: semanticColors.surface.brand },
-  row: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: space.sm },
+  row: { flexDirection: 'row', justifyContent: 'space-around', alignItems: 'center', gap: 4 },
   control: {
     minWidth: TOUCH,
     minHeight: TOUCH,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: space.sm,
-    borderWidth: 2,
-    borderColor: semanticColors.border.inverse,
-    borderRadius: musicGeometry.radius,
-    backgroundColor: semanticColors.surface.playerRaised,
+    borderRadius: TOUCH / 2,
+    backgroundColor: 'transparent',
   },
-  primary: { minWidth: 72, backgroundColor: semanticColors.surface.brand, borderColor: semanticColors.surface.brand },
+  primary: { width: 64, height: 64, borderRadius: 32, backgroundColor: semanticColors.surface.paper },
   focused: { borderColor: semanticColors.action.focus, borderWidth: 3 },
   pressed: { opacity: 0.78 },
   disabled: { opacity: 0.38 },
-  controlText: { color: semanticColors.text.inverse, fontSize: 11, fontWeight: '900' },
-  primaryText: { color: semanticColors.text.onBrand },
-  note: { ...type.small, color: semanticColors.text.playerMuted },
+  controlText: { color: semanticColors.text.inverse, fontSize: 13, fontWeight: '900' },
+  primaryText: { color: semanticColors.text.onBrand, fontSize: 23 },
 });

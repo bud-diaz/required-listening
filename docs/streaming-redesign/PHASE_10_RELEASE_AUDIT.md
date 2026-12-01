@@ -19,6 +19,11 @@ That wording must not be interpreted as an automatic liked-songs feed.
 
 ## Phase 10 work completed so far
 
+- Corrected a visual acceptance failure exposed by the first current-build iPhone screenshot: the
+  Phase 4–6 features were present, but their Home/Explore/Crate presentation still used the legacy
+  Sound Traffic shell. Home, Explore, Artist, Now Playing, Crate, Profile, the shared artwork/track/
+  playback components, and the tab bar now implement the showcase's cream/dark/yellow composition
+  while keeping unverified metadata and unavailable capabilities hidden.
 - Added child-scoped `(child_id, id)` collection identity so one local collection can remain shared
   with multiple siblings independently.
 - Added exact-retry idempotency, optimistic `expected_revision` checks, child-scoped unshare, strict
@@ -51,6 +56,9 @@ That wording must not be interpreted as an automatic liked-songs feed.
 ## Gates still open
 
 - Fresh EAS development/preview builds and the physical iOS/Android/iPad matrix.
+- On-device visual acceptance of the corrected showcase shell at 320/375/430-point widths. The
+  registered Mac previously used for the iPhone build/Metro connection was unreachable when the
+  correction landed; web/iOS exports pass, but that is not a physical visual sign-off.
 - Two-device caregiver → listener sharing, sibling isolation, revocation, auth expiry, interruption,
   offline/restart/reconnect, and upgrade from the pre-0013 schema.
 - VoiceOver, TalkBack, Dynamic Type, Reduce Motion, keyboard, and contrast review.

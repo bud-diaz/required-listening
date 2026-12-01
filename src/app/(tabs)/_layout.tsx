@@ -8,7 +8,12 @@ import { colors, semanticColors, space } from '../../ui/theme';
 
 const icon = (glyph: string) =>
   function TabIcon({ color }: { color: ColorValue }) {
-    return <View style={[styles.icon, { borderColor: color }]}><Text style={[styles.iconText, { color }]}>{glyph}</Text></View>;
+    const active = color === colors.yellow;
+    return (
+      <View style={[styles.icon, active && styles.iconActive]}>
+        <Text style={[styles.iconText, { color: active ? colors.ink : color }]}>{glyph}</Text>
+      </View>
+    );
   };
 
 export default function TabsLayout() {
@@ -20,19 +25,24 @@ export default function TabsLayout() {
     <Tabs
       tabBar={(props) => <PlaybackTabBar {...props} />}
       screenOptions={{
-        headerStyle: { backgroundColor: colors.yellow },
-        headerShadowVisible: false,
-        headerTitleStyle: { fontWeight: '900', letterSpacing: 1 },
-        tabBarActiveTintColor: colors.ink,
-        tabBarInactiveTintColor: colors.muted,
-        tabBarStyle: { backgroundColor: colors.paper, borderTopColor: colors.ink, borderTopWidth: 2 },
-        tabBarLabelStyle: { fontWeight: '800', fontSize: 11 },
+        headerShown: false,
+        tabBarActiveTintColor: colors.yellow,
+        tabBarInactiveTintColor: colors.paper,
+        tabBarStyle: {
+          minHeight: 70,
+          paddingTop: 5,
+          paddingBottom: 6,
+          backgroundColor: semanticColors.surface.player,
+          borderTopColor: semanticColors.surface.player,
+          borderTopWidth: 0,
+        },
+        tabBarLabelStyle: { fontWeight: '800', fontSize: 10 },
       }}
     >
-      <Tabs.Screen name="index" options={{ title: 'Listen', headerShown: false, tabBarIcon: icon('L') }} />
-      <Tabs.Screen name="explore" options={{ title: 'Explore', headerTitle: 'EXPLORE', tabBarIcon: icon('E') }} />
-      <Tabs.Screen name="crate" options={{ title: 'Crate', headerTitle: 'MY CRATE', tabBarIcon: icon('C') }} />
-      <Tabs.Screen name="profile" options={{ title: 'Profile', headerTitle: 'PROFILE', tabBarIcon: icon('P') }} />
+      <Tabs.Screen name="index" options={{ title: 'Listen', tabBarIcon: icon('◉') }} />
+      <Tabs.Screen name="explore" options={{ title: 'Explore', tabBarIcon: icon('⌕') }} />
+      <Tabs.Screen name="crate" options={{ title: 'Crate', tabBarIcon: icon('▱') }} />
+      <Tabs.Screen name="profile" options={{ title: 'Profile', tabBarIcon: icon('♙') }} />
       <Tabs.Screen name="units" options={{ href: null }} />
       <Tabs.Screen name="about" options={{ href: null }} />
     </Tabs>
@@ -68,8 +78,9 @@ function PlaybackTabBar(props: BottomTabBarProps) {
 }
 
 const styles = StyleSheet.create({
-  tabBarColumn: { backgroundColor: colors.paper, borderTopWidth: 2, borderTopColor: colors.ink },
+  tabBarColumn: { backgroundColor: semanticColors.surface.player },
   miniPlayerWrap: { paddingHorizontal: space.sm, paddingTop: space.sm, backgroundColor: semanticColors.surface.paper },
-  icon: { width: 25, height: 25, borderRadius: 4, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
-  iconText: { fontSize: 12, lineHeight: 14, fontWeight: '900' },
+  icon: { minWidth: 42, height: 27, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  iconActive: { backgroundColor: colors.yellow },
+  iconText: { fontSize: 20, lineHeight: 22, fontWeight: '900' },
 });

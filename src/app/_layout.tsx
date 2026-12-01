@@ -199,10 +199,10 @@ function ReadyApp() {
           <Stack.Screen name="settings" options={{ title: 'Grown-up settings' }} />
           <Stack.Screen name="request-unit" options={{ title: 'Suggest an artist' }} />
           <Stack.Screen name="search" options={{ title: 'Search approved music' }} />
-          <Stack.Screen name="artist/[artistId]" options={{ title: 'Artist' }} />
+          <Stack.Screen name="artist/[artistId]" options={{ headerShown: false }} />
           <Stack.Screen name="track/[trackId]" options={{ title: 'Track' }} />
           <Stack.Screen name="album/[albumId]" options={{ title: 'Release' }} />
-          <Stack.Screen name="player/index" options={{ title: 'Player' }} />
+          <Stack.Screen name="player/index" options={{ headerShown: false }} />
           <Stack.Screen name="player/queue" options={{ title: 'Playback queue' }} />
         </Stack.Protected>
         <Stack.Protected guard={__DEV__} redirectTo="/">

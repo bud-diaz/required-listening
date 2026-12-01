@@ -134,10 +134,12 @@ describe('Phase 5 learning-linked profiles', () => {
     const artist = readFileSync(resolve('src/app/artist/[artistId].tsx'), 'utf8');
     const track = readFileSync(resolve('src/app/track/[trackId].tsx'), 'utf8');
     const release = readFileSync(resolve('src/app/album/[albumId].tsx'), 'utf8');
-    expect(listen).toContain('Music continuity · from your Crate');
+    expect(listen).toContain('useRuntimeMusicCatalog');
+    expect(listen).toContain('Continue Listening');
+    expect(listen).toContain('ShowcaseUI');
     expect(listen).not.toContain('Recently played');
-    expect(explore).toContain('Curriculum first');
-    expect(explore).toContain('Era and genre browsing is not published yet');
+    expect(explore).toContain('Browse the Curriculum');
+    expect(explore).toContain('Era and genre metadata stays hidden until verified');
     expect(readFileSync(resolve('src/app/search.tsx'), 'utf8')).toContain('This browser reports that it is offline');
     expect(artist).toContain('Cultural Context');
     expect(artist).toContain('Required Listening');

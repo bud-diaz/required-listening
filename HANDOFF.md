@@ -12,6 +12,17 @@ Plan of record: [`docs/APP_PLAN.md`](docs/APP_PLAN.md) · Connected Families:
 
 ## Current state
 
+**Showcase visual correction (2026-12-01):** the first streaming implementation had retained the
+legacy yellow Sound Traffic shell and layered new catalog sections into it, so the installed app did
+not resemble `docs/Listening Required App Showcase.png`. The principal showcase surfaces now use a
+cream/dark/yellow music-product shell: Home, Explore, Artist, Now Playing, Crate, Profile, shared
+abstract artwork, track rows, playback controls, and the bottom tab bar. The redesign continues to
+use only real normalized catalog/route/library data; unverified era/genre browsing, downloads,
+listening history, portraits, and release art remain absent rather than fabricated. Typecheck, lint,
+355 Vitest tests, and fresh web/iOS exports pass. The registered Mac/iPhone Metro host was unreachable
+at `10.0.0.141` during the final device handoff, so on-device visual confirmation of this correction
+is still open.
+
 **Phase:** Streaming Redesign Phases 4–9 are complete and Phase 10 release hardening is **in
 progress**. The implementation audit and evidence matrix live in
 `docs/streaming-redesign/PHASE_10_RELEASE_AUDIT.md`. The first hardening slice adds migration
@@ -516,6 +527,12 @@ device yet; include it in the next native-build pass. The production-provider de
 decision; rights/byline/seller and artwork licensing remain separately open before any public release
 or art acquisition.
 
+First, visually inspect the corrected showcase shell on the registered iPhone at 320/375/430-point
+widths, including Dynamic Type and VoiceOver. The prior installed screenshot is evidence of the
+superseded Sound Traffic shell, not of a stale bundle. The Mac previously used to serve/install the
+development client (`10.0.0.141`) was unreachable when this correction was completed; reconnect it,
+sync this commit, and run Metro from that exact checkout before judging the new UI.
+
 The Expo dependency mismatch should be handled as a separate owner-approved SDK 58 alignment change,
 not hidden inside the visual phase. Run the full baseline after any alignment and require a fresh
 native build before claiming native compatibility.
@@ -595,6 +612,13 @@ next Connected Families work is physical/policy pilot acceptance, not further im
 
 Newest first. One line per commit: date, short hash once known, what changed.
 
+- 2026-12-01: Corrected the streaming redesign's visual implementation after the on-device build
+  exposed that new Phase 4–6 features had merely been inserted into the legacy Sound Traffic home.
+  Rebuilt Home, Explore, Artist, Now Playing, Crate, Profile, shared artwork/track/playback controls,
+  and the tab bar around the cream/dark/yellow composition in `Listening Required App Showcase.png`,
+  without inventing unsupported catalog metadata or playback/history capabilities. Updated the
+  visual-contract test; typecheck, lint, all 355 Vitest tests, and fresh web/iOS exports pass. Physical
+  iPhone verification remains open because the registered Mac at `10.0.0.141` was unreachable.
 - 2026-12-01: Audited Streaming Redesign Phases 6–9 and began Phase 10. Added the release evidence
   log and migration `0013_shared_music_library_hardening.sql`: shared collection identity is now
   `(child_id, id)` (fixing the sibling re-targeting bug), exact retries are idempotent, stale writes

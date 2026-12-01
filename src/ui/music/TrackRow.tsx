@@ -61,12 +61,14 @@ export function TrackRow({
         <Text style={styles.title}>{title}</Text>
         <Text style={styles.artist}>{artist}</Text>
         {metadata ? <Text style={styles.metadata}>{metadata}</Text> : null}
-        <Text style={[styles.status, availability !== 'available' && styles.statusAttention]}>
-          {loading ? 'Loading…' : availabilityCopy.label}
-        </Text>
+        {loading || availability !== 'available' ? (
+          <Text style={[styles.status, availability !== 'available' && styles.statusAttention]}>
+            {loading ? 'Loading…' : availabilityCopy.label}
+          </Text>
+        ) : null}
       </View>
       <View style={styles.action} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-        <Text style={styles.actionText}>{availabilityCopy.actionable ? 'OPEN ↗' : '—'}</Text>
+        <Text style={styles.actionText}>{availabilityCopy.actionable ? '•••' : '—'}</Text>
       </View>
     </Pressable>
   );
@@ -78,13 +80,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: space.md,
-    padding: space.sm,
-    borderRadius: musicGeometry.radius,
-    borderWidth: 2,
-    borderColor: semanticColors.border.strong,
-    backgroundColor: semanticColors.surface.paper,
+    paddingVertical: space.sm,
+    borderBottomWidth: 1,
+    borderBottomColor: semanticColors.border.subtle,
+    backgroundColor: 'transparent',
   },
-  selected: { backgroundColor: semanticColors.surface.brand, borderWidth: 3 },
+  selected: { backgroundColor: semanticColors.surface.brand },
   focused: { borderColor: semanticColors.action.focus, borderWidth: 3 },
   pressed: { opacity: 0.82 },
   disabled: { opacity: 0.5 },
@@ -100,7 +101,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: musicGeometry.radius,
-    backgroundColor: semanticColors.surface.player,
+    backgroundColor: 'transparent',
   },
-  actionText: { color: semanticColors.text.inverse, fontSize: 10, fontWeight: '900' },
+  actionText: { color: semanticColors.text.primary, fontSize: 13, fontWeight: '900', letterSpacing: 1 },
 });
