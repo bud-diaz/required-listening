@@ -221,7 +221,7 @@ export function LessonFlow({ unit, pack, lesson, lane, capabilities = FULL_LESSO
             accessibilityLabel="I noticed something"
             accessibilityState={{ checked: noticed }}
             onPress={() => setNoticed((value) => !value)}
-            style={({ pressed }) => [styles.noticeToggle, noticed && styles.noticeToggleOn, pressed && { transform: [{ scale: 0.98 }] }]}
+            style={({ pressed }) => [styles.noticeToggle, noticed && styles.noticeToggleOn, pressed && { opacity: 0.82 }]}
           >
             <Text style={styles.noticeToggleText}>{noticed ? '✓ I NOTICED SOMETHING' : 'I NOTICED SOMETHING'}</Text>
             <Text style={[type.small, { color: colors.ink, textAlign: 'center' }]}>A quick memory cue for this visit. Nothing is scored or saved.</Text>

@@ -63,6 +63,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   label: { fontSize: 15, lineHeight: 19, fontWeight: '900', letterSpacing: 0.8, textTransform: 'uppercase', textAlign: 'center' },
-  pressed: { opacity: 0.82, transform: [{ scale: 0.98 }] },
+  // Opacity communicates the press without movement, including with Reduce Motion enabled.
+  pressed: { opacity: 0.82 },
   disabled: { opacity: 0.42 },
 });

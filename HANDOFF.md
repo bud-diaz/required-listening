@@ -12,7 +12,29 @@ Plan of record: [`docs/APP_PLAN.md`](docs/APP_PLAN.md) · Connected Families:
 
 ## Current state
 
-**Phase:** Phase 2 (full-catalog conversion). Installed and visually verified on a real iPhone; lesson
+**Phase:** Streaming Redesign Phases 4 and 5 (education-first discovery and verified profiles) are
+complete; implementation is stopped before Phase 6 persistence/library work. Listen keeps unfinished
+learning and briefing gates first, then shows music continuity only for real normalized guide tracks
+already saved in the educational Crate. Explore leads with the existing curriculum and eligible
+installed packs, then primary curriculum artists; proposed era/genre collections remain hidden
+because no verified fields support them. `/search` queries only the current lane-filtered normalized
+catalog before a separately labeled, freshly warned external provider search. Guarded
+`/artist/[artistId]`, `/track/[trackId]`, and `/album/[albumId]` routes re-derive eligibility on entry,
+put Cultural Context/Required Listening high, and link to existing briefings, packs, scoped lessons,
+and final-project paths instead of adding a learning engine. Release profiles require verified
+metadata; the current catalog has none, so release/date/art associations are honestly unavailable.
+All profile art is monogram/owned abstract presentation. The separate assignment-only listener shell
+remains unchanged and has no browse/search/profile/player/provider authority. Phase 3's one
+non-persistent playback owner and exact-destination contract are unchanged; changing provider search
+results never enter playback truth, history, or approval. Lint/typecheck pass; 332 Vitest tests and
+the 152-test content audit pass. Browser QA passes at 320/430 points plus a synthetic 150% text stress
+pass with no horizontal overflow/runtime exceptions; it found and fixed a clipped 320-point Search
+clear action. Pinned `expo-doctor@1.21.8` remains 19/20 with the same six SDK 58 recommendations.
+Native Dynamic Type, screen-reader, true offline provider failure, and physical iOS/Android checks
+remain open. No dependency, persistence, migration, server, permission, production integrated
+provider, or listener-policy change was made.
+
+The existing application remains at Phase 2 (full-catalog conversion). Installed and visually verified on a real iPhone; lesson
 content and overall publication status for the original 10 routes are author-approved and unchanged.
 The 909-page unit catalog import still produced 60 additional strict draft routes (skipping eight
 overlaps with the existing curriculum), but as of 2026-11-18 those routes are **no longer seeded into
@@ -269,6 +291,20 @@ approval separately from their overall unit review; their app-specific Notice/Ta
   existing plan default.
 
 **Checks (latest run 2026-11-30)**
+- 2026-11-30 Streaming Redesign Phases 4–5: `npm run lint`, `npm run typecheck`, full `npm test`
+  (332/332), and the 152-test content audit pass. Seven focused tests cover lane-scoped local search,
+  verified-only release exposure, punctuation matching without identity merge, provider/playback truth
+  separation, existing scoped learning links, local route guards/listener isolation, and no fabricated
+  history/metadata. Browser QA covers Listen/Explore/Search/artist/track at 320/430 points and artist
+  at synthetic 150% text, with no horizontal overflow or runtime exceptions; the pass found and fixed
+  a clipped Search clear action at 320 points. Pinned Expo Doctor remains 19/20 on the same six SDK 58
+  package recommendations.
+- 2026-11-30 Streaming Redesign Phase 3: `npm run lint`, `npx tsc --noEmit`, full `npm test`
+  (325/325), and the 152-test content audit pass. Nine focused tests cover exact handoff allowlisting,
+  mock production exclusion, stale resolution cancellation, observed-only state, automatic-advance
+  revalidation/blocking, identity invalidation, route compatibility, listener isolation, and
+  non-overlay mini-player placement. Browser QA passes at 320/430 points and a synthetic 150% text
+  stress pass. Pinned Expo Doctor remains 19/20 on the same six SDK 58 package recommendations.
 - 2026-11-30 unit requests: `npm run lint`, `npx tsc --noEmit`, and `npm test` pass (283/283, incl.
   new `tests/unit-requests.test.ts`). `supabase/tests/unit_requests.sql` passes against a local Postgres 16
   with a stubbed `auth` schema (RLS/grant denials, validation, idempotent replay, rate limit, kill switch).
@@ -335,7 +371,9 @@ approval separately from their overall unit review; their app-specific Notice/Ta
 **Open decisions (need the author)**
 1. Public byline: the PDF says "C. Roberts"; the plan says show none until confirmed. Set
    `byline` in `src/content/catalog.v1.json` once decided. Still `null`.
-2. Phase 0 items in the plan §2: audience/age floor, rights, privacy, providers, business model.
+2. Original app-plan Phase 0 items in plan §2: audience/age floor, rights, privacy, providers,
+   business model. The streaming-redesign audit carries these forward as explicit owner decisions;
+   it does not invent answers.
 
 **Known gaps / deliberate deviations**
 - Routes live in `src/app/` (Expo SDK 58 convention) rather than `app/` as sketched in the plan.
@@ -348,6 +386,21 @@ approval separately from their overall unit review; their app-specific Notice/Ta
 ---
 
 ## Next step
+
+**Streaming Redesign:** review completed Phases 4–5 in `src/app/search.tsx`, the artist/track/release
+routes, `src/music/catalog/discovery.ts`, and `tests/music-discovery.test.ts`, then decide whether to
+approve Phase 6 only. Phase 6 would introduce the first versioned persistent local library repository
+and migration for liked/saved entities, collections, and strictly observable history while preserving
+the existing educational Crate. Do not begin that migration, Phase 7 lesson/playback integration,
+production provider work, listener independent browsing, or backend changes without the applicable
+phase approval. Before any provider phase, resolve
+audience/marketing, business model, rights/byline/seller, listener independent-browsing policy, and
+artwork licensing; Spotify remains blocked absent written approval and external handoff remains the
+production fallback.
+
+The Expo dependency mismatch should be handled as a separate owner-approved SDK 58 alignment change,
+not hidden inside the visual phase. Run the full baseline after any alignment and require a fresh
+native build before claiming native compatibility.
 
 **Artist/unit requests:** apply `supabase/migrations/0011_unit_requests.sql` to the hosted Supabase
 project, submit one test request from a configured build, and decide who reviews
@@ -424,6 +477,41 @@ next Connected Families work is physical/policy pilot acceptance, not further im
 
 Newest first. One line per commit: date, short hash once known, what changed.
 
+- 2026-11-30: Completed Streaming Redesign Phases 4–5 and stopped before Phase 6: education-first
+  Listen with Crate-backed (not fabricated-history) continuity; curriculum-first Explore with only
+  structured approved collections; lane-filtered local catalog search before separately warned
+  provider search; and guarded, eligibility-rederived artist/track/verified-release profiles linking
+  to the existing learning engine. Current missing release/era/genre/artwork metadata stays visibly
+  unavailable rather than guessed. Added seven discovery/profile tests. Lint/typecheck, 332 Vitest
+  tests, and the 152-test content audit pass; 320/430-point and synthetic 150% browser QA pass after
+  finding/fixing a narrow Search clear-action clip; pinned Expo Doctor remains 19/20. No persistence,
+  migration, dependency, server, permission, integrated provider, or listener-authority change.
+- 2026-11-30: Completed Streaming Redesign Phase 3 only: added compatible Listen/Explore/Crate/Profile
+  local tabs while retaining canonical routes; one non-persistent, revision-serialized playback store;
+  exact-destination external handoff; a development/test-only deterministic no-audio mock; guarded
+  player/queue routes; lifecycle invalidation; and a conditional non-overlay mini-player. Added nine
+  playback/navigation contract tests. Lint/typecheck, 325 Vitest tests, and the 152-test content audit
+  pass; 320/430-point and enlarged-text browser QA pass; pinned Expo Doctor remains at 19/20. Listener
+  navigation/authority and all persistence, dependencies, native permissions, server schemas, and
+  production integrated providers remain unchanged.
+- 2026-11-30: Completed Streaming Redesign Phase 2 only: added strict normalized music entity schemas,
+  provenance-based stable IDs, approved core/installed-pack derivation, shared lane and listener-
+  assignment eligibility, explicit recording-version non-equivalence, no-guess missing metadata, and
+  pack/version-removal placeholders retaining educational provenance. Added 17 catalog fixtures/tests;
+  lint/typecheck, 316 Vitest tests, and the 152-test content audit pass; pinned Expo Doctor remains at
+  its recorded 19/20 baseline. No persistence, provider calls, dependencies, routes, UI, or server work.
+- 2026-11-30: Completed Streaming Redesign Phase 1 only: added compatible semantic tokens and a dark
+  player palette; explicit loading/error/empty/offline/restricted states; presentational track,
+  artist, collection, era, playback-control, and honest mini-player components; motion-free pressed
+  feedback; and a double-guarded development gallery. Added 16 contrast/state/semantics/production-
+  exclusion tests. Lint/typecheck, 299 Vitest tests, and the 152-test content audit pass; browser QA
+  passes at 320/430 points and 160% scaling; pinned Expo Doctor remains at its recorded 19/20 baseline.
+- 2026-11-30: Completed Streaming Redesign Phase 0 only: audited the actual repository and six-screen
+  showcase, recorded route/data/permission/provider constraints and the current verification baseline,
+  created all ten `docs/streaming-redesign/` architecture records, and stopped before behavioral,
+  dependency, native, server, or production changes. Lint/typecheck, 283 Vitest tests, 152 content
+  tests, and all four rollback-only SQL suites pass; pinned Expo Doctor is 19/20 on six recorded SDK
+  package mismatches.
 - 2026-11-30: Rearranged "Get the guide": top row Plan | Browse Packs | Paperweight, bottom row
   Suggest an artist | Clear data (delete confirmation now appears below the bottom row).
 - 2026-11-30: Restyled the About tab's "Get the guide" panel in ink: browse button now uses a download

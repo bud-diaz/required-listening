@@ -12,10 +12,12 @@ import {
 import { Link, router } from 'expo-router';
 import { units } from '../../content';
 import { Monogram } from '../../components/Monogram';
-import { isContentExplored } from '../../domain/content-ref';
+import { CORE_COLLECTION_ID, isContentExplored } from '../../domain/content-ref';
 import { isUnitOverviewComplete } from '../../domain/progress';
 import { activatedPackRoutes, coreRoutes } from '../../domain/routes';
+import { useRuntimeMusicCatalog, versionAvailability, versionsForTrack } from '../../music/catalog';
 import { useFamilyStore } from '../../stores/family-store';
+import { MusicStatePanel, TrackRow } from '../../ui/music';
 import { Body, Kicker } from '../../ui/primitives';
 import { RoadDivider, RouteBadge, SignButton, SignPanel, StageScreen } from '../../ui/signage';
 import { LANE_INFO } from '../../ui/lanes';
@@ -29,6 +31,7 @@ export default function Home() {
   const reflections = useFamilyStore((s) => s.reflections);
   const installedPacks = useFamilyStore((s) => s.installedPacks);
   const lessonPlan = useFamilyStore((s) => s.lessonPlan);
+  const musicCatalog = useRuntimeMusicCatalog();
   const scrollRef = useRef<ScrollViewInstance>(null);
   const routeScrollRef = useRef<ScrollViewInstance>(null);
   const replayY = useRef(0);
@@ -58,6 +61,25 @@ export default function Home() {
   };
 
   const recent = [...reflections].reverse().slice(0, 3);
+  const catalogArtists = useMemo(
+    () => new Map(musicCatalog.artists.map((artist) => [artist.id, artist])),
+    [musicCatalog.artists],
+  );
+  const musicContinuity = useMemo(() => crate
+    .slice()
+    .reverse()
+    .map((entry) => {
+      if (!entry.trackId) return null;
+      const collectionId = entry.collectionId ?? CORE_COLLECTION_ID;
+      const track = musicCatalog.tracks.find((candidate) =>
+        candidate.source.collectionId === collectionId && candidate.source.sourceTrackId === entry.trackId);
+      if (!track) return null;
+      const artist = catalogArtists.get(track.artistId);
+      if (!artist) return null;
+      return { entry, track, artist, version: versionsForTrack(musicCatalog, track.id)[0] };
+    })
+    .filter((item): item is NonNullable<typeof item> => !!item)
+    .slice(0, 3), [catalogArtists, crate, musicCatalog]);
 
   return (
     <StageScreen stage="briefing" scrollRef={scrollRef}>
@@ -177,6 +199,31 @@ export default function Home() {
           <Body>Units are being reviewed. Check back soon.</Body>
         </SignPanel>
       )}
+
+      <View style={{ gap: space.sm }}>
+        <Kicker color={colors.ink}>Music continuity · from your Crate</Kicker>
+        <Text accessibilityRole="header" style={[type.h2, { color: colors.ink }]}>Saved guide music</Text>
+        {musicContinuity.length === 0 ? (
+          <MusicStatePanel
+            state="empty"
+            title="No catalog-linked Crate picks yet"
+            message="Learning stays first. When you save an approved guide track, you can return to its verified local details here."
+            action={{ label: 'Explore approved music', onPress: () => router.push('/explore') }}
+          />
+        ) : (
+          musicContinuity.map(({ entry, track, artist, version }) => (
+            <TrackRow
+              key={entry.id}
+              title={track.title}
+              artist={artist.name}
+              metadata="Saved from a learning route"
+              monogram={artist.monogram ?? undefined}
+              availability={versionAvailability(version)}
+              onPress={() => router.push({ pathname: '/track/[trackId]', params: { trackId: track.id } })}
+            />
+          ))
+        )}
+      </View>
 
       <View style={styles.actions}>
         <SignButton label="Artist directory →" variant="paper" onPress={() => router.push('/units')} />

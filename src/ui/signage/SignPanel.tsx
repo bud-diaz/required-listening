@@ -2,9 +2,18 @@ import type { ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { colors, geometry, space, type } from '../theme';
 
-type Tone = 'paper' | 'ink' | 'yellow' | 'warning';
+export type SignPanelTone =
+  | 'paper'
+  | 'ink'
+  | 'yellow'
+  | 'warning'
+  | 'loading'
+  | 'error'
+  | 'empty'
+  | 'offline'
+  | 'restricted';
 
-export function SignPanel({ children, title, tone = 'paper' }: { children: ReactNode; title?: string; tone?: Tone }) {
+export function SignPanel({ children, title, tone = 'paper' }: { children: ReactNode; title?: string; tone?: SignPanelTone }) {
   const visual = tones[tone];
   return (
     <View style={[styles.panel, visual.box]}>
@@ -19,6 +28,11 @@ const tones = {
   ink: { box: { backgroundColor: colors.ink, borderColor: colors.ink }, text: { color: colors.yellow } },
   yellow: { box: { backgroundColor: colors.yellowSoft, borderColor: colors.ink }, text: { color: colors.ink } },
   warning: { box: { backgroundColor: colors.paper, borderColor: colors.danger }, text: { color: colors.danger } },
+  loading: { box: { backgroundColor: colors.paper, borderColor: colors.blue }, text: { color: colors.blue } },
+  error: { box: { backgroundColor: colors.paper, borderColor: colors.danger }, text: { color: colors.danger } },
+  empty: { box: { backgroundColor: colors.paper, borderColor: colors.asphalt }, text: { color: colors.asphalt } },
+  offline: { box: { backgroundColor: colors.yellowSoft, borderColor: colors.asphalt }, text: { color: colors.ink } },
+  restricted: { box: { backgroundColor: colors.paper, borderColor: colors.red }, text: { color: colors.red } },
 };
 
 const styles = StyleSheet.create({

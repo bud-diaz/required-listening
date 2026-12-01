@@ -71,7 +71,7 @@ export default function Units() {
             accessibilityRole="button"
             accessibilityLabel={`Unit ${tile.number}, ${tile.displayName}${tile.available ? `, ${tile.done} of ${tile.total} explored` : ', coming soon'}`}
             onPress={() => router.push(tile.href)}
-            style={({ pressed }) => [styles.tile, !tile.available && styles.tileDisabled, pressed && { transform: [{ scale: 0.98 }] }]}
+            style={({ pressed }) => [styles.tile, !tile.available && styles.tileDisabled, pressed && { opacity: 0.82 }]}
           >
             <RouteBadge unitNumber={tile.number} compact />
             <View style={styles.routeBody}>

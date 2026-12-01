@@ -195,7 +195,7 @@ export default function UnitScreen() {
             style={({ pressed }) => [
               styles.acknowledgement,
               sectionAcknowledged && styles.acknowledgementDone,
-              pressed && { transform: [{ scale: 0.99 }] },
+              pressed && { opacity: 0.82 },
             ]}
           >
             <View style={[styles.checkbox, sectionAcknowledged && styles.checkboxDone]}>

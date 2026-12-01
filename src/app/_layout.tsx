@@ -23,6 +23,7 @@ import { useConnectedFamilyStore } from '../stores/connected-family-store';
 import { getCurrentSession } from '../services/auth-session';
 import { isSupabaseConfigured } from '../services/supabase-client';
 import { colors, space, type } from '../ui/theme';
+import { PlaybackLifecycleBridge } from '../components/PlaybackLifecycleBridge';
 
 export default function RootLayout() {
   const status = useFamilyStore((s) => s.status);
@@ -157,6 +158,7 @@ function ReadyApp() {
   return (
     <>
       <StatusBar style="dark" />
+      <PlaybackLifecycleBridge />
       <Stack
         screenOptions={{
           headerStyle: { backgroundColor: colors.yellow },
@@ -186,6 +188,15 @@ function ReadyApp() {
           <Stack.Screen name="crate/add" options={{ title: 'Add to My Crate', presentation: 'modal', headerStyle: { backgroundColor: colors.red }, headerTintColor: colors.paper }} />
           <Stack.Screen name="settings" options={{ title: 'Grown-up settings' }} />
           <Stack.Screen name="request-unit" options={{ title: 'Suggest an artist' }} />
+          <Stack.Screen name="search" options={{ title: 'Search approved music' }} />
+          <Stack.Screen name="artist/[artistId]" options={{ title: 'Artist' }} />
+          <Stack.Screen name="track/[trackId]" options={{ title: 'Track' }} />
+          <Stack.Screen name="album/[albumId]" options={{ title: 'Release' }} />
+          <Stack.Screen name="player/index" options={{ title: 'Player' }} />
+          <Stack.Screen name="player/queue" options={{ title: 'Playback queue' }} />
+        </Stack.Protected>
+        <Stack.Protected guard={__DEV__} redirectTo="/">
+          <Stack.Screen name="dev/music-ui" options={{ title: 'Music UI gallery' }} />
         </Stack.Protected>
         <Stack.Screen name="connect" options={{ headerShown: false }} />
         <Stack.Protected guard={connectedMode === 'caregiver'} redirectTo="/connect">

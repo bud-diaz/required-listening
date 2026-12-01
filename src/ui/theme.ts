@@ -20,6 +20,51 @@ export const colors = {
   draftBg: '#FFF4D6',
 };
 
+/**
+ * Semantic Sound Traffic System 2.0 aliases.
+ *
+ * Keep the original palette above as the compatibility layer for existing
+ * screens. New music-shaped UI should consume these roles so a future palette
+ * adjustment does not rewrite component intent.
+ */
+export const semanticColors = {
+  surface: {
+    brand: colors.yellow,
+    paper: colors.paper,
+    raised: '#FFFFFF',
+    player: '#141414',
+    playerRaised: '#222222',
+    inactive: '#E2DFD4',
+  },
+  text: {
+    primary: colors.ink,
+    secondary: colors.muted,
+    inverse: colors.paper,
+    onBrand: colors.ink,
+    playerMuted: '#B8B8B1',
+  },
+  action: {
+    primary: colors.yellow,
+    primaryText: colors.ink,
+    inverse: colors.ink,
+    inverseText: colors.paper,
+    focus: colors.blue,
+    disabled: '#8C8C86',
+  },
+  status: {
+    info: colors.blue,
+    success: colors.green,
+    warning: colors.orange,
+    danger: colors.danger,
+    restricted: colors.red,
+  },
+  border: {
+    strong: colors.ink,
+    subtle: colors.rule,
+    inverse: colors.paper,
+  },
+} as const;
+
 export const stages = {
   briefing: { background: colors.yellow, foreground: colors.ink, contrast: colors.ink },
   listen: { background: colors.blue, foreground: colors.paper, contrast: colors.paper },
@@ -48,6 +93,15 @@ export const geometry = {
   radiusSmall: 4,
   maxContent: 640,
 };
+
+export const musicGeometry = {
+  screenPadding: 16,
+  sectionSpacing: 24,
+  cardGap: 12,
+  radius: 12,
+  artwork: 64,
+  miniPlayerMinHeight: 72,
+} as const;
 
 /** Minimum touch target (iOS HIG / Material). */
 export const TOUCH = 48;
