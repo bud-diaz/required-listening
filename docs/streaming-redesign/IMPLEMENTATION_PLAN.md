@@ -362,6 +362,13 @@ two-device release gate, not an implementation-phase one.
   deletion/export, upgrades/migrations, privacy/store disclosures.
 - Close the existing Connected Families pilot/link-association/backup gates too.
 
+**In progress since 2026-12-01.** The Phase 6–9 audit and first hardening slice are recorded in
+`PHASE_10_RELEASE_AUDIT.md`. Automated app checks and all three platform exports pass. Migration
+`0013_shared_music_library_hardening.sql` fixes the Phase 9 multi-child collection-key flaw and adds
+revision, replay, payload, revocation, and kill-switch protections. Physical-device, accessibility,
+offline/auth/deep-link, EAS build, privacy/rights, backup/restore, and pilot gates remain open; this is
+not a Phase 10 completion claim.
+
 ## Open owner decisions
 
 | Decision | Needed by | Default until decided |

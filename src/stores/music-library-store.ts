@@ -52,6 +52,10 @@ function orderedCollectionItems(items: readonly MusicCollectionItem[], collectio
     .map((item, position) => ({ ...item, position }));
 }
 
+function withUpdatedAt(collection: MusicCollection, now = new Date()) {
+  return MusicCollection.parse({ ...collection, updatedAt: now.toISOString() });
+}
+
 export const useMusicLibraryStore = create<MusicLibraryState>()((set, get) => ({
   status: 'idle',
   ...fromSnapshot(emptyMusicLibrary()),
@@ -74,9 +78,19 @@ export const useMusicLibraryStore = create<MusicLibraryState>()((set, get) => ({
   },
 
   async removeItem(id) {
-    await requireRepository().removeMusicItem(id);
+    const affectedIds = new Set(
+      get().collectionItems.filter((item) => item.itemId === id).map((item) => item.collectionId),
+    );
+    const updatedCollections = get().collections.map((collection) =>
+      affectedIds.has(collection.id) ? withUpdatedAt(collection) : collection
+    );
+    await requireRepository().removeMusicItem(
+      id,
+      updatedCollections.filter((collection) => affectedIds.has(collection.id)),
+    );
     set({
       savedItems: get().savedItems.filter((item) => item.id !== id),
+      collections: updatedCollections,
       collectionItems: get().collectionItems.filter((item) => item.itemId !== id),
     });
   },
@@ -114,6 +128,8 @@ export const useMusicLibraryStore = create<MusicLibraryState>()((set, get) => ({
 
   async addItemToCollection(collectionId, itemId) {
     if (!get().savedItems.some((item) => item.id === itemId)) return false;
+    const collection = get().collections.find((item) => item.id === collectionId);
+    if (!collection) return false;
     const current = orderedCollectionItems(get().collectionItems, collectionId);
     if (current.some((item) => item.itemId === itemId)) return false;
     const next = [
@@ -125,8 +141,10 @@ export const useMusicLibraryStore = create<MusicLibraryState>()((set, get) => ({
         addedAt: new Date().toISOString(),
       }),
     ];
-    await requireRepository().replaceMusicCollectionItems(collectionId, next);
+    const updatedCollection = withUpdatedAt(collection);
+    await requireRepository().replaceMusicCollectionItems(updatedCollection, next);
     set({
+      collections: get().collections.map((item) => item.id === collectionId ? updatedCollection : item),
       collectionItems: [
         ...get().collectionItems.filter((item) => item.collectionId !== collectionId),
         ...next,
@@ -136,12 +154,18 @@ export const useMusicLibraryStore = create<MusicLibraryState>()((set, get) => ({
   },
 
   async removeItemFromCollection(collectionId, itemId) {
+    const collection = get().collections.find((item) => item.id === collectionId);
+    if (!collection || !get().collectionItems.some(
+      (item) => item.collectionId === collectionId && item.itemId === itemId
+    )) return;
     const next = orderedCollectionItems(
       get().collectionItems.filter((item) => item.itemId !== itemId),
       collectionId,
     );
-    await requireRepository().replaceMusicCollectionItems(collectionId, next);
+    const updatedCollection = withUpdatedAt(collection);
+    await requireRepository().replaceMusicCollectionItems(updatedCollection, next);
     set({
+      collections: get().collections.map((item) => item.id === collectionId ? updatedCollection : item),
       collectionItems: [
         ...get().collectionItems.filter((item) => item.collectionId !== collectionId),
         ...next,
@@ -150,14 +174,18 @@ export const useMusicLibraryStore = create<MusicLibraryState>()((set, get) => ({
   },
 
   async moveCollectionItem(collectionId, itemId, direction) {
+    const collection = get().collections.find((item) => item.id === collectionId);
+    if (!collection) return;
     const next = orderedCollectionItems(get().collectionItems, collectionId);
     const index = next.findIndex((item) => item.itemId === itemId);
     const target = index + direction;
     if (index < 0 || target < 0 || target >= next.length) return;
     [next[index], next[target]] = [next[target], next[index]];
     const normalized = next.map((item, position) => ({ ...item, position }));
-    await requireRepository().replaceMusicCollectionItems(collectionId, normalized);
+    const updatedCollection = withUpdatedAt(collection);
+    await requireRepository().replaceMusicCollectionItems(updatedCollection, normalized);
     set({
+      collections: get().collections.map((item) => item.id === collectionId ? updatedCollection : item),
       collectionItems: [
         ...get().collectionItems.filter((item) => item.collectionId !== collectionId),
         ...normalized,

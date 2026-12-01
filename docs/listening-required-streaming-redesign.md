@@ -267,6 +267,11 @@ Complete current provider documentation/terms review and obtain owner approval b
 
 ### Phase 10: release hardening
 
+**In progress since 2026-12-01.** See
+`docs/streaming-redesign/PHASE_10_RELEASE_AUDIT.md` for the Phase 6–9 audit, the initial server/local
+hardening changes, automated evidence, and the still-open physical, accessibility, operational,
+legal, and pilot gates. This is not a release sign-off.
+
 Run all existing and new tests, native EAS development builds and iOS/Android physical-device matrix. Verify VoiceOver/TalkBack, Dynamic Type, reduced motion, keyboard clearance, offline restart, deep links, auth expiry, account switching, background playback, deletion/export and migration. Revisit existing Connected Families external pilot/privacy/backup and association-file gates documented in HANDOFF. Review provider rights, store disclosure and privacy. Do not claim streaming readiness without real authorized audio playback and applicable release acceptance.
 
 ## 10. Definition of done

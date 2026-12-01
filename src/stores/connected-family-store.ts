@@ -220,6 +220,7 @@ export interface ConnectedFamilyState {
     name: string;
     artworkKey: SharedMusicCollection['artworkKey'];
     items: SharedMusicItemSnapshot[];
+    expectedRevision?: number | null;
   }): Promise<SharedMusicCollection>;
   /** Caregiver only. */
   unshareMusicCollection(childId: string, collectionId: string): Promise<void>;
@@ -914,7 +915,9 @@ export const useConnectedFamilyStore = create<ConnectedFamilyState>()((set, get)
 
   async unshareMusicCollection(childId, collectionId) {
     if (!isSupabaseConfigured()) throw new Error('Sharing a collection requires the connected backend.');
-    await (await getBackend()).unshareMusicCollection(collectionId);
+    const existing = (get().sharedCollectionsByChild[childId] ?? []).find((item) => item.id === collectionId);
+    if (!existing) return;
+    await (await getBackend()).unshareMusicCollection(childId, collectionId, existing.revision);
     set((s) => ({
       sharedCollectionsByChild: {
         ...s.sharedCollectionsByChild,

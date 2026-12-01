@@ -67,6 +67,13 @@ export const SavedMusicItem = z.object({
     }
     if (item.source.entityType !== 'track') {
       ctx.addIssue({ code: 'custom', path: ['source'], message: 'Track source snapshot does not match the entity type.' });
+    } else {
+      if (item.catalogId !== item.source.track.id) {
+        ctx.addIssue({ code: 'custom', path: ['catalogId'], message: 'Track catalog ID does not match its source snapshot.' });
+      }
+      if (item.trackVersionId !== item.source.version.id || item.source.version.trackId !== item.source.track.id) {
+        ctx.addIssue({ code: 'custom', path: ['trackVersionId'], message: 'Track version does not match its source snapshot.' });
+      }
     }
   } else {
     if (item.kind !== 'saved') {
@@ -77,6 +84,10 @@ export const SavedMusicItem = z.object({
     }
     if (item.source.entityType !== item.entityType) {
       ctx.addIssue({ code: 'custom', path: ['source'], message: 'Source snapshot does not match the entity type.' });
+    } else if (item.source.entityType === 'artist' && item.catalogId !== item.source.artist.id) {
+      ctx.addIssue({ code: 'custom', path: ['catalogId'], message: 'Artist catalog ID does not match its source snapshot.' });
+    } else if (item.source.entityType === 'release' && item.catalogId !== item.source.release.id) {
+      ctx.addIssue({ code: 'custom', path: ['catalogId'], message: 'Release catalog ID does not match its source snapshot.' });
     }
   }
 });
@@ -237,8 +248,23 @@ export function normalizeMusicLibrary(input: unknown): MusicLibrarySnapshot {
     return [];
   });
 
-  const savedItems = parseRows(raw.savedItems, SavedMusicItem, 'saved-item');
-  const collections = parseRows(raw.collections, MusicCollection, 'collection');
+  const uniqueById = <T extends { id: string }>(
+    rows: T[],
+    recordType: QuarantinedMusicRecord['recordType'],
+  ) => {
+    const ids = new Set<string>();
+    return rows.flatMap((row) => {
+      if (!ids.has(row.id)) {
+        ids.add(row.id);
+        return [row];
+      }
+      quarantine.push({ recordType, reason: `Duplicate ${recordType}`, raw: row });
+      return [];
+    });
+  };
+
+  const savedItems = uniqueById(parseRows(raw.savedItems, SavedMusicItem, 'saved-item'), 'saved-item');
+  const collections = uniqueById(parseRows(raw.collections, MusicCollection, 'collection'), 'collection');
   const rawCollectionItems = parseRows(raw.collectionItems, MusicCollectionItem, 'collection-item');
   const savedIds = new Set(savedItems.map((item) => item.id));
   const collectionIds = new Set(collections.map((collection) => collection.id));

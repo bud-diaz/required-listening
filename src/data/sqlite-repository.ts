@@ -120,6 +120,12 @@ export class SQLiteFamilyRepository implements FamilyRepository {
       'SELECT version, migration_state FROM music_schema_meta WHERE id = 1'
     ).catch(() => null);
     if (meta?.version === MUSIC_LIBRARY_SCHEMA_VERSION && meta.migration_state === 'complete') return;
+    if (meta && meta.version > MUSIC_LIBRARY_SCHEMA_VERSION) {
+      throw new Error(
+        `This music library was written by newer schema version ${meta.version}; ` +
+        `this build only supports version ${MUSIC_LIBRARY_SCHEMA_VERSION}. Update the app before opening it.`
+      );
+    }
 
     await this.validateExistingFamilyData();
     await this.db.withTransactionAsync(async () => {
@@ -375,9 +381,22 @@ export class SQLiteFamilyRepository implements FamilyRepository {
     );
   }
 
-  async removeMusicItem(id: string): Promise<void> {
+  async removeMusicItem(id: string, updatedCollections: MusicCollection[]): Promise<void> {
     await this.ready;
-    await this.db.runAsync('DELETE FROM saved_music_items WHERE id = ?', id);
+    const validCollections = updatedCollections.map((collection) => MusicCollection.parse(collection));
+    await this.db.withTransactionAsync(async () => {
+      await this.db.runAsync('DELETE FROM saved_music_items WHERE id = ?', id);
+      for (const collection of validCollections) {
+        await this.db.runAsync(
+          `UPDATE music_collections SET name = ?, artwork_key = ?, updated_at = ?, json = ? WHERE id = ?`,
+          collection.name,
+          collection.artworkKey,
+          collection.updatedAt,
+          JSON.stringify(collection),
+          collection.id,
+        );
+      }
+    });
   }
 
   async saveMusicCollection(collection: MusicCollection): Promise<void> {
@@ -402,11 +421,16 @@ export class SQLiteFamilyRepository implements FamilyRepository {
     await this.db.runAsync('DELETE FROM music_collections WHERE id = ?', id);
   }
 
-  async replaceMusicCollectionItems(collectionId: string, items: MusicCollectionItem[]): Promise<void> {
+  async replaceMusicCollectionItems(collection: MusicCollection, items: MusicCollectionItem[]): Promise<void> {
     await this.ready;
-    const valid = items.map((item, position) => MusicCollectionItem.parse({ ...item, collectionId, position }));
+    const validCollection = MusicCollection.parse(collection);
+    const valid = items.map((item, position) => MusicCollectionItem.parse({
+      ...item,
+      collectionId: validCollection.id,
+      position,
+    }));
     await this.db.withTransactionAsync(async () => {
-      await this.db.runAsync('DELETE FROM music_collection_items WHERE collection_id = ?', collectionId);
+      await this.db.runAsync('DELETE FROM music_collection_items WHERE collection_id = ?', validCollection.id);
       for (const item of valid) {
         await this.db.runAsync(
           `INSERT INTO music_collection_items (collection_id, item_id, position, added_at, json)
@@ -419,9 +443,12 @@ export class SQLiteFamilyRepository implements FamilyRepository {
         );
       }
       await this.db.runAsync(
-        `UPDATE music_collections SET updated_at = ? WHERE id = ?`,
-        new Date().toISOString(),
-        collectionId
+        `UPDATE music_collections SET name = ?, artwork_key = ?, updated_at = ?, json = ? WHERE id = ?`,
+        validCollection.name,
+        validCollection.artworkKey,
+        validCollection.updatedAt,
+        JSON.stringify(validCollection),
+        validCollection.id,
       );
     });
   }

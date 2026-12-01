@@ -227,12 +227,18 @@ export class SnapshotRepository implements FamilyRepository {
       }),
     }));
   }
-  async removeMusicItem(id: string): Promise<void> {
+  async removeMusicItem(id: string, updatedCollections: MusicCollection[]): Promise<void> {
+    const validCollections = updatedCollections.map((collection) => MusicCollection.parse(collection));
+    const updatedIds = new Set(validCollections.map((collection) => collection.id));
     this.update((snapshot) => ({
       ...snapshot,
       musicLibrary: normalizeMusicLibrary({
         ...snapshot.musicLibrary,
         savedItems: snapshot.musicLibrary.savedItems.filter((item) => item.id !== id),
+        collections: [
+          ...snapshot.musicLibrary.collections.filter((collection) => !updatedIds.has(collection.id)),
+          ...validCollections,
+        ],
         collectionItems: snapshot.musicLibrary.collectionItems.filter((item) => item.itemId !== id),
       }),
     }));
@@ -260,14 +266,23 @@ export class SnapshotRepository implements FamilyRepository {
       }),
     }));
   }
-  async replaceMusicCollectionItems(collectionId: string, items: MusicCollectionItem[]): Promise<void> {
-    const valid = items.map((item, position) => MusicCollectionItem.parse({ ...item, collectionId, position }));
+  async replaceMusicCollectionItems(collection: MusicCollection, items: MusicCollectionItem[]): Promise<void> {
+    const validCollection = MusicCollection.parse(collection);
+    const valid = items.map((item, position) => MusicCollectionItem.parse({
+      ...item,
+      collectionId: validCollection.id,
+      position,
+    }));
     this.update((snapshot) => ({
       ...snapshot,
       musicLibrary: normalizeMusicLibrary({
         ...snapshot.musicLibrary,
+        collections: [
+          ...snapshot.musicLibrary.collections.filter((item) => item.id !== validCollection.id),
+          validCollection,
+        ],
         collectionItems: [
-          ...snapshot.musicLibrary.collectionItems.filter((item) => item.collectionId !== collectionId),
+          ...snapshot.musicLibrary.collectionItems.filter((item) => item.collectionId !== validCollection.id),
           ...valid,
         ],
       }),

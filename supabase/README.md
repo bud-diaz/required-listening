@@ -117,29 +117,30 @@ transferring first.
 
 ## Shared music library RPCs (Streaming Redesign Phase 9)
 
-`save_shared_music_collection` (caregiver only; upserts by the client's own stable collection id,
-bumps `revision` and the child's `sync_revision`, blocked by the `shared_library_enabled` kill
-switch), `unshare_music_collection` (caregiver only; soft-delete via `deleted_at`, still visible to
+`save_shared_music_collection` (caregiver only; upserts by the child-scoped client collection id,
+uses optimistic revisions and exact-retry idempotency, bumps the child's `sync_revision`, validates
+the flat snapshot payload, and is blocked by the `shared_library_enabled` kill switch),
+`unshare_music_collection` (caregiver only; child-scoped optimistic soft-delete, still visible to
 the caregiver, hidden from the listener), `set_child_music_library_sharing` (caregiver only; the
 per-child master toggle). Unlike `save_crate_entry`/`save_family_reflection`, these have no
 `client_mutation_id`/`mutation_receipts` idempotency: every write here is caregiver-authored on an
 online admin screen, the same shape as `approve_assignment`/`set_auto_release_and_reconcile`, not
-the listener-device/offline-outbox shape those two use. A collection id that already belongs to a
-different family can never be hijacked by reusing it — `save_shared_music_collection` raises if the
-existing row's family doesn't match the caller's.
+the listener-device/offline-outbox shape those two use. Migration 0013 changes the primary key to
+`(child_id, id)`, so one local collection can be shared with multiple siblings independently and
+unrelated families may safely generate the same local id without sharing a row.
 
 Verified end to end against the live instance (`supabase/tests/shared_music_library.sql`): a shared
 collection reaches the child it was shared with, not a sibling, not a different family's listener,
 and not that family's own caregiver; turning the per-child toggle off hides it from the listener
-without hiding it from the caregiver, and turning it back on restores access; re-saving the same
-collection id updates it in place (including re-targeting it to a different child in the same
-family) and bumps its revision; an unknown artwork key, an oversized item list, and a cross-family
-id-collision attempt are all rejected; unsharing soft-deletes (listener loses access, caregiver still
-sees it); the `shared_library_enabled` kill switch blocks new shares entirely.
+without hiding it from the caregiver, and turning it back on restores access; the same local
+collection remains shared with two siblings independently; exact replay is a no-op, current-revision
+updates succeed, and stale writes fail; malformed/oversized items are rejected; revoked devices lose
+access; unsharing one child's copy leaves the sibling's copy intact; and the kill switch blocks new
+shares and hides existing ones from listener devices.
 
 ## Connected Families database tests
 
-After applying all migrations, run all five rollback-only suites:
+After applying all migrations, run all six rollback-only suites:
 
 ```bash
 docker exec -i supabase-db psql -U postgres -d postgres -v ON_ERROR_STOP=1 \
@@ -152,6 +153,8 @@ docker exec -i supabase-db psql -U postgres -d postgres -v ON_ERROR_STOP=1 \
   < supabase/tests/connected_multi_caregiver.sql
 docker exec -i supabase-db psql -U postgres -d postgres -v ON_ERROR_STOP=1 \
   < supabase/tests/shared_music_library.sql
+docker exec -i supabase-db psql -U postgres -d postgres -v ON_ERROR_STOP=1 \
+  < supabase/tests/unit_requests.sql
 ```
 
 The first proves RLS/constraints/RPC-only grants and safe `SECURITY DEFINER` search paths. The second

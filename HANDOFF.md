@@ -12,8 +12,20 @@ Plan of record: [`docs/APP_PLAN.md`](docs/APP_PLAN.md) · Connected Families:
 
 ## Current state
 
-**Phase:** Streaming Redesign Phases 4–9 are complete; implementation is stopped before Phase 10
-(release hardening). Phase 8 closed with the owner's decision: the production "play" experience
+**Phase:** Streaming Redesign Phases 4–9 are complete and Phase 10 release hardening is **in
+progress**. The implementation audit and evidence matrix live in
+`docs/streaming-redesign/PHASE_10_RELEASE_AUDIT.md`. The first hardening slice adds migration
+`0013_shared_music_library_hardening.sql`, correcting Phase 9's global collection-id key so the same
+local collection can remain shared independently with multiple children. It also adds exact-retry
+idempotency, optimistic revisions, strict shared-item/payload validation, revoked-device coverage,
+listener kill-switch enforcement, and separate update/unshare UI actions. Local saved-item identity,
+duplicate quarantine, newer-SQLite-schema rejection, and atomic collection membership timestamps
+were tightened too. Automated app checks,
+web/iOS/Android exports, the shared-library suite, and the existing connected contract/transaction/
+pilot/multi-caregiver/unit-request SQL suites pass (the unit-request suite first exposed a stale
+local RPC signature; reapplying checked-in migration 0011 reconciled it). Physical devices, accessibility, EAS builds,
+offline/auth/deep-link/upgrade/deletion/backup/pilot, privacy/store, and rights gates remain open, so
+Phase 10 is not complete. Phase 8 closed with the owner's decision: the production "play" experience
 stays an external hyperlink handoff to the family's own configured streaming service(s) — no
 embedded Apple Music/Spotify SDK. Audience stays the plan default (caregiver-led, listener
 assignment-only) and the business model is Free (no subscription/purchase/ads). Phase 9 keeps
@@ -487,15 +499,13 @@ approval separately from their overall unit review; their app-specific Notice/Ta
 
 ## Next step
 
-**Streaming Redesign:** review completed Phase 9 — migration
-`supabase/migrations/0012_shared_music_library.sql`, `supabase/tests/shared_music_library.sql`,
-`src/music/collections/sharing.ts`, the `connected-family-store.ts`/`connected-family-backend.ts`
-sharing plumbing, and the three new UI touch points (collection detail share section, per-child
-caregiver toggle/list, listener "Shared with you") — then decide whether to approve Phase 10 (release
-hardening: full physical iOS/Android matrix, accessibility, offline/upgrade, deletion/export, and
-closing every outstanding Connected Families pilot gate). Phase 10 is also the first point a full
-two-device caregiver-shares/listener-sees run for the new sharing feature makes sense, alongside the
-rest of the existing Connected Families two-device matrix. Independent listener catalog browsing
+**Streaming Redesign:** continue Phase 10 from
+`docs/streaming-redesign/PHASE_10_RELEASE_AUDIT.md`. Intentionally align the six Expo SDK 58 patch
+dependencies, create fresh EAS development/preview builds, and run the
+physical iOS/Android/iPad, accessibility, offline/restart/auth-expiry/deep-link/interruption, SQLite
+and 0012→0013 upgrade, deletion/export, backup/restore, and two-device sharing matrices. Close the
+existing Connected Families link-association/privacy/store/pilot gates with evidence; do not mark the
+phase complete from exports alone. Independent listener catalog browsing
 remains denied beyond Phase 9's narrow caregiver-shared-collection exception; revisit only with a new
 owner decision. Listening history sync remains unbuilt — there is still no real observable listening
 event anywhere in the app to sync; this isn't a Phase 10 task, it needs a real source first (e.g. a
@@ -585,6 +595,19 @@ next Connected Families work is physical/policy pilot acceptance, not further im
 
 Newest first. One line per commit: date, short hash once known, what changed.
 
+- 2026-12-01: Audited Streaming Redesign Phases 6–9 and began Phase 10. Added the release evidence
+  log and migration `0013_shared_music_library_hardening.sql`: shared collection identity is now
+  `(child_id, id)` (fixing the sibling re-targeting bug), exact retries are idempotent, stale writes
+  use optimistic revisions, shared snapshot JSON is strictly validated/capped, revoked devices and
+  the feature kill switch hide listener data, and unshare is child-scoped. The collection UI now
+  separates updating a shared copy from stopping sharing. Tightened saved-item source identity,
+  duplicate quarantine, newer-SQLite-schema rejection, and canonical atomic collection timestamps;
+  added three unit tests. Lint/typecheck, 355 Vitest tests, 152 content-audit tests,
+  web/iOS/Android exports, the updated shared SQL suite,
+  and the existing contract/transaction/pilot/multi-caregiver suites pass. Expo Doctor remains
+  19/20 with six patch recommendations. The unit-request suite initially exposed a stale local RPC
+  signature and passed after reapplying checked-in migration 0011. All physical/accessibility/
+  operational/legal/pilot gates remain open, so Phase 10 is explicitly in progress rather than complete.
 - 2026-11-30: Completed Streaming Redesign Phase 9 (family streaming controls) and stopped before
   Phase 10. Owner decisions: independent listener catalog browsing stays denied, with one narrow
   exception — a caregiver may share a specific local music-library collection with one connected

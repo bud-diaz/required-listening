@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { buildRuntimeCatalog } from '../src/music/catalog/adapter';
 import { NormalizedCatalog } from '../src/music/catalog/schemas';
 import {
@@ -77,6 +77,15 @@ describe('saved music item schemas', () => {
     expect(SavedMusicItem.safeParse(invalid).success).toBe(false);
   });
 
+  it('rejects a saved item whose declared identity differs from its source snapshot', () => {
+    const liked = createLikedTrack(catalog, track, version, fixedDate);
+    expect(SavedMusicItem.safeParse({ ...liked, catalogId: 'track:core-v1:not-the-source' }).success).toBe(false);
+    expect(SavedMusicItem.safeParse({ ...liked, trackVersionId: 'version:core-v1:not-the-source' }).success).toBe(false);
+
+    const savedArtist = createSavedArtist(artist, fixedDate);
+    expect(SavedMusicItem.safeParse({ ...savedArtist, catalogId: 'artist:core-v1:not-the-source' }).success).toBe(false);
+  });
+
   it('rejects a saved artist whose source snapshot does not match its entity type', () => {
     const invalid = {
       id: savedMusicItemId('artist', artist.id),
@@ -140,6 +149,18 @@ describe('normalizeMusicLibrary', () => {
     expect(result.collectionItems[0]).toMatchObject({ collectionId: collection.id, itemId: liked.id, position: 0 });
     expect(result.quarantine.length).toBeGreaterThanOrEqual(3);
   });
+
+  it('quarantines duplicate saved-item and collection ids', () => {
+    const liked = createLikedTrack(catalog, track, version, fixedDate);
+    const collection = createMusicCollection('Duplicates', 'grid', fixedDate);
+    const result = normalizeMusicLibrary({
+      savedItems: [liked, liked],
+      collections: [collection, collection],
+    });
+    expect(result.savedItems).toHaveLength(1);
+    expect(result.collections).toHaveLength(1);
+    expect(result.quarantine.map((item) => item.recordType)).toEqual(['saved-item', 'collection']);
+  });
 });
 
 describe('family export migration', () => {
@@ -164,6 +185,43 @@ describe('family export migration', () => {
 describe('music library store against the local repository', () => {
   beforeEach(() => {
     resetMusicLibraryStore();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('atomically persists collection timestamps when membership changes', async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(fixedDate);
+    const repository = new SnapshotRepository(memoryStorage());
+    await useMusicLibraryStore.getState().init(repository);
+    const liked = createLikedTrack(catalog, track, version, fixedDate);
+    const savedArtist = createSavedArtist(artist, fixedDate);
+    await useMusicLibraryStore.getState().saveItem(liked);
+    await useMusicLibraryStore.getState().saveItem(savedArtist);
+    const collection = await useMusicLibraryStore.getState().createCollection('Timestamp test', 'grid');
+
+    vi.setSystemTime(new Date('2026-11-30T13:00:00.000Z'));
+    expect(await useMusicLibraryStore.getState().addItemToCollection(collection.id, liked.id)).toBe(true);
+    expect(useMusicLibraryStore.getState().collections[0].updatedAt).toBe('2026-11-30T13:00:00.000Z');
+
+    vi.setSystemTime(new Date('2026-11-30T14:00:00.000Z'));
+    expect(await useMusicLibraryStore.getState().addItemToCollection(collection.id, savedArtist.id)).toBe(true);
+    vi.setSystemTime(new Date('2026-11-30T15:00:00.000Z'));
+    await useMusicLibraryStore.getState().moveCollectionItem(collection.id, savedArtist.id, -1);
+    expect(useMusicLibraryStore.getState().collections[0].updatedAt).toBe('2026-11-30T15:00:00.000Z');
+
+    vi.setSystemTime(new Date('2026-11-30T16:00:00.000Z'));
+    await useMusicLibraryStore.getState().removeItem(savedArtist.id);
+    expect(useMusicLibraryStore.getState().collections[0].updatedAt).toBe('2026-11-30T16:00:00.000Z');
+
+    resetMusicLibraryStore();
+    await useMusicLibraryStore.getState().init(repository);
+    expect(useMusicLibraryStore.getState().collections[0].updatedAt).toBe('2026-11-30T16:00:00.000Z');
+    expect(useMusicLibraryStore.getState().collectionItems.map((item) => item.itemId)).toEqual([liked.id]);
+
+    expect(await useMusicLibraryStore.getState().addItemToCollection('collection:missing', liked.id)).toBe(false);
   });
 
   it('round-trips saved items, collections, and reordering through the snapshot repository', async () => {

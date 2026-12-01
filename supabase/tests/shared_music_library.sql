@@ -74,6 +74,24 @@ begin
   end if;
 end $$;
 
+-- Revocation removes access immediately; restoring the fixture keeps the remaining cases focused.
+reset role;
+update connected_families.device_memberships
+  set status = 'revoked', revoked_at = now()
+  where id = '92000000-0000-0000-0000-000000000001';
+set local role authenticated;
+do $$
+begin
+  if exists (select 1 from connected_families.shared_music_collections where id = 'collection:test-shared-1') then
+    raise exception 'a revoked listener device should not see shared collections';
+  end if;
+end $$;
+reset role;
+update connected_families.device_memberships
+  set status = 'active', revoked_at = null
+  where id = '92000000-0000-0000-0000-000000000001';
+set local role authenticated;
+
 -- Kid Two (sibling) cannot see it.
 select set_config('request.jwt.claim.sub', '90000000-0000-0000-0000-000000000004', true);
 do $$
@@ -92,7 +110,8 @@ begin
   end if;
 end $$;
 
--- Family B's caregiver cannot see or manage it, and cannot steal its id for their own child.
+-- Family B's caregiver cannot see or manage Family A's row. The same client-generated id may be
+-- used safely in another child scope because the server key is now (child_id, id).
 select set_config('request.jwt.claim.sub', '90000000-0000-0000-0000-000000000002', true);
 do $$
 begin
@@ -100,18 +119,12 @@ begin
     raise exception 'a different family''s caregiver should not see the collection';
   end if;
   begin
-    perform connected_families.unshare_music_collection('collection:test-shared-1');
+    perform connected_families.unshare_music_collection(
+      '91000000-0000-0000-0000-000000000001', 'collection:test-shared-1', 0
+    );
     raise exception 'a different family''s caregiver should not be able to unshare the collection';
   exception when others then
     if sqlerrm not like '%not authorized%' then raise; end if;
-  end;
-  begin
-    perform connected_families.save_shared_music_collection(
-      '91000000-0000-0000-0000-000000000003', 'collection:test-shared-1', 'Hijacked', 'sun', '[]'::jsonb
-    );
-    raise exception 'a stranger should not be able to take over another family''s collection id';
-  exception when others then
-    if sqlerrm not like '%not available%' then raise; end if;
   end;
   begin
     perform connected_families.set_child_music_library_sharing('91000000-0000-0000-0000-000000000001', false);
@@ -152,24 +165,40 @@ begin
   end if;
 end $$;
 
--- Re-saving the same collection id updates it in place and bumps its revision (re-targeting it to
--- the sibling is allowed because it's still the same family).
+-- The same local collection can be shared with both siblings at once; it must not be silently
+-- re-targeted away from Kid One.
 select set_config('request.jwt.claim.sub', '90000000-0000-0000-0000-000000000001', true);
 select connected_families.save_shared_music_collection(
   '91000000-0000-0000-0000-000000000002', 'collection:test-shared-1', 'Family Favorites', 'waves', '[]'::jsonb
 );
 do $$
 begin
-  if (select name from connected_families.shared_music_collections where id = 'collection:test-shared-1') <> 'Family Favorites' then
-    raise exception 'saving again should update the name in place';
+  if (select count(*) from connected_families.shared_music_collections where id = 'collection:test-shared-1') <> 2 then
+    raise exception 'one local collection should remain shared independently with both siblings';
   end if;
-  if (select revision from connected_families.shared_music_collections where id = 'collection:test-shared-1') <> 1 then
-    raise exception 'saving again should bump the revision';
+end $$;
+
+-- An exact retry is idempotent, a current-revision update succeeds, and stale writes fail.
+select connected_families.save_shared_music_collection(
+  '91000000-0000-0000-0000-000000000002', 'collection:test-shared-1', 'Family Favorites', 'waves', '[]'::jsonb
+);
+select connected_families.save_shared_music_collection(
+  '91000000-0000-0000-0000-000000000002', 'collection:test-shared-1', 'Updated Favorites', 'waves', '[]'::jsonb, 0
+);
+do $$
+begin
+  if (select revision from connected_families.shared_music_collections
+      where child_id = '91000000-0000-0000-0000-000000000002' and id = 'collection:test-shared-1') <> 1 then
+    raise exception 'a current-revision update should bump the revision exactly once';
   end if;
-  if (select child_id from connected_families.shared_music_collections where id = 'collection:test-shared-1')
-    <> '91000000-0000-0000-0000-000000000002' then
-    raise exception 'saving again should be able to re-target the same collection to a sibling';
-  end if;
+  begin
+    perform connected_families.save_shared_music_collection(
+      '91000000-0000-0000-0000-000000000002', 'collection:test-shared-1', 'Stale', 'sun', '[]'::jsonb, 0
+    );
+    raise exception 'a stale update should fail';
+  exception when others then
+    if sqlerrm not like '%stale shared collection revision%' then raise; end if;
+  end;
 end $$;
 
 -- Validation: unknown artwork key and an oversized item list are both rejected.
@@ -195,10 +224,21 @@ begin
   exception when others then
     if sqlerrm not like '%too many items%' then raise; end if;
   end;
+  begin
+    perform connected_families.save_shared_music_collection(
+      '91000000-0000-0000-0000-000000000001', 'collection:test-invalid-item', 'Invalid', 'signal',
+      '[{"entityType":"track","catalogId":"x","trackVersionId":null,"title":"x","artist":"y","monogram":null}]'::jsonb
+    );
+    raise exception 'an invalid item shape should be rejected';
+  exception when others then
+    if sqlerrm not like '%invalid shared music item%' then raise; end if;
+  end;
 end $$;
 
--- Unsharing soft-deletes: the listener loses access, the caregiver still sees the row.
-select connected_families.unshare_music_collection('collection:test-shared-1');
+-- Unsharing one sibling's copy leaves the other sibling's share intact.
+select connected_families.unshare_music_collection(
+  '91000000-0000-0000-0000-000000000002', 'collection:test-shared-1', 1
+);
 select set_config('request.jwt.claim.sub', '90000000-0000-0000-0000-000000000004', true);
 do $$
 begin
@@ -212,7 +252,8 @@ do $$
 begin
   if not exists (
     select 1 from connected_families.shared_music_collections
-    where id = 'collection:test-shared-1' and deleted_at is not null
+    where child_id = '91000000-0000-0000-0000-000000000002'
+      and id = 'collection:test-shared-1' and deleted_at is not null
   ) then
     raise exception 'unsharing should soft-delete, not hide the row from the caregiver';
   end if;
@@ -232,6 +273,15 @@ begin
   exception when others then
     if sqlerrm not like '%temporarily disabled%' then raise; end if;
   end;
+end $$;
+
+-- The kill switch also hides already-shared data from listener devices.
+select set_config('request.jwt.claim.sub', '90000000-0000-0000-0000-000000000003', true);
+do $$
+begin
+  if exists (select 1 from connected_families.shared_music_collections where id = 'collection:test-shared-1') then
+    raise exception 'the kill switch should hide existing shares from listener devices';
+  end if;
 end $$;
 
 rollback;

@@ -581,6 +581,7 @@ export async function saveSharedMusicCollection(input: {
   name: string;
   artworkKey: SharedMusicCollection['artworkKey'];
   items: SharedMusicItemSnapshot[];
+  expectedRevision?: number | null;
 }): Promise<SharedMusicCollection> {
   const { data, error } = await supabase.rpc('save_shared_music_collection', {
     p_child_id: input.childId,
@@ -588,13 +589,22 @@ export async function saveSharedMusicCollection(input: {
     p_name: input.name,
     p_artwork_key: input.artworkKey,
     p_items: input.items,
+    p_expected_revision: input.expectedRevision ?? null,
   });
   if (error) throw error;
   return toSharedMusicCollection(data as SharedMusicCollectionRow);
 }
 
-export async function unshareMusicCollection(collectionId: string): Promise<void> {
-  const { error } = await supabase.rpc('unshare_music_collection', { p_collection_id: collectionId });
+export async function unshareMusicCollection(
+  childId: string,
+  collectionId: string,
+  expectedRevision: number,
+): Promise<void> {
+  const { error } = await supabase.rpc('unshare_music_collection', {
+    p_child_id: childId,
+    p_collection_id: collectionId,
+    p_expected_revision: expectedRevision,
+  });
   if (error) throw error;
 }
 

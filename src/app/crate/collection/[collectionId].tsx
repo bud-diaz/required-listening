@@ -132,26 +132,29 @@ export default function CollectionDetail() {
             <Text style={[type.small, { color: colors.muted }]}>No connected listeners yet.</Text>
           ) : (
             connectedChildren.map((child) => {
-              const isShared = (sharedCollectionsByChild[child.id] ?? []).some((shared) => shared.id === collection.id);
+              const shared = (sharedCollectionsByChild[child.id] ?? []).find((item) => item.id === collection.id);
               return (
-                <SignButton
-                  key={child.id}
-                  label={isShared ? `Shared with ${child.nickname} — tap to stop` : `Share with ${child.nickname}`}
-                  variant={isShared ? 'outline' : 'ink'}
-                  onPress={() => {
-                    if (isShared) {
-                      void unshareMusicCollection(child.id, collection.id);
-                      return;
-                    }
-                    void shareMusicCollection({
+                <View key={child.id} style={{ gap: space.xs }}>
+                  <SignButton
+                    label={shared ? `Update shared copy for ${child.nickname}` : `Share with ${child.nickname}`}
+                    variant="ink"
+                    onPress={() => void shareMusicCollection({
                       childId: child.id,
                       collectionId: collection.id,
                       name: collection.name,
                       artworkKey: collection.artworkKey,
                       items: sharedMusicCollectionItems(collection.id, collectionItems, savedItems),
-                    });
-                  }}
-                />
+                      expectedRevision: shared?.revision ?? null,
+                    })}
+                  />
+                  {shared ? (
+                    <SignButton
+                      label={`Stop sharing with ${child.nickname}`}
+                      variant="outline"
+                      onPress={() => void unshareMusicCollection(child.id, collection.id)}
+                    />
+                  ) : null}
+                </View>
               );
             })
           )}

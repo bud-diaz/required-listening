@@ -49,10 +49,10 @@ export interface FamilyRepository {
 
   getMusicLibrary(): Promise<MusicLibrarySnapshot>;
   saveMusicItem(item: SavedMusicItem): Promise<void>;
-  removeMusicItem(id: string): Promise<void>;
+  removeMusicItem(id: string, updatedCollections: MusicCollection[]): Promise<void>;
   saveMusicCollection(collection: MusicCollection): Promise<void>;
   removeMusicCollection(id: string): Promise<void>;
-  replaceMusicCollectionItems(collectionId: string, items: MusicCollectionItem[]): Promise<void>;
+  replaceMusicCollectionItems(collection: MusicCollection, items: MusicCollectionItem[]): Promise<void>;
 
   exportAll(): Promise<FamilyExport>;
   /** Wipes every family record on this device. */
