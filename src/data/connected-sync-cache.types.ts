@@ -1,5 +1,6 @@
 import type { LessonAssignment } from '../domain/assignments';
 import type { CrateEntry, Reflection } from '../domain/crate';
+import type { SharedMusicCollection } from '../music/collections';
 import type {
   OperationalEventType,
   OperationalOutcome,
@@ -11,6 +12,8 @@ export type ConnectedSnapshot = {
   assignments: LessonAssignment[];
   crate: CrateEntry[];
   reflections: Reflection[];
+  /** Caregiver-shared collections visible to this child; empty when sharing is off or none exist. */
+  sharedMusicCollections: SharedMusicCollection[];
   syncRevision: number;
   syncedAt: string | null;
 };

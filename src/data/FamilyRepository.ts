@@ -7,6 +7,12 @@ import type {
   UnitOverviewAcknowledgement,
 } from '../domain/crate';
 import type { InstalledPack, LessonPlanItem } from '../domain/lesson-packs';
+import type {
+  MusicCollection,
+  MusicCollectionItem,
+  MusicLibrarySnapshot,
+  SavedMusicItem,
+} from '../music/collections';
 
 /**
  * Local-first storage for one family. Native builds use Expo SQLite
@@ -40,6 +46,13 @@ export interface FamilyRepository {
 
   listLessonPlan(): Promise<LessonPlanItem[]>;
   replaceLessonPlan(items: LessonPlanItem[]): Promise<void>;
+
+  getMusicLibrary(): Promise<MusicLibrarySnapshot>;
+  saveMusicItem(item: SavedMusicItem): Promise<void>;
+  removeMusicItem(id: string): Promise<void>;
+  saveMusicCollection(collection: MusicCollection): Promise<void>;
+  removeMusicCollection(id: string): Promise<void>;
+  replaceMusicCollectionItems(collectionId: string, items: MusicCollectionItem[]): Promise<void>;
 
   exportAll(): Promise<FamilyExport>;
   /** Wipes every family record on this device. */

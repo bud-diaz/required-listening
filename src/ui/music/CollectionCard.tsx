@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { musicGeometry, semanticColors, space, type } from '../theme';
 
-type Pattern = 'signal' | 'sun' | 'grid';
+type Pattern = 'signal' | 'sun' | 'grid' | 'waves';
 
 export function CollectionCard({
   eyebrow,
@@ -60,7 +60,12 @@ function AbstractBanner({ pattern }: { pattern: Pattern }) {
     <View
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
-      style={[styles.banner, pattern === 'sun' && styles.sunBanner, pattern === 'grid' && styles.gridBanner]}
+      style={[
+        styles.banner,
+        pattern === 'sun' && styles.sunBanner,
+        pattern === 'grid' && styles.gridBanner,
+        pattern === 'waves' && styles.wavesBanner,
+      ]}
     >
       {pattern === 'signal' ? (
         <>
@@ -77,6 +82,13 @@ function AbstractBanner({ pattern }: { pattern: Pattern }) {
           <View style={styles.gridCell} />
           <View style={styles.gridCell} />
         </View>
+      ) : null}
+      {pattern === 'waves' ? (
+        <>
+          <View style={[styles.wave, styles.waveOne]} />
+          <View style={[styles.wave, styles.waveTwo]} />
+          <View style={[styles.wave, styles.waveThree]} />
+        </>
       ) : null}
     </View>
   );
@@ -101,6 +113,7 @@ const styles = StyleSheet.create({
   },
   sunBanner: { alignItems: 'center', backgroundColor: semanticColors.status.warning },
   gridBanner: { alignItems: 'center', backgroundColor: semanticColors.status.info },
+  wavesBanner: { alignItems: 'center', backgroundColor: semanticColors.status.success },
   signal: { position: 'absolute', height: 14, backgroundColor: semanticColors.surface.brand, transform: [{ rotate: '-18deg' }] },
   signalOne: { width: '84%', top: '18%', left: '-8%' },
   signalTwo: { width: '70%', top: '48%', right: '-5%' },
@@ -108,6 +121,10 @@ const styles = StyleSheet.create({
   sun: { width: 72, height: 72, borderRadius: 36, backgroundColor: semanticColors.surface.brand, borderWidth: 3 },
   gridMark: { width: 86, flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   gridCell: { width: 40, height: 28, backgroundColor: semanticColors.surface.paper, borderWidth: 2 },
+  wave: { position: 'absolute', height: 10, borderRadius: 5, backgroundColor: semanticColors.surface.paper },
+  waveOne: { width: '88%', top: '20%' },
+  waveTwo: { width: '68%', top: '46%', left: '14%' },
+  waveThree: { width: '52%', top: '72%', left: '26%' },
   copy: { padding: space.md, gap: space.xs },
   eyebrow: { ...type.kicker, color: semanticColors.status.info },
   title: { ...type.h2, color: semanticColors.text.primary },

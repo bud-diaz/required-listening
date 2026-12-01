@@ -11,6 +11,8 @@ import {
   versionsForTrack,
 } from '../../music/catalog';
 import { useFamilyStore } from '../../stores/family-store';
+import { createSavedArtist, savedMusicItemId } from '../../music/collections';
+import { useMusicLibraryStore } from '../../stores/music-library-store';
 import { MusicArtwork, MusicStatePanel, TrackRow } from '../../ui/music';
 import { Kicker, Screen } from '../../ui/primitives';
 import { RoadDivider, SignButton, SignPanel } from '../../ui/signage';
@@ -22,6 +24,9 @@ export default function ArtistProfile() {
   const catalog = useRuntimeMusicCatalog();
   const installedPacks = useFamilyStore((state) => state.installedPacks);
   const explored = useFamilyStore((state) => state.explored);
+  const savedItems = useMusicLibraryStore((state) => state.savedItems);
+  const saveItem = useMusicLibraryStore((state) => state.saveItem);
+  const removeItem = useMusicLibraryStore((state) => state.removeItem);
   const artist = catalog.artists.find((candidate) => candidate.id === artistId);
   const tracks = artist ? tracksForArtist(catalog, artist.id) : [];
   const trackIds = new Set(tracks.map((track) => track.id));
@@ -36,6 +41,8 @@ export default function ArtistProfile() {
     lessonId: reference.lessonId!,
   })).map((reference) => `${reference.collectionId}:${reference.lessonId}`)).size;
   const lessonCount = new Set(lessonReferences.map((reference) => `${reference.collectionId}:${reference.lessonId}`)).size;
+  const savedId = artist ? savedMusicItemId('artist', artist.id) : null;
+  const isSaved = !!savedId && savedItems.some((item) => item.id === savedId);
 
   if (!artist) {
     return (
@@ -65,6 +72,14 @@ export default function ArtistProfile() {
           <Text style={[type.small, { color: colors.muted }]}>Monogram art · no unlicensed portrait</Text>
         </View>
       </View>
+      <SignButton
+        label={isSaved ? 'Remove saved artist' : '+ Save artist'}
+        variant={isSaved ? 'outline' : 'ink'}
+        onPress={() => {
+          if (!artist || !savedId) return;
+          void (isSaved ? removeItem(savedId) : saveItem(createSavedArtist(artist)));
+        }}
+      />
       <RoadDivider />
 
       <View style={styles.section}>

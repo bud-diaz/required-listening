@@ -324,6 +324,7 @@ All IDs are UUIDs unless the existing stable content reference is named.
 | `mutation_receipts` | device membership + client mutation ID + result digest; unique pair for idempotency |
 | `device_push_tokens` | membership, token hash/encrypted token, platform, enabled/revoked timestamps; add only with remote notifications |
 | `family_audit_events` | security/release events only: pair, approve/revoke device, approve/release/withdraw lesson, setting changes; no reflection text |
+| `shared_music_collections` | *(Streaming Redesign Phase 9, added after this plan's own phases)* child, caregiver-authored name/artwork/ordered item snapshots, revision, soft-delete; `children.share_music_library` is the per-child listener-visibility toggle. RPC-only writes, no mutation-receipt idempotency (caregiver-authored, not listener/offline). See `supabase/README.md`'s "Shared music library RPCs". |
 
 Index every RLS membership lookup and child foreign key. Use separate policies for select, insert,
 update, and delete. Add a database test proving a listener in Family A cannot enumerate or mutate any

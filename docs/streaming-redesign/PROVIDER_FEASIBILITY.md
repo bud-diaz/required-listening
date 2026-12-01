@@ -110,3 +110,32 @@ No production provider is selected in Phase 0. Apple Music is the leading techni
 still needs terms, monetization, token-service, native, and family-policy approval. Spotify integrated
 playback is blocked by the current child-targeting policy conflict. External handoff remains safe and
 functional; hosted/local audio and offline downloads remain out of scope.
+
+## Phase 8 decision — closed 2026-11-30
+
+The owner explicitly accepted an external-only release rather than pursuing an embedded SDK: "the
+player's play button should be an external hyperlink to the user's preferred streaming platform."
+Audience/marketing posture stays the plan's default (caregiver-led family education; listener access
+stays assignment-only). The business model is **Free** — no subscription, no in-app purchase, no ads,
+no paid tier gating any feature.
+
+This resolves Phase 8 through the plan's own built-in exit clause ("If no provider is approved, record
+the block and retain external handoff") rather than through an isolated native spike: no Apple
+MusicKit, Spotify App Remote, or other native playback SDK is approved or implemented. External
+handoff — the same allowlisted-search `Linking`/`window.open` mechanism already in production since
+before this redesign — remains the only playback path, permanently, not as a placeholder pending a
+later decision.
+
+One small feature was added to make "the user's preferred streaming platform" concrete: `Settings`
+gained an optional `preferredProvider` (one of the family's already-turned-on services, or null to
+keep asking each time). `ProviderSearchSheet` now opens that service directly with one "Continue to
+{service}" action when a preference is set, with a "Use a different service" fallback revealing the
+full picker — collapsing the choice to one tap without removing the mandatory preview/caregiver-note
+warning shown before every launch, and without changing `isAllowedUrl`/`isAllowedExactDestination` or
+any other safety boundary. Turning off a service in Music Services clears it as the preferred choice
+rather than silently keeping a stale preference.
+
+No native build, config plugin, developer credential, background-audio capability, or permission was
+added. The "Permission and configuration impact" and candidate matrix above remain accurate references
+if a future owner revisits embedded playback; this decision does not foreclose that, it simply isn't
+what's being built now.

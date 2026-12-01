@@ -4,6 +4,7 @@ import * as Linking from 'expo-linking';
 import {
   PROVIDER_LABELS,
   buildSearchUrl,
+  effectivePreferredProvider,
   isAllowedUrl,
   type Provider,
 } from '../lib/links';
@@ -30,7 +31,15 @@ export function ProviderSearchSheet({
   onClose: () => void;
 }) {
   const providers = useFamilyStore((state) => state.settings?.providers ?? []);
+  const preferredProvider = useFamilyStore((state) => state.settings?.preferredProvider);
+  const preferred = effectivePreferredProvider(providers, preferredProvider);
   const [error, setError] = useState<string | null>(null);
+  const [showAlternatives, setShowAlternatives] = useState(false);
+  const [lastRequest, setLastRequest] = useState(request);
+  if (request !== lastRequest) {
+    setLastRequest(request);
+    setShowAlternatives(false);
+  }
 
   const close = () => {
     setError(null);
@@ -72,6 +81,13 @@ export function ProviderSearchSheet({
               <Text style={[type.small, { color: colors.danger }]} accessibilityRole="alert">
                 No music services are turned on. A grown-up can add one in Settings.
               </Text>
+            ) : preferred && !showAlternatives ? (
+              <>
+                <Button label={`Continue to ${PROVIDER_LABELS[preferred]}`} onPress={() => void open(preferred)} />
+                {providers.length > 1 ? (
+                  <Button label="Use a different service" variant="ghost" onPress={() => setShowAlternatives(true)} />
+                ) : null}
+              </>
             ) : (
               providers.map((provider) => (
                 <Button

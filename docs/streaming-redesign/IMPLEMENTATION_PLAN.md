@@ -160,12 +160,106 @@ permission, provider integration, listener browsing authority, or Phase 6 librar
 - Run transactional/idempotent migrations with old-snapshot fixtures and recovery/export coverage.
 - Keep educational Crate entries and source lesson references intact. No audio downloads.
 
+**Completed 2026-11-30.** `src/music/collections/schemas.ts` adds a versioned
+(`MUSIC_LIBRARY_SCHEMA_VERSION`) saved-item/collection/collection-item schema: liked tracks pin an
+exact `trackVersionId` and a frozen snapshot (title, artist, monogram, educational references);
+saved artists/releases pin their catalog id. `normalizeMusicLibrary` quarantines malformed rows,
+drops orphaned or duplicate collection-item pairs, and renumbers positions instead of discarding the
+whole library. `SQLiteFamilyRepository` adds a transactional `music_schema_meta`-gated migration
+(foreign-key-checked, re-entrant) plus `saved_music_items` / `music_collections` /
+`music_collection_items` tables; `SnapshotRepository` mirrors the same contract for web/in-memory use.
+`FamilyExport`/`exportAll`/`deleteAll` include the music library, and an older export missing the
+field parses with an empty one — no destructive migration for existing families.
+
+`useMusicLibraryStore` owns saved items, collections, and ordered collection membership, persisting
+every mutation through the active `FamilyRepository` and resetting on `deleteAll`. Liked/saved
+actions on `/artist/[artistId]`, `/track/[trackId]`, and `/album/[albumId]` (added during Phase
+5 follow-up work) write through this store. `useRuntimeMusicCatalog` feeds saved tracks back into the
+catalog adapter as historical references, so a liked recording that a pack removal or lane change makes
+unavailable renders as an honest "no longer verified" state instead of disappearing or pointing at a
+substituted recording.
+
+The Crate tab gained **Your music** (liked songs count, saved artists/releases count) and **My
+collections** sections, preserving the original educational Crate above them. New routes:
+`/crate/liked`, `/crate/saved`, `/crate/collection/new`, and `/crate/collection/[collectionId]` cover
+create, rename, delete, reorder (move up/down), add/remove tracks, and four predefined abstract
+artwork options (signal/grid/sun/waves — `CollectionCard` gained the `waves` pattern to match the
+schema). A shared `CollectionPicker` lets any saved/liked item join or leave collections inline,
+including creating a new one without leaving the page. No shared/"My Crate vs Shared" toggle, no
+Downloads section, and no Recently Played were built: shared collections need Phase 9 server
+authority, there is no authorized offline-audio capability, and there is no observable play-history
+source yet (the only playback provider is Phase 3's dev-only mock or external handoff, neither of
+which reports real listening events) — fabricating any of the three would violate the no-invented-data
+rule.
+
+Eleven new `tests/music-library.test.ts` tests cover schema strictness (including the liked-track
+superRefine and the artist/release source-type mismatch cases), quarantine/de-duplication/renumbering,
+the old-export migration default, and a full store round trip (save, like, create/rename/retheme a
+collection, add/reorder/remove membership, remove an item cascading out of its collections) against
+`SnapshotRepository`. Full suite: lint/typecheck pass; 343 Vitest tests (332 prior + 11 new) and the
+152-test content audit pass; pinned `expo-doctor@1.21.8` remains 19/20 with the same six SDK 58
+recommendations. Manually exercised in the Expo web preview: saved an artist, liked a track, created a
+collection inline from the liked-songs picker, changed its artwork, and confirmed every change survived
+navigation and reload through the real repository (not just the test fixture). Native SQLite migration
+is implemented per the plan's gated/transactional contract described above but, consistent with this
+project's existing test boundary (no other suite exercises `SQLiteFamilyRepository` directly), is not
+unit-tested — it remains a physical-device release gate alongside Dynamic Type, VoiceOver/TalkBack, and
+true offline checks. No dependency, route-guard, provider, permission, server, or listener-browsing
+change was made; shared/server-synced collections, observable listening history, and audio downloads
+remain explicitly deferred to later phases.
+
 ## Phase 7 — Listen & Learn integration
 
 - Reuse `LessonFlow`; connect its Listen stage to the single playback session where eligible.
 - Preserve all five stages, reflection/crate writes, manual explored semantics, next lesson/project,
   local reminders, provider warnings, and listener assignment capabilities.
 - Learning remains complete when provider audio is unavailable or external.
+
+**Completed 2026-11-30.** `src/music/playback/from-content-track.ts` adds
+`developmentMockItemForLessonTrack`, a pure function that derives a lesson track's exact catalog
+identity with the same `trackIdForSource`/`trackVersionId`/`versionDescriptorForSource` functions the
+normalized adapter itself uses, so the mapping can never drift from the real catalog. It returns
+`null` for a track outside the current eligible catalog (draft review, wrong lane, removed pack)
+instead of inventing an identity.
+
+`LessonFlow`'s Listen stage calls this for each song/instrumental track and, only in development
+builds, renders a "▶ Play in this app (dev mock)" action beside the existing unchanged "Open Music ↗"
+provider-search action. Pressing it calls the single `usePlaybackStore.play()` — the same store every
+other screen uses — with the real lesson track's identity, `providerId: 'mock'`, and an
+`educationalRef` back to the lesson, then opens `/player`. The row updates live to
+"▸ Playing/Open in this app (dev mock) →" when that exact track-version is the store's active item,
+and pressing it again reopens the player instead of restarting playback. No production ("Play in this
+app") action was added: `evaluateRuntimePlaybackEligibility` already requires an approved-exact
+`destination` for the real `external-handoff` provider, and — as Phase 2 established — no current
+catalog `TrackVersion` has one, so a real-provider button would always resolve to "blocked" today.
+Per this project's existing convention (era/genre browsing, release profiles, etc.), an affordance
+that can never succeed stays hidden rather than shown disabled or guessed at; the honest state for
+production users is the pre-existing "Music opens elsewhere" provider-search panel, unchanged.
+
+Nothing about Briefing, Notice, Talk, or Crate changed: reflections, manual explored/undo, next
+lesson/Final Project routing, Lesson Plan completion, and the Crate "add a song" flow all still write
+through the exact same `useFamilyStore` actions as before. `LessonFlow` is only reached from the local
+family's `lesson/[unitId]/[lessonId]` and `pack-lesson/[packId]/[lessonId]` routes, both of which
+default to `FULL_LESSON_CAPABILITIES`; the separate listener shell's `AssignmentLessonCard` (used by
+Listener mode and "preview as listener") is a different component with its own `ListenAction` that
+still opens an approved-exact `Linking.openURL` directly — it was deliberately left untouched, since
+extending listener capability into the shared playback session is explicitly Phase 9's call, not
+Phase 7's.
+
+Three new `tests/lesson-playback.test.ts` tests confirm the derived identity matches a real seeded
+unit's track in `buildRuntimeCatalog`, that an unknown collection id returns `null` instead of a
+fabricated identity, and that the same track produces the same `trackVersionId` (but a different,
+non-colliding item id) when referenced from two different lessons. Lint/typecheck pass; 346 Vitest
+tests (343 prior + 3 new) and the 152-test content audit pass; pinned `expo-doctor@1.21.8` remains
+19/20 with the same six SDK 58 recommendations. Manually verified end-to-end in the Expo web preview:
+completed a unit's overview gates, opened lesson `ck-01-chicago`'s Listen stage, pressed "Play in this
+app" for the real "John Madden" track, confirmed `/player` showed that exact title/artist (not a
+placeholder) with status "playing" and the correct mock duration, navigated back to the same lesson
+(state preserved, not reset), saw the row read "▸ Playing in this app (dev mock) →", and confirmed
+Notice, Talk, and Crate still rendered normally and "Mark lesson explored" still worked with the mock
+session still active in the background — demonstrating the single-session, no-competing-sessions
+contract holds across all five stages. No dependency, route-guard, provider, permission, server, or
+listener-authority change was made.
 
 ## Phase 8 — Authorized provider
 
@@ -176,12 +270,90 @@ permission, provider integration, listener browsing authority, or Phase 6 librar
   foreground/background, region relinking, revocation, and both physical platforms.
 - If no provider is approved, record the block and retain external handoff.
 
+**Completed 2026-11-30 via the plan's own exit clause: no provider approved, external handoff
+retained.** The owner decided the production "play" experience is an external hyperlink to the
+family's own configured streaming service(s), not an embedded SDK — closing this phase without a
+native spike, credential, config plugin, or build. `docs/streaming-redesign/PROVIDER_FEASIBILITY.md`
+records the decision alongside the audience (default: caregiver-led, listener assignment-only) and
+business model (Free — no subscription, purchase, or ad-gated feature) answers.
+
+The one concrete change: `Settings.preferredProvider` (optional, nullable, one of the family's already
+turned-on services) lets a caregiver skip the "which service" choice. `ProviderSearchSheet` — the one
+shared sheet every external-search call site already used (`search.tsx`, `track/[trackId].tsx`,
+`LessonFlow`'s Listen stage, etc.) — now opens the preferred service directly behind a single
+"Continue to {service}" button when one is set, with a "Use a different service" fallback that reveals
+the full picker for that one launch. The mandatory preview/explicit/caregiver-note guidance still
+renders before every launch regardless of preference, matching the existing repeated-warning
+requirement; `isAllowedUrl`/`isAllowedExactDestination` and every other safety check are unchanged.
+Turning a service off in Music Services clears it as the preferred choice via a new
+`effectivePreferredProvider` helper, rather than silently keeping a stale preference — covered by both
+a new `tests/links.test.ts` and a `Settings` schema test in `tests/crate-store.test.ts`. Lint/typecheck
+pass; 350 Vitest tests (up from 346) and the 152-test content audit pass; pinned `expo-doctor@1.21.8`
+remains 19/20. Manually verified in the Expo web preview: setting Spotify as preferred collapsed the
+Listen-stage search sheet to one "Continue to Spotify" button (warning text intact), "Use a different
+service" still revealed Apple Music, and turning Spotify off in Music Services reset the preference to
+"Ask each time" and removed it from the preferred-service options. No native build, dependency,
+permission, server, or listener-authority change was made.
+
 ## Phase 9 — Family streaming controls
 
 - Define whether a listener may browse independently. Default remains assignment-only.
 - Add server schema/RPCs only for approved shared collections/history/queue behavior.
 - Add grants/RLS/idempotency/sibling/revocation/stale-queue tests and deletion/export coverage.
 - Revalidate/stop on role, profile, lane, pack, destination, and sync changes.
+
+**Completed 2026-11-30.** The owner decided: independent listener catalog browsing/autoplay stays
+**denied** (unchanged); the local music library's "collections and liked songs" sync for a connected
+child is **caregiver-decided per child, shared by default**, and a shared collection is visible to
+that child's own listener device (a deliberate, narrow exception to "denied" — a caregiver pushing
+curated content to one named child, not the child browsing the catalog independently). Listening
+history sync was explicitly requested but is **not built**: nothing in this app, local or connected,
+currently produces a real observable listening event to sync (Phase 8 kept playback an external
+hyperlink handoff with no completion signal), and fabricating one would violate the project's
+standing no-invented-data rule; a future phase can add it once a real source exists.
+
+Migration `0012_shared_music_library.sql` adds `children.share_music_library` (default `true`, the
+per-child master toggle) and `shared_music_collections` (child-scoped, caregiver-authored name/
+artwork/ordered item snapshots, revision, soft-delete). Writes are RPC-only from day one —
+`save_shared_music_collection` (upsert by the client's own stable collection id; guards against a
+cross-family id-collision takeover; blocked by a new `shared_library_enabled` kill switch),
+`unshare_music_collection` (soft-delete), `set_child_music_library_sharing` (the toggle) — all
+caregiver-authorized via the existing `is_family_caregiver`/`caregiver_family_id_for_child` helpers,
+with no `client_mutation_id`/`mutation_receipts` idempotency (every write here is caregiver-authored
+on an online screen, matching `approve_assignment`'s shape, not the listener/offline-outbox shape
+`save_crate_entry` uses). RLS lets a caregiver always see their family's shared collections
+regardless of the toggle, and lets the one child it's shared with see it only while
+`share_music_library` is on and the row isn't soft-deleted — never a sibling, never another family.
+`export_connected_family()` and the structural contract test were extended to cover the new table/
+RPCs. See `supabase/README.md`'s "Shared music library RPCs" for the full RPC/test writeup.
+
+Client-side: `SharedMusicCollection`/`SharedMusicItemSnapshot` (`src/music/collections/sharing.ts`)
+define a flat display snapshot per saved item — never the full local `SavedMusicItem` — so nothing
+beyond title/artist/monogram/catalog identity leaves the device. `ChildProfile.shareMusicLibrary`,
+the SQLite listener cache (`connected-family.db` bumped to version 2, non-destructively adding a
+column), and `connected-family-store.ts`'s `sharedCollectionsByChild` plumb this through the same
+foreground-pull `syncChild`/`pullCloudChild` path every other connected entity already uses — no new
+sync mechanism. UI: a collection's detail page (`/crate/collection/[collectionId]`) gets a "Share
+with a connected listener" section in caregiver mode only; the per-child caregiver screen
+(`/caregiver/children/[childId]`) gets the sharing toggle and a list of that child's shared
+collections with a per-collection unshare action; the listener's own Crate tab gets a read-only
+"Shared with you" section (title/artist text only — no play/open action, preserving the listener
+shell's existing zero player/provider authority).
+
+Two new `tests/music-library.test.ts` unit tests cover the pure snapshot/ordering functions (plus an
+extended existing `tests/connected-family.test.ts` assertion for the `shareMusicLibrary` default); a
+new rollback-only
+`supabase/tests/shared_music_library.sql` (run against the live local Supabase instance, not
+vitest) proves sibling isolation, cross-family isolation, the toggle hiding/restoring listener
+access without affecting caregiver visibility, update-in-place with a revision bump and re-targeting
+to a sibling, the cross-family id-collision guard, artwork/item-count validation, soft-delete
+semantics, and the kill switch. Lint/typecheck pass; 352 Vitest tests (up from 350) and the
+152-test content audit pass; the migration and every SQL suite (including the pre-existing four) were
+applied/run against the live local instance with no errors. Manually smoke-tested in the Expo web
+preview: local-family mode (which shares all this code) is unaffected and shows no sharing UI, as
+expected. Full two-device caregiver-shares/listener-sees acceptance (real pairing, real auth) was not
+exercised this session — consistent with every prior Connected Families phase, that's a physical/
+two-device release gate, not an implementation-phase one.
 
 ## Phase 10 — Release hardening
 
@@ -195,13 +367,13 @@ permission, provider integration, listener browsing authority, or Phase 6 librar
 | Decision | Needed by | Default until decided |
 |---|---|---|
 | Public byline, copyright holder, seller/privacy entity, app text/art rights | Before public release/art acquisition | Byline remains `null`; no unlicensed art. |
-| Audience/marketing age posture for the redesigned music service | Before provider selection | Caregiver-led family education; listener access stays assignment-only. |
-| Free, paid, subscription, or bundled business model | Before provider selection | No provider-dependent monetization claim. |
-| Independent listener catalog browsing/autoplay | Before Phases 3–4 listener UI | Denied. |
-| Production provider | Phase 8 | External handoff only. Spotify integrated playback is policy-blocked absent written approval. |
+| Audience/marketing age posture for the redesigned music service | Before provider selection | **Decided 2026-11-30:** caregiver-led family education; listener access stays assignment-only (the plan default, confirmed). |
+| Free, paid, subscription, or bundled business model | Before provider selection | **Decided 2026-11-30: Free.** No subscription, purchase, or ad-gated feature. |
+| Independent listener catalog browsing/autoplay | Before Phases 3–4 listener UI | Denied. (A narrow, caregiver-initiated exception shipped in Phase 9: a listener may see — not browse — a specific collection their own caregiver explicitly shared with them.) |
+| Shared collections/history visibility and retention | Phase 9 | **Decided 2026-11-30:** caregiver decides per connected child, shared by default. Listening history is not built — no real observable listening event exists anywhere in the app yet. |
+| Production provider | Phase 8 | **Decided 2026-11-30: external hyperlink handoff to the family's configured service(s), permanently — no embedded SDK.** See PROVIDER_FEASIBILITY.md. |
 | Editorial collection names/content | Phase 4 | Proposed names are not published. |
 | Artist/release/cover artwork source and license | Phase 5 | Monograms/owned abstract art. |
-| New shared collections/history visibility and retention | Phase 9 | Local-only; no server rows. |
 | Tablet product support | Phase 1/10 | Continue supporting iPad; layouts must adapt. |
 
 ## Required verification per implementation phase

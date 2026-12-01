@@ -96,6 +96,8 @@ export const ChildProfile = z
     providers: z.array(z.enum(PROVIDERS)).min(1),
     /** Default `false` per Phase 0: auto-release is opt-in per child. */
     autoReleaseNext: z.boolean(),
+    /** Default `true` per Phase 9: a caregiver-shared music collection reaches this child unless turned off. */
+    shareMusicLibrary: z.boolean(),
     syncRevision: z.number().int().min(0),
     createdAt: z.string(),
   })
@@ -111,6 +113,7 @@ export function createChildProfile(
     ...draft,
     id: newChildId,
     autoReleaseNext: false,
+    shareMusicLibrary: true,
     syncRevision: 0,
     createdAt: now.toISOString(),
   });

@@ -1,5 +1,7 @@
 import { useMemo } from 'react';
 import { useFamilyStore } from '../../stores/family-store';
+import { useMusicLibraryStore } from '../../stores/music-library-store';
+import { historicalTrackReferences } from '../collections';
 import { buildRuntimeCatalog } from './adapter';
 
 /**
@@ -9,9 +11,15 @@ import { buildRuntimeCatalog } from './adapter';
 export function useRuntimeMusicCatalog() {
   const lane = useFamilyStore((state) => state.settings!.lane);
   const installedPacks = useFamilyStore((state) => state.installedPacks);
+  const savedItems = useMusicLibraryStore((state) => state.savedItems);
 
   return useMemo(
-    () => buildRuntimeCatalog({ lane, installedPacks, audience: 'local-family' }),
-    [installedPacks, lane],
+    () => buildRuntimeCatalog({
+      lane,
+      installedPacks,
+      audience: 'local-family',
+      historicalReferences: historicalTrackReferences(savedItems),
+    }),
+    [installedPacks, lane, savedItems],
   );
 }

@@ -8,7 +8,10 @@ import { FULL_LESSON_CAPABILITIES, type LessonCapabilities } from '../domain/cap
 import { CORE_COLLECTION_ID, isContentExplored } from '../domain/content-ref';
 import type { LessonPack } from '../domain/lesson-packs';
 import { isRouteComplete } from '../domain/progress';
+import { useRuntimeMusicCatalog } from '../music/catalog';
+import { developmentMockItemForLessonTrack } from '../music/playback';
 import { useFamilyStore } from '../stores/family-store';
+import { usePlaybackStore } from '../stores/playback-store';
 import { Blocks, Body, Button, Chip, DraftBanner, Kicker } from '../ui/primitives';
 import {
   ContextStopSign,
@@ -64,6 +67,11 @@ export function LessonFlow({ unit, pack, lesson, lane, capabilities = FULL_LESSO
   const saveReflection = useFamilyStore((s) => s.saveReflection);
   const recordLessonActivity = useFamilyStore((s) => s.recordLessonActivity);
   const exploredLessons = useFamilyStore((s) => s.explored);
+  const catalog = useRuntimeMusicCatalog();
+  const playbackContext = usePlaybackStore((s) => s.context);
+  const activePlaybackItem = usePlaybackStore((s) => s.activeItem);
+  const playbackStatus = usePlaybackStore((s) => s.status);
+  const playInApp = usePlaybackStore((s) => s.play);
   const collectionId = pack?.packId ?? CORE_COLLECTION_ID;
   const sourceId = pack ? pack.packId : unit!.id;
   const source = pack ?? unit;
@@ -182,13 +190,40 @@ export function LessonFlow({ unit, pack, lesson, lane, capabilities = FULL_LESSO
               <SignPanel>
                 <Body>{lesson.listen.length === 0 ? 'No track for this one. Talk about it, or replay the passed-down track.' : 'The tracks for this lesson are hidden on your listening lane.'}</Body>
               </SignPanel>
-            ) : tracks.map((track) => (
-              <TrackRow
-                key={track.id}
-                track={track}
-                onListen={capabilities.canOpenProviderDestination ? setSheetTrack : () => setListenTogetherNotice(true)}
-              />
-            ))}
+            ) : tracks.map((track) => {
+              const mockItem = __DEV__ && capabilities.canOpenProviderDestination && playbackContext
+                && (track.type === 'song' || track.type === 'instrumental')
+                ? developmentMockItemForLessonTrack({
+                    collectionId,
+                    unitId: unit ? unit.id : null,
+                    track,
+                    catalog,
+                    context: playbackContext,
+                    educationalRef: { collectionId, lessonId: lesson.id },
+                  })
+                : null;
+              const isActiveHere = !!mockItem && activePlaybackItem?.trackVersionId === mockItem.trackVersionId;
+              return (
+                <View key={track.id} style={{ gap: space.xs }}>
+                  <TrackRow
+                    track={track}
+                    onListen={capabilities.canOpenProviderDestination ? setSheetTrack : () => setListenTogetherNotice(true)}
+                  />
+                  {mockItem ? (
+                    <SignButton
+                      label={isActiveHere
+                        ? `${playbackStatus === 'playing' ? '▸ Playing' : '▸ Open'} in this app (dev mock) →`
+                        : '▶ Play in this app (dev mock)'}
+                      variant="outline"
+                      onPress={() => {
+                        if (!isActiveHere) void playInApp(mockItem);
+                        router.push('/player');
+                      }}
+                    />
+                  ) : null}
+                </View>
+              );
+            })}
             {hiddenCount > 0 && tracks.length > 0 ? (
               <Text style={[type.small, { color: colors.paper, fontWeight: '700' }]}>{hiddenCount} more {hiddenCount === 1 ? 'pick is' : 'picks are'} hidden on your listening lane.</Text>
             ) : null}

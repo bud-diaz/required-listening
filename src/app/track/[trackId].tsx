@@ -11,6 +11,8 @@ import {
   versionsForTrack,
 } from '../../music/catalog';
 import { useFamilyStore } from '../../stores/family-store';
+import { createLikedTrack, savedMusicItemId } from '../../music/collections';
+import { useMusicLibraryStore } from '../../stores/music-library-store';
 import { MusicArtwork, MusicStatePanel } from '../../ui/music';
 import { Kicker, Screen } from '../../ui/primitives';
 import { RoadDivider, SignButton, SignPanel } from '../../ui/signage';
@@ -22,6 +24,9 @@ export default function TrackProfile() {
   const catalog = useRuntimeMusicCatalog();
   const providers = useFamilyStore((state) => state.settings!.providers);
   const [providerRequest, setProviderRequest] = useState<ProviderSearchRequest | null>(null);
+  const savedItems = useMusicLibraryStore((state) => state.savedItems);
+  const saveItem = useMusicLibraryStore((state) => state.saveItem);
+  const removeItem = useMusicLibraryStore((state) => state.removeItem);
   const track = catalog.tracks.find((candidate) => candidate.id === trackId);
   const artist = track ? catalog.artists.find((candidate) => candidate.id === track.artistId) : undefined;
   const versions = track ? versionsForTrack(catalog, track.id) : [];
@@ -29,6 +34,8 @@ export default function TrackProfile() {
   const references = track ? referencesForTrack(catalog, track.id) : [];
   const learningLinks = learningLinksForReferences(references);
   const release = track?.releaseId ? verifiedRelease(catalog, track.releaseId) : null;
+  const savedId = track && version ? savedMusicItemId('track', track.id, version.id) : null;
+  const isLiked = !!savedId && savedItems.some((item) => item.id === savedId);
 
   if (!track || !artist || !version) {
     return (
@@ -72,6 +79,14 @@ export default function TrackProfile() {
         label={`Open ${artist.name} profile →`}
         variant="outline"
         onPress={() => router.push({ pathname: '/artist/[artistId]', params: { artistId: artist.id } })}
+      />
+      <SignButton
+        label={isLiked ? 'Remove from liked tracks' : '♡ Like this exact track'}
+        variant={isLiked ? 'outline' : 'ink'}
+        onPress={() => {
+          if (!savedId) return;
+          void (isLiked ? removeItem(savedId) : saveItem(createLikedTrack(catalog, track, version)));
+        }}
       />
       <RoadDivider />
 

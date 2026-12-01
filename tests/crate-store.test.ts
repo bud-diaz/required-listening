@@ -41,6 +41,13 @@ describe('settings validation', () => {
     expect(Settings.safeParse({ ...completedSettings, reminderPermissionPromptedAt: '2026-11-24T00:00:00.000Z' }).success).toBe(true);
   });
 
+  it('accepts an older record with no preferredProvider field and a record with one explicitly set to null', () => {
+    expect(Settings.safeParse(settings).success).toBe(true);
+    expect(Settings.safeParse({ ...settings, preferredProvider: null }).success).toBe(true);
+    expect(Settings.safeParse({ ...settings, preferredProvider: 'spotify' }).success).toBe(true);
+    expect(Settings.safeParse({ ...settings, preferredProvider: 'not-a-real-provider' }).success).toBe(false);
+  });
+
   it('validates local reminder schedules without breaking older settings', () => {
     expect(Settings.safeParse({
       ...completedSettings,

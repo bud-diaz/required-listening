@@ -4,7 +4,7 @@ import { router } from 'expo-router';
 import { catalog } from '../content';
 import type { Lane } from '../content/schemas';
 import { AVATARS, Settings } from '../domain/crate';
-import { PROVIDERS, PROVIDER_LABELS, type Provider } from '../lib/links';
+import { effectivePreferredProvider, PROVIDERS, PROVIDER_LABELS, type Provider } from '../lib/links';
 import { useFamilyStore } from '../stores/family-store';
 import { Body, Button, Card, Chip, Kicker, Screen } from '../ui/primitives';
 import { RoadDivider, SignPanel } from '../ui/signage';
@@ -31,6 +31,7 @@ export default function Welcome() {
       avatar,
       lane,
       providers,
+      preferredProvider: effectivePreferredProvider(providers, existing?.preferredProvider),
       onboardedAt: existing?.onboardedAt ?? new Date().toISOString(),
       fieldManualCompletedAt: existing?.fieldManualCompletedAt,
     });

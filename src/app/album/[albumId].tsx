@@ -5,12 +5,17 @@ import { MusicArtwork, MusicStatePanel, TrackRow } from '../../ui/music';
 import { Kicker, Screen } from '../../ui/primitives';
 import { RoadDivider, SignButton } from '../../ui/signage';
 import { colors, space, type } from '../../ui/theme';
+import { createSavedRelease, savedMusicItemId } from '../../music/collections';
+import { useMusicLibraryStore } from '../../stores/music-library-store';
 
 export default function ReleaseProfile() {
   const params = useLocalSearchParams<{ albumId?: string | string[] }>();
   const albumId = Array.isArray(params.albumId) ? params.albumId[0] : params.albumId;
   const catalog = useRuntimeMusicCatalog();
   const release = albumId ? verifiedRelease(catalog, albumId) : null;
+  const savedItems = useMusicLibraryStore((state) => state.savedItems);
+  const saveItem = useMusicLibraryStore((state) => state.saveItem);
+  const removeItem = useMusicLibraryStore((state) => state.removeItem);
 
   if (!release) {
     return (
@@ -29,6 +34,8 @@ export default function ReleaseProfile() {
     .map((artistId) => catalog.artists.find((artist) => artist.id === artistId))
     .filter((artist): artist is NonNullable<typeof artist> => !!artist);
   const tracks = catalog.tracks.filter((track) => track.releaseId === release.id);
+  const savedId = savedMusicItemId('release', release.id);
+  const isSaved = savedItems.some((item) => item.id === savedId);
 
   return (
     <Screen>
@@ -51,6 +58,13 @@ export default function ReleaseProfile() {
           onPress={() => router.push({ pathname: '/artist/[artistId]', params: { artistId: artist.id } })}
         />
       ))}
+      <SignButton
+        label={isSaved ? 'Remove saved release' : '+ Save release'}
+        variant={isSaved ? 'outline' : 'ink'}
+        onPress={() => void (isSaved
+          ? removeItem(savedId)
+          : saveItem(createSavedRelease(catalog, release)))}
+      />
       <RoadDivider />
 
       <View style={styles.section}>

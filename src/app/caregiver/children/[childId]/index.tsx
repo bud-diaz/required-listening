@@ -3,7 +3,14 @@ import { Text, View } from 'react-native';
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { activeAssignmentFor, queuedAssignmentsFor } from '../../../../domain/assignments';
 import { findAssignmentLessonContent } from '../../../../domain/assignment-content';
-import { EMPTY_ASSIGNMENTS, EMPTY_CRATE, EMPTY_REFLECTIONS, useConnectedFamilyStore, type ContentContext } from '../../../../stores/connected-family-store';
+import {
+  EMPTY_ASSIGNMENTS,
+  EMPTY_CRATE,
+  EMPTY_REFLECTIONS,
+  EMPTY_SHARED_COLLECTIONS,
+  useConnectedFamilyStore,
+  type ContentContext,
+} from '../../../../stores/connected-family-store';
 import { useFamilyStore } from '../../../../stores/family-store';
 import { Body, Button, Card, Kicker, Screen } from '../../../../ui/primitives';
 import { LANE_INFO } from '../../../../ui/lanes';
@@ -18,7 +25,10 @@ export default function ChildDetailScreen() {
   const syncState = useConnectedFamilyStore((s) => s.syncByChild[childId]);
   const crate = useConnectedFamilyStore((s) => s.crateByChild[childId] ?? EMPTY_CRATE);
   const reflections = useConnectedFamilyStore((s) => s.reflectionsByChild[childId] ?? EMPTY_REFLECTIONS);
+  const sharedCollections = useConnectedFamilyStore((s) => s.sharedCollectionsByChild[childId] ?? EMPTY_SHARED_COLLECTIONS);
   const setAutoRelease = useConnectedFamilyStore((s) => s.setAutoRelease);
+  const setMusicLibrarySharing = useConnectedFamilyStore((s) => s.setMusicLibrarySharing);
+  const unshareMusicCollection = useConnectedFamilyStore((s) => s.unshareMusicCollection);
   const syncChild = useConnectedFamilyStore((s) => s.syncChild);
   const installedPacks = useFamilyStore((s) => s.installedPacks);
   const [confirmAutoRelease, setConfirmAutoRelease] = useState(false);
@@ -100,6 +110,36 @@ export default function ChildDetailScreen() {
             </View>
           </Card>
         ) : null}
+      </View>
+
+      <View style={{ gap: space.sm }}>
+        <Kicker>Music library sharing</Kicker>
+        <Body>
+          {child.shareMusicLibrary
+            ? `On — collections you share from My Collections reach ${child.nickname}'s own device.`
+            : `Off — nothing shared with ${child.nickname} is visible on their device right now.`}
+        </Body>
+        <Button
+          label={child.shareMusicLibrary ? 'Turn sharing off for this listener' : 'Turn sharing on for this listener'}
+          variant={child.shareMusicLibrary ? 'secondary' : 'primary'}
+          onPress={() => void setMusicLibrarySharing(childId, !child.shareMusicLibrary)}
+        />
+        {sharedCollections.length === 0 ? (
+          <Body>No collections shared with {child.nickname} yet. Share one from a collection in My Collections.</Body>
+        ) : (
+          sharedCollections.map((collection) => (
+            <Card key={collection.id}>
+              <View style={{ gap: space.xs }}>
+                <Body>{collection.name} — {collection.items.length} item{collection.items.length === 1 ? '' : 's'}</Body>
+                <Button
+                  label="Stop sharing this collection"
+                  variant="ghost"
+                  onPress={() => void unshareMusicCollection(childId, collection.id)}
+                />
+              </View>
+            </Card>
+          ))
+        )}
       </View>
 
       <Card>

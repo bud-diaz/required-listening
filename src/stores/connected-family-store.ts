@@ -22,6 +22,7 @@ import {
 } from '../domain/connected-family';
 import { isDuplicate, newId, type CrateEntry, type CrateEntryDraft, type Reflection } from '../domain/crate';
 import type { InstalledPack } from '../domain/lesson-packs';
+import type { SharedMusicCollection, SharedMusicItemSnapshot } from '../music/collections';
 import type * as BackendModule from '../services/connected-family-backend';
 import type {
   ConnectedSyncCache,
@@ -126,6 +127,8 @@ export interface ConnectedFamilyState {
   deviceMemberships: DeviceMembership[];
   crateByChild: Record<string, CrateEntry[]>;
   reflectionsByChild: Record<string, Reflection[]>;
+  /** Caregiver-shared collections visible for this child; empty without Supabase configured. */
+  sharedCollectionsByChild: Record<string, SharedMusicCollection[]>;
   syncByChild: Record<string, ChildSyncState>;
   featureFlags: FeatureFlags;
 
@@ -210,6 +213,18 @@ export interface ConnectedFamilyState {
     draft: CrateEntryDraft
   ): Promise<{ ok: true; entry: CrateEntry } | { ok: false; reason: 'duplicate' }>;
   addChildReflection(childId: string, input: Omit<Reflection, 'id' | 'createdAt'>): Promise<Reflection>;
+  /** Caregiver only. Creating or updating uses the same call (the server upserts by collection id). */
+  shareMusicCollection(input: {
+    childId: string;
+    collectionId: string;
+    name: string;
+    artworkKey: SharedMusicCollection['artworkKey'];
+    items: SharedMusicItemSnapshot[];
+  }): Promise<SharedMusicCollection>;
+  /** Caregiver only. */
+  unshareMusicCollection(childId: string, collectionId: string): Promise<void>;
+  /** Caregiver only; master per-child kill switch independent of any one collection. */
+  setMusicLibrarySharing(childId: string, enabled: boolean): Promise<void>;
   recordAssignmentProgress(
     childId: string,
     assignmentId: string,
@@ -232,6 +247,7 @@ export interface ConnectedFamilyState {
 export const EMPTY_ASSIGNMENTS: readonly LessonAssignment[] = [];
 export const EMPTY_CRATE: readonly CrateEntry[] = [];
 export const EMPTY_REFLECTIONS: readonly Reflection[] = [];
+export const EMPTY_SHARED_COLLECTIONS: readonly SharedMusicCollection[] = [];
 
 let repo: ConnectedFamilyRepository | null = null;
 const requireRepo = (): ConnectedFamilyRepository => {
@@ -259,18 +275,22 @@ async function pullCloudChild(
   persistListenerSnapshot: boolean
 ): Promise<void> {
   const backend = await getBackend();
-  const [assignments, crate, reflections, child] = await Promise.all([
+  const [assignments, crate, reflections, child, sharedMusicCollections] = await Promise.all([
     backend.listAssignments(childId),
     backend.listChildCrate(childId),
     backend.listChildReflections(childId),
     backend.getChild(childId),
+    backend.listSharedMusicCollections(childId),
   ]);
   if (!child) throw new Error('This listener device no longer has access to the child profile.');
   const syncedAt = new Date().toISOString();
   let pendingCount = 0;
   if (persistListenerSnapshot) {
     const cache = await getSyncCache();
-    await cache.saveSnapshot({ childId, assignments, crate, reflections, syncRevision: child.syncRevision, syncedAt });
+    await cache.saveSnapshot({
+      childId, assignments, crate, reflections, sharedMusicCollections,
+      syncRevision: child.syncRevision, syncedAt,
+    });
     pendingCount = (await cache.listOutbox(childId)).length;
   }
   set((s) => ({
@@ -280,6 +300,7 @@ async function pullCloudChild(
     assignmentsByChild: { ...s.assignmentsByChild, [childId]: assignments },
     crateByChild: { ...s.crateByChild, [childId]: crate },
     reflectionsByChild: { ...s.reflectionsByChild, [childId]: reflections },
+    sharedCollectionsByChild: { ...s.sharedCollectionsByChild, [childId]: sharedMusicCollections },
     syncByChild: {
       ...s.syncByChild,
       [childId]: { status: 'ready', lastSyncedAt: syncedAt, pendingCount },
@@ -302,6 +323,7 @@ async function loadCachedChild(
     assignmentsByChild: { ...s.assignmentsByChild, [childId]: listenerAssignments },
     crateByChild: { ...s.crateByChild, [childId]: snapshot.crate },
     reflectionsByChild: { ...s.reflectionsByChild, [childId]: snapshot.reflections },
+    sharedCollectionsByChild: { ...s.sharedCollectionsByChild, [childId]: snapshot.sharedMusicCollections },
     syncByChild: {
       ...s.syncByChild,
       [childId]: {
@@ -341,6 +363,7 @@ export const useConnectedFamilyStore = create<ConnectedFamilyState>()((set, get)
   deviceMemberships: [],
   crateByChild: {},
   reflectionsByChild: {},
+  sharedCollectionsByChild: {},
   syncByChild: {},
   featureFlags: DEFAULT_FEATURE_FLAGS,
   listenerChildId: null,
@@ -773,6 +796,7 @@ export const useConnectedFamilyStore = create<ConnectedFamilyState>()((set, get)
           assignments: state.assignmentsByChild[childId] ?? [],
           crate: state.crateByChild[childId] ?? [],
           reflections: state.reflectionsByChild[childId] ?? [],
+          sharedMusicCollections: state.sharedCollectionsByChild[childId] ?? [],
           syncRevision: state.children.find((item) => item.id === childId)?.syncRevision ?? 0,
           syncedAt: state.syncByChild[childId]?.lastSyncedAt ?? null,
         });
@@ -834,6 +858,7 @@ export const useConnectedFamilyStore = create<ConnectedFamilyState>()((set, get)
         assignments: state.assignmentsByChild[childId] ?? [],
         crate: state.crateByChild[childId] ?? [],
         reflections: state.reflectionsByChild[childId] ?? [],
+        sharedMusicCollections: state.sharedCollectionsByChild[childId] ?? [],
         syncRevision: state.children.find((item) => item.id === childId)?.syncRevision ?? 0,
         syncedAt: state.syncByChild[childId]?.lastSyncedAt ?? null,
       });
@@ -858,6 +883,7 @@ export const useConnectedFamilyStore = create<ConnectedFamilyState>()((set, get)
         assignments: state.assignmentsByChild[childId] ?? [],
         crate: state.crateByChild[childId] ?? [],
         reflections: state.reflectionsByChild[childId] ?? [],
+        sharedMusicCollections: state.sharedCollectionsByChild[childId] ?? [],
         syncRevision: state.children.find((item) => item.id === childId)?.syncRevision ?? 0,
         syncedAt: state.syncByChild[childId]?.lastSyncedAt ?? null,
       });
@@ -869,6 +895,43 @@ export const useConnectedFamilyStore = create<ConnectedFamilyState>()((set, get)
       reflectionsByChild: { ...s.reflectionsByChild, [childId]: [...(s.reflectionsByChild[childId] ?? []), reflection] },
     }));
     return reflection;
+  },
+
+  async shareMusicCollection(input) {
+    if (!isSupabaseConfigured()) throw new Error('Sharing a collection requires the connected backend.');
+    const saved = await (await getBackend()).saveSharedMusicCollection(input);
+    set((s) => ({
+      sharedCollectionsByChild: {
+        ...s.sharedCollectionsByChild,
+        [input.childId]: [
+          ...(s.sharedCollectionsByChild[input.childId] ?? []).filter((item) => item.id !== saved.id),
+          saved,
+        ],
+      },
+    }));
+    return saved;
+  },
+
+  async unshareMusicCollection(childId, collectionId) {
+    if (!isSupabaseConfigured()) throw new Error('Sharing a collection requires the connected backend.');
+    await (await getBackend()).unshareMusicCollection(collectionId);
+    set((s) => ({
+      sharedCollectionsByChild: {
+        ...s.sharedCollectionsByChild,
+        [childId]: (s.sharedCollectionsByChild[childId] ?? []).filter((item) => item.id !== collectionId),
+      },
+    }));
+  },
+
+  async setMusicLibrarySharing(childId, enabled) {
+    if (!isSupabaseConfigured()) {
+      set((s) => ({
+        children: s.children.map((child) => (child.id === childId ? { ...child, shareMusicLibrary: enabled } : child)),
+      }));
+      return;
+    }
+    const child = await (await getBackend()).setChildMusicLibrarySharing(childId, enabled);
+    set((s) => ({ children: s.children.map((item) => (item.id === childId ? child : item)) }));
   },
 
   async recordAssignmentProgress(childId, assignmentId, stage) {
@@ -901,7 +964,8 @@ export const useConnectedFamilyStore = create<ConnectedFamilyState>()((set, get)
     await (await getSyncCache()).clearAll();
     set({
       mode: 'unconfigured', family: null, myRole: null, caregivers: [], children: [], activeChildId: null,
-      assignmentsByChild: {}, crateByChild: {}, reflectionsByChild: {}, deviceMemberships: [], syncByChild: {},
+      assignmentsByChild: {}, crateByChild: {}, reflectionsByChild: {}, sharedCollectionsByChild: {},
+      deviceMemberships: [], syncByChild: {},
     });
   },
 
@@ -977,7 +1041,8 @@ export const useConnectedFamilyStore = create<ConnectedFamilyState>()((set, get)
     await (await import('../services/auth-session')).signOut();
     set({
       mode: 'unconfigured', family: null, myRole: null, caregivers: [], children: [], activeChildId: null,
-      assignmentsByChild: {}, crateByChild: {}, reflectionsByChild: {}, deviceMemberships: [], syncByChild: {},
+      assignmentsByChild: {}, crateByChild: {}, reflectionsByChild: {}, sharedCollectionsByChild: {},
+      deviceMemberships: [], syncByChild: {},
     });
   },
 }));

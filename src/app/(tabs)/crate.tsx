@@ -3,8 +3,10 @@ import { router } from 'expo-router';
 import { crateActivity } from '../../content';
 import { MAX_CRATE_SIZE_HINT, crateShareText } from '../../domain/crate';
 import { useFamilyStore } from '../../stores/family-store';
+import { useMusicLibraryStore } from '../../stores/music-library-store';
+import { CollectionCard } from '../../ui/music';
 import { Body, Button, Card, Kicker, Screen } from '../../ui/primitives';
-import { RecordSign, RoadDivider, SignPanel } from '../../ui/signage';
+import { RecordSign, RoadDivider, SignButton, SignPanel } from '../../ui/signage';
 import { colors, space, type } from '../../ui/theme';
 
 const whyLabels = Object.fromEntries(crateActivity.whyOptions.map((o) => [o.id, o.label]));
@@ -14,6 +16,11 @@ export default function Crate() {
   const crate = useFamilyStore((s) => s.crate);
   const nickname = useFamilyStore((s) => s.settings!.nickname);
   const remove = useFamilyStore((s) => s.removeFromCrate);
+  const savedItems = useMusicLibraryStore((s) => s.savedItems);
+  const collections = useMusicLibraryStore((s) => s.collections);
+  const collectionItems = useMusicLibraryStore((s) => s.collectionItems);
+  const likedCount = savedItems.filter((item) => item.entityType === 'track').length;
+  const savedCount = savedItems.filter((item) => item.entityType !== 'track').length;
 
   const onShare = () =>
     Share.share({ message: crateShareText(nickname, crate, { why: whyLabels, moment: momentLabels }) });
@@ -67,6 +74,40 @@ export default function Crate() {
           <Button label="Share privately" variant="secondary" onPress={onShare} accessibilityHint="Opens your phone's share sheet. Nothing is posted publicly." />
         </View>
       ) : null}
+
+      <RoadDivider />
+
+      <SignPanel title="Your music">
+        <Text style={[type.body, { color: colors.ink }]}>
+          Liked songs, saved artists and releases you’ve kept from across the app.
+        </Text>
+        <SignButton label={`Liked songs (${likedCount})`} variant="outline" onPress={() => router.push('/crate/liked')} />
+        <SignButton label={`Saved artists & releases (${savedCount})`} variant="outline" onPress={() => router.push('/crate/saved')} />
+      </SignPanel>
+
+      <SignPanel title="My collections">
+        {collections.length === 0 ? (
+          <Text style={[type.body, { color: colors.ink }]}>
+            Group your liked songs and saves into collections for car rides, family favorites, and more.
+          </Text>
+        ) : (
+          <View style={{ gap: space.sm }}>
+            {collections.map((collection) => {
+              const count = collectionItems.filter((entry) => entry.collectionId === collection.id).length;
+              return (
+                <CollectionCard
+                  key={collection.id}
+                  title={collection.name}
+                  description={`${count} ${count === 1 ? 'item' : 'items'}`}
+                  pattern={collection.artworkKey}
+                  onPress={() => router.push({ pathname: '/crate/collection/[collectionId]', params: { collectionId: collection.id } })}
+                />
+              );
+            })}
+          </View>
+        )}
+        <SignButton label="+ New collection" onPress={() => router.push('/crate/collection/new')} />
+      </SignPanel>
 
       <Card tone="ink">
         <Kicker>An open crate</Kicker>

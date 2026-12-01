@@ -24,6 +24,7 @@ describe('createChildProfile', () => {
       CHILD
     );
     expect(child.autoReleaseNext).toBe(false);
+    expect(child.shareMusicLibrary).toBe(true);
     expect(child.syncRevision).toBe(0);
     expect(child.id).toBe(CHILD);
   });

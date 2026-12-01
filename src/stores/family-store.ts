@@ -26,6 +26,7 @@ import {
   type LessonPack,
   type LessonPlanItem as LessonPlanItemType,
 } from '../domain/lesson-packs';
+import { resetMusicLibraryStore } from './music-library-store';
 
 type Status = 'idle' | 'loading' | 'ready' | 'error';
 
@@ -285,6 +286,7 @@ export const useFamilyStore = create<FamilyState>()((set, get) => ({
 
   async deleteAll() {
     await requireRepo().deleteAll();
+    resetMusicLibraryStore();
     set({
       settings: null,
       crate: [],

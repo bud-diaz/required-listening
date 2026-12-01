@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Text, TextInput, View } from 'react-native';
 import { crateActivity } from '../../../content';
-import { EMPTY_CRATE, useConnectedFamilyStore } from '../../../stores/connected-family-store';
+import { EMPTY_CRATE, EMPTY_SHARED_COLLECTIONS, useConnectedFamilyStore } from '../../../stores/connected-family-store';
 import { isSupabaseConfigured } from '../../../services/supabase-client';
 import { router } from 'expo-router';
 import { Body, Button, Card, Chip, Screen } from '../../../ui/primitives';
@@ -11,6 +11,7 @@ import { colors, space, TOUCH, type } from '../../../ui/theme';
 export default function ListenerCrateScreen() {
   const listenerChildId = useConnectedFamilyStore((s) => s.listenerChildId)!;
   const crate = useConnectedFamilyStore((s) => s.crateByChild[listenerChildId] ?? EMPTY_CRATE);
+  const sharedCollections = useConnectedFamilyStore((s) => s.sharedCollectionsByChild[listenerChildId] ?? EMPTY_SHARED_COLLECTIONS);
   const addChildCrateEntry = useConnectedFamilyStore((s) => s.addChildCrateEntry);
   const unlinkListenerDevice = useConnectedFamilyStore((s) => s.unlinkListenerDevice);
 
@@ -44,6 +45,28 @@ export default function ListenerCrateScreen() {
     <Screen>
       <Text accessibilityRole="header" style={[type.display, { color: colors.ink }]}>My Crate</Text>
       <RoadDivider />
+
+      {sharedCollections.length > 0 ? (
+        <View style={{ gap: space.sm }}>
+          <Text accessibilityRole="header" style={[type.h2, { color: colors.ink }]}>Shared with you</Text>
+          {sharedCollections.map((collection) => (
+            <Card key={collection.id}>
+              <View style={{ gap: space.xs }}>
+                <Text style={[type.body, { color: colors.ink, fontWeight: '700' }]}>{collection.name}</Text>
+                {collection.items.map((item, index) => (
+                  <Text key={`${collection.id}:${index}`} style={[type.small, { color: colors.muted }]}>
+                    {item.title}{item.artist ? ` — ${item.artist}` : ''}
+                  </Text>
+                ))}
+                {collection.items.length === 0 ? (
+                  <Text style={[type.small, { color: colors.muted }]}>Nothing in this collection yet.</Text>
+                ) : null}
+              </View>
+            </Card>
+          ))}
+          <RoadDivider />
+        </View>
+      ) : null}
 
       {crate.map((entry) => (
         <Card key={entry.id}>

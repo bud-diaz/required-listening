@@ -3,6 +3,7 @@ import { Lane } from '../content/schemas';
 import { PROVIDERS } from '../lib/links';
 import { CORE_COLLECTION_ID } from './content-ref';
 import { InstalledPack, LessonPlanItem } from './lesson-packs';
+import { MusicLibrarySnapshot, emptyMusicLibrary } from '../music/collections';
 
 /** A song a child chose for their crate (the guide's "Build Your Own Crate"). */
 export const CrateEntry = z.object({
@@ -63,6 +64,8 @@ export const Settings = z.object({
   avatar: z.string().min(1),
   lane: Lane,
   providers: z.array(z.enum(PROVIDERS)).min(1),
+  /** Skips the "which service" picker and opens this one directly. Null/absent asks every time. */
+  preferredProvider: z.enum(PROVIDERS).nullable().optional(),
   onboardedAt: z.string(),
   /** Set after the family finishes the one-time, three-page Field Manual gate. */
   fieldManualCompletedAt: z.string().optional(),
@@ -93,6 +96,7 @@ export const FamilyExport = z.object({
   projectResponses: z.array(FinalProjectResponse),
   installedPacks: z.array(InstalledPack),
   lessonPlan: z.array(LessonPlanItem),
+  musicLibrary: MusicLibrarySnapshot.default(emptyMusicLibrary()),
 });
 export type FamilyExport = z.infer<typeof FamilyExport>;
 

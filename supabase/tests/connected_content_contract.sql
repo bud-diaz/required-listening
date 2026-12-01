@@ -14,7 +14,7 @@ begin
     'families', 'family_members', 'children', 'device_memberships', 'pairing_challenges',
     'lesson_assignments', 'lesson_progress', 'crate_entries', 'reflections', 'mutation_receipts',
     'device_push_tokens', 'family_audit_events', 'feature_flags', 'local_import_receipts',
-    'operational_events'
+    'operational_events', 'shared_music_collections'
   ] loop
     if not exists (
       select 1 from pg_class c join pg_namespace n on n.oid = c.relnamespace
@@ -38,11 +38,18 @@ begin
     raise exception 'authenticated can bypass idempotent child-data RPCs';
   end if;
 
+  if has_table_privilege('authenticated', 'connected_families.shared_music_collections', 'INSERT') or
+     has_table_privilege('authenticated', 'connected_families.shared_music_collections', 'UPDATE') or
+     has_table_privilege('authenticated', 'connected_families.shared_music_collections', 'DELETE') then
+    raise exception 'authenticated can bypass the shared-collection sharing RPCs with direct writes';
+  end if;
+
   foreach function_name_ in array array[
     'reconcile_active_assignment', 'approve_assignment', 'set_auto_release_and_reconcile',
     'reorder_assignment', 'transition_assignment', 'complete_assignment', 'save_crate_entry',
     'save_family_reflection', 'touch_device_membership', 'unlink_this_device', 'export_connected_family',
-    'import_local_family', 'record_assignment_progress', 'record_operational_event'
+    'import_local_family', 'record_assignment_progress', 'record_operational_event',
+    'save_shared_music_collection', 'unshare_music_collection', 'set_child_music_library_sharing'
   ] loop
     select pg_get_functiondef(p.oid) into definition_
     from pg_proc p join pg_namespace n on n.oid = p.pronamespace

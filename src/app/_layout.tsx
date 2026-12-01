@@ -24,22 +24,28 @@ import { getCurrentSession } from '../services/auth-session';
 import { isSupabaseConfigured } from '../services/supabase-client';
 import { colors, space, type } from '../ui/theme';
 import { PlaybackLifecycleBridge } from '../components/PlaybackLifecycleBridge';
+import { useMusicLibraryStore } from '../stores/music-library-store';
 
 export default function RootLayout() {
   const status = useFamilyStore((s) => s.status);
   const error = useFamilyStore((s) => s.error);
   const init = useFamilyStore((s) => s.init);
+  const libraryStatus = useMusicLibraryStore((s) => s.status);
+  const libraryError = useMusicLibraryStore((s) => s.error);
+  const initLibrary = useMusicLibraryStore((s) => s.init);
 
   useEffect(() => {
-    if (status === 'idle') void init(createRepository());
-  }, [status, init]);
+    if (status !== 'idle' || libraryStatus !== 'idle') return;
+    const repository = createRepository();
+    void Promise.all([init(repository), initLibrary(repository)]);
+  }, [status, libraryStatus, init, initLibrary]);
 
-  if (status !== 'ready') {
+  if (status !== 'ready' || libraryStatus !== 'ready') {
     return (
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.cream, padding: space.lg }}>
-        {status === 'error' ? (
-          <Text style={[type.body, { color: colors.danger, textAlign: 'center' }]}>
-            Couldn’t open your family’s saved data. {error}
+        {status === 'error' || libraryStatus === 'error' ? (
+          <Text style={[type.body, { color: colors.danger, textAlign: 'center' }]}> 
+            Couldn’t open your family’s saved data. {error ?? libraryError}
           </Text>
         ) : (
           <ActivityIndicator color={colors.gold} />
@@ -186,6 +192,10 @@ function ReadyApp() {
           <Stack.Screen name="plan" options={{ title: 'Lesson Plan' }} />
           <Stack.Screen name="pack-lesson/[packId]/[lessonId]" options={{ title: '', headerShown: false }} />
           <Stack.Screen name="crate/add" options={{ title: 'Add to My Crate', presentation: 'modal', headerStyle: { backgroundColor: colors.red }, headerTintColor: colors.paper }} />
+          <Stack.Screen name="crate/liked" options={{ title: 'Liked songs' }} />
+          <Stack.Screen name="crate/saved" options={{ title: 'Saved artists & releases' }} />
+          <Stack.Screen name="crate/collection/new" options={{ title: 'New collection', presentation: 'modal' }} />
+          <Stack.Screen name="crate/collection/[collectionId]" options={{ title: 'Collection' }} />
           <Stack.Screen name="settings" options={{ title: 'Grown-up settings' }} />
           <Stack.Screen name="request-unit" options={{ title: 'Suggest an artist' }} />
           <Stack.Screen name="search" options={{ title: 'Search approved music' }} />

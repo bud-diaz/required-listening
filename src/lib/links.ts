@@ -71,3 +71,14 @@ export function isAllowedExactDestination(url: string, provider: Provider): bool
 export function searchQueryFor(track: { title: string; artist: string; searchQuery?: string }): string {
   return track.searchQuery ?? `${track.title} ${track.artist}`;
 }
+
+/**
+ * A caregiver-chosen default service only counts while it's still turned on; turning a service
+ * off must fall back to asking every time rather than silently keeping a stale preference.
+ */
+export function effectivePreferredProvider(
+  enabled: readonly Provider[],
+  preferred: Provider | null | undefined,
+): Provider | null {
+  return preferred && enabled.includes(preferred) ? preferred : null;
+}

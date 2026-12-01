@@ -21,6 +21,7 @@ import {
   type ReconcileResult,
 } from '../domain/assignments';
 import { CrateEntry, Reflection, type CrateEntryDraft } from '../domain/crate';
+import { SharedMusicCollection, type SharedMusicItemSnapshot } from '../music/collections';
 import type {
   OperationalEventType,
   OperationalOutcome,
@@ -42,6 +43,7 @@ type ChildRow = {
   lane: Lane;
   providers: Provider[];
   auto_release_next: boolean;
+  share_music_library: boolean;
   sync_revision: number;
   created_at: string;
 };
@@ -82,6 +84,10 @@ type ReflectionRow = {
   id: string; collection_id: string | null; lesson_id: string | null; feelings: string[];
   body: string | null; created_at: string;
 };
+type SharedMusicCollectionRow = {
+  id: string; child_id: string; name: string; artwork_key: SharedMusicCollection['artworkKey'];
+  items: SharedMusicItemSnapshot[]; revision: number; updated_at: string; created_at: string;
+};
 
 function toFamily(row: FamilyRow): Family {
   return { id: row.id, createdBy: row.created_by, createdAt: row.created_at, deletedAt: row.deleted_at };
@@ -96,6 +102,7 @@ function toChild(row: ChildRow): ChildProfile {
     lane: row.lane,
     providers: row.providers,
     autoReleaseNext: row.auto_release_next,
+    shareMusicLibrary: row.share_music_library,
     syncRevision: row.sync_revision,
     createdAt: row.created_at,
   };
@@ -159,6 +166,19 @@ function toReflection(row: ReflectionRow): Reflection {
     collectionId: row.collection_id ?? undefined,
     feelings: row.feelings,
     text: row.body ?? undefined,
+    createdAt: row.created_at,
+  });
+}
+
+function toSharedMusicCollection(row: SharedMusicCollectionRow): SharedMusicCollection {
+  return SharedMusicCollection.parse({
+    id: row.id,
+    childId: row.child_id,
+    name: row.name,
+    artworkKey: row.artwork_key,
+    items: row.items,
+    revision: row.revision,
+    updatedAt: row.updated_at,
     createdAt: row.created_at,
   });
 }
@@ -546,6 +566,45 @@ export async function saveChildReflection(
   });
   if (error) throw error;
   return toReflection(data as ReflectionRow);
+}
+
+export async function listSharedMusicCollections(childId: string): Promise<SharedMusicCollection[]> {
+  const { data, error } = await supabase
+    .from('shared_music_collections').select('*').eq('child_id', childId).is('deleted_at', null).order('created_at');
+  if (error) throw error;
+  return (data as SharedMusicCollectionRow[]).map(toSharedMusicCollection);
+}
+
+export async function saveSharedMusicCollection(input: {
+  childId: string;
+  collectionId: string;
+  name: string;
+  artworkKey: SharedMusicCollection['artworkKey'];
+  items: SharedMusicItemSnapshot[];
+}): Promise<SharedMusicCollection> {
+  const { data, error } = await supabase.rpc('save_shared_music_collection', {
+    p_child_id: input.childId,
+    p_collection_id: input.collectionId,
+    p_name: input.name,
+    p_artwork_key: input.artworkKey,
+    p_items: input.items,
+  });
+  if (error) throw error;
+  return toSharedMusicCollection(data as SharedMusicCollectionRow);
+}
+
+export async function unshareMusicCollection(collectionId: string): Promise<void> {
+  const { error } = await supabase.rpc('unshare_music_collection', { p_collection_id: collectionId });
+  if (error) throw error;
+}
+
+export async function setChildMusicLibrarySharing(childId: string, enabled: boolean): Promise<ChildProfile> {
+  const { data, error } = await supabase.rpc('set_child_music_library_sharing', {
+    p_child_id: childId,
+    p_enabled: enabled,
+  });
+  if (error) throw error;
+  return toChild(data as ChildRow);
 }
 
 export async function recordAssignmentProgress(

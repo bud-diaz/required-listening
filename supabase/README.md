@@ -61,6 +61,13 @@ this project's own migrations (it modifies another app's function).
   times); only the owner may invite, revoke an invitation, remove a caregiver, transfer ownership,
   or delete the family. Every caregiver has equal day-to-day power over every child. See "Multi-
   caregiver RPCs" below.
+- `shared_music_collections`: Streaming Redesign Phase 9. A caregiver-curated, child-scoped music
+  collection (name/artwork/ordered item snapshots) shared with one connected child's listener
+  device. `children.share_music_library` (default `true`) is a per-child master toggle gating
+  listener-side visibility only — it never hides anything from the child's own family's caregivers.
+  RPC-only writes from day one (no direct insert/update/delete grant). See "Shared music library
+  RPCs" below. Deliberately not built: listening history — nothing in the app yet produces a real
+  observable listening event to sync.
 
 ## Pairing RPCs
 
@@ -108,9 +115,31 @@ a non-owner caregiver is rejected for invite/remove/delete → ownership transfe
 owner at a time → the demoted former owner can leave → the new owner cannot leave without
 transferring first.
 
+## Shared music library RPCs (Streaming Redesign Phase 9)
+
+`save_shared_music_collection` (caregiver only; upserts by the client's own stable collection id,
+bumps `revision` and the child's `sync_revision`, blocked by the `shared_library_enabled` kill
+switch), `unshare_music_collection` (caregiver only; soft-delete via `deleted_at`, still visible to
+the caregiver, hidden from the listener), `set_child_music_library_sharing` (caregiver only; the
+per-child master toggle). Unlike `save_crate_entry`/`save_family_reflection`, these have no
+`client_mutation_id`/`mutation_receipts` idempotency: every write here is caregiver-authored on an
+online admin screen, the same shape as `approve_assignment`/`set_auto_release_and_reconcile`, not
+the listener-device/offline-outbox shape those two use. A collection id that already belongs to a
+different family can never be hijacked by reusing it — `save_shared_music_collection` raises if the
+existing row's family doesn't match the caller's.
+
+Verified end to end against the live instance (`supabase/tests/shared_music_library.sql`): a shared
+collection reaches the child it was shared with, not a sibling, not a different family's listener,
+and not that family's own caregiver; turning the per-child toggle off hides it from the listener
+without hiding it from the caregiver, and turning it back on restores access; re-saving the same
+collection id updates it in place (including re-targeting it to a different child in the same
+family) and bumps its revision; an unknown artwork key, an oversized item list, and a cross-family
+id-collision attempt are all rejected; unsharing soft-deletes (listener loses access, caregiver still
+sees it); the `shared_library_enabled` kill switch blocks new shares entirely.
+
 ## Connected Families database tests
 
-After applying all migrations, run all four rollback-only suites:
+After applying all migrations, run all five rollback-only suites:
 
 ```bash
 docker exec -i supabase-db psql -U postgres -d postgres -v ON_ERROR_STOP=1 \
@@ -121,6 +150,8 @@ docker exec -i supabase-db psql -U postgres -d postgres -v ON_ERROR_STOP=1 \
   < supabase/tests/connected_pilot_hardening.sql
 docker exec -i supabase-db psql -U postgres -d postgres -v ON_ERROR_STOP=1 \
   < supabase/tests/connected_multi_caregiver.sql
+docker exec -i supabase-db psql -U postgres -d postgres -v ON_ERROR_STOP=1 \
+  < supabase/tests/shared_music_library.sql
 ```
 
 The first proves RLS/constraints/RPC-only grants and safe `SECURITY DEFINER` search paths. The second
@@ -130,5 +161,7 @@ crate/reflection/progress mutations, direct-write denial, and idempotent local-f
 also proves that approval triggers immediate activation when automatic release is already enabled.
 The Phase 5 suite proves monitoring sanitization and write-only client access, cross-family isolation,
 revoked-device denial, hard-deletion cascades, and server enforcement of both kill switches. The
-Phase 6 suite proves the full multi-caregiver lifecycle — see "Multi-caregiver RPCs" above. Every
-suite rolls its entire fixture back.
+Phase 6 suite proves the full multi-caregiver lifecycle — see "Multi-caregiver RPCs" above. The
+Streaming Redesign Phase 9 suite proves shared-collection sibling/cross-family isolation, the
+per-child sharing toggle, the id-collision guard, and the kill switch — see "Shared music library
+RPCs" above. Every suite rolls its entire fixture back.

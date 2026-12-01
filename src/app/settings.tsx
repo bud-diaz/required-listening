@@ -7,7 +7,7 @@ import {
   normalizeReminderPreferences,
   type ReminderPreferences,
 } from '../domain/reminders';
-import { PROVIDERS, PROVIDER_LABELS, type Provider } from '../lib/links';
+import { effectivePreferredProvider, PROVIDERS, PROVIDER_LABELS, type Provider } from '../lib/links';
 import { clearLessonReminders, requestLessonReminderPermission } from '../services/lesson-reminders';
 import { useFamilyStore } from '../stores/family-store';
 import { Button, Card, Chip, Kicker, Rule, Screen } from '../ui/primitives';
@@ -34,8 +34,11 @@ export default function SettingsScreen() {
   const reminders = normalizeReminderPreferences(settings.reminders);
   const toggleProvider = (p: Provider) => {
     const next = settings.providers.includes(p) ? settings.providers.filter((x) => x !== p) : [...settings.providers, p];
-    if (next.length) void saveSettings({ ...settings, providers: next });
+    if (!next.length) return;
+    const preferredProvider = effectivePreferredProvider(next, settings.preferredProvider);
+    void saveSettings({ ...settings, providers: next, preferredProvider });
   };
+  const setPreferredProvider = (p: Provider | null) => void saveSettings({ ...settings, preferredProvider: p });
 
   const onExport = async () => {
     const data = await exportAll();
@@ -140,6 +143,29 @@ export default function SettingsScreen() {
           ))}
         </View>
         <Text style={[type.small, { color: colors.muted }]}>Searches open outside the app. YouTube and YouTube Music are separate choices. Keep at least one turned on.</Text>
+      </View>
+
+      <View style={{ gap: space.sm }}>
+        <Kicker>Preferred service</Kicker>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
+          <Chip
+            label="Ask each time"
+            selected={!settings.preferredProvider}
+            onPress={() => setPreferredProvider(null)}
+          />
+          {settings.providers.map((p) => (
+            <Chip
+              key={p}
+              label={PROVIDER_LABELS[p]}
+              selected={settings.preferredProvider === p}
+              onPress={() => setPreferredProvider(p)}
+            />
+          ))}
+        </View>
+        <Text style={[type.small, { color: colors.muted }]}>
+          When a service is picked here, Play opens it directly instead of asking which turned-on
+          service to use. Turning a service off clears it as the preferred choice.
+        </Text>
       </View>
 
       <Button label="Edit nickname & avatar" variant="secondary" onPress={() => router.push('/welcome')} />

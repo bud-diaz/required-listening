@@ -1,13 +1,14 @@
 import * as SQLite from 'expo-sqlite';
 import { LessonAssignment } from '../domain/assignments';
 import { CrateEntry, Reflection } from '../domain/crate';
+import { SharedMusicCollection } from '../music/collections';
 import type {
   ConnectedOutboxMutation,
   ConnectedSnapshot,
   ConnectedSyncCache,
 } from './connected-sync-cache.types';
 
-const DATABASE_VERSION = 1;
+const DATABASE_VERSION = 2;
 let databasePromise: Promise<SQLite.SQLiteDatabase> | null = null;
 
 async function database(): Promise<SQLite.SQLiteDatabase> {
@@ -36,8 +37,14 @@ async function database(): Promise<SQLite.SQLiteDatabase> {
         );
         CREATE INDEX IF NOT EXISTS connected_outbox_child_created_idx
           ON connected_outbox (child_id, created_at, id);
-        PRAGMA user_version = ${DATABASE_VERSION};
       `);
+      const columns = await db.getAllAsync<{ name: string }>('PRAGMA table_info(connected_snapshots)');
+      if (!columns.some((column) => column.name === 'shared_music_collections_json')) {
+        await db.execAsync(
+          `ALTER TABLE connected_snapshots ADD COLUMN shared_music_collections_json TEXT NOT NULL DEFAULT '[]';`
+        );
+      }
+      await db.execAsync(`PRAGMA user_version = ${DATABASE_VERSION};`);
       return db;
     })();
   }
@@ -49,6 +56,7 @@ type SnapshotRow = {
   assignments_json: string;
   crate_json: string;
   reflections_json: string;
+  shared_music_collections_json: string;
   sync_revision: number;
   synced_at: string | null;
 };
@@ -69,6 +77,7 @@ function parseSnapshot(row: SnapshotRow): ConnectedSnapshot {
     assignments: LessonAssignment.array().parse(JSON.parse(row.assignments_json)),
     crate: CrateEntry.array().parse(JSON.parse(row.crate_json)),
     reflections: Reflection.array().parse(JSON.parse(row.reflections_json)),
+    sharedMusicCollections: SharedMusicCollection.array().parse(JSON.parse(row.shared_music_collections_json || '[]')),
     syncRevision: row.sync_revision,
     syncedAt: row.synced_at,
   };
@@ -88,18 +97,20 @@ export class SQLiteConnectedSyncCache implements ConnectedSyncCache {
     const db = await database();
     await db.runAsync(
       `INSERT INTO connected_snapshots
-        (child_id, assignments_json, crate_json, reflections_json, sync_revision, synced_at)
-       VALUES (?, ?, ?, ?, ?, ?)
+        (child_id, assignments_json, crate_json, reflections_json, shared_music_collections_json, sync_revision, synced_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?)
        ON CONFLICT(child_id) DO UPDATE SET
          assignments_json = excluded.assignments_json,
          crate_json = excluded.crate_json,
          reflections_json = excluded.reflections_json,
+         shared_music_collections_json = excluded.shared_music_collections_json,
          sync_revision = excluded.sync_revision,
          synced_at = excluded.synced_at`,
       snapshot.childId,
       JSON.stringify(snapshot.assignments),
       JSON.stringify(snapshot.crate),
       JSON.stringify(snapshot.reflections),
+      JSON.stringify(snapshot.sharedMusicCollections),
       snapshot.syncRevision,
       snapshot.syncedAt
     );

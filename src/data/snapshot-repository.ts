@@ -8,6 +8,14 @@ import type {
 } from '../domain/crate';
 import { normalizeContentKey } from '../domain/content-ref';
 import { InstalledPack, LessonPlanItem, normalizeLessonPlan } from '../domain/lesson-packs';
+import {
+  MusicCollection,
+  MusicCollectionItem,
+  SavedMusicItem,
+  emptyMusicLibrary,
+  normalizeMusicLibrary,
+  type MusicLibrarySnapshot,
+} from '../music/collections';
 import type { FamilyRepository } from './FamilyRepository';
 
 type Snapshot = Omit<FamilyExport, 'exportedAt'>;
@@ -21,6 +29,7 @@ const empty = (): Snapshot => ({
   projectResponses: [],
   installedPacks: [],
   lessonPlan: [],
+  musicLibrary: emptyMusicLibrary(),
 });
 
 export interface SnapshotStorage {
@@ -102,6 +111,7 @@ export class SnapshotRepository implements FamilyRepository {
             return result.success ? [result.data] : [];
           })
         ),
+        musicLibrary: normalizeMusicLibrary(parsed.musicLibrary),
       };
     } catch {
       return empty();
@@ -199,6 +209,69 @@ export class SnapshotRepository implements FamilyRepository {
   async replaceLessonPlan(items: LessonPlanItem[]): Promise<void> {
     const valid = normalizeLessonPlan(items.map((item) => LessonPlanItem.parse(item)));
     this.update((s) => ({ ...s, lessonPlan: valid }));
+  }
+
+  async getMusicLibrary(): Promise<MusicLibrarySnapshot> {
+    return this.load().musicLibrary;
+  }
+  async saveMusicItem(item: SavedMusicItem): Promise<void> {
+    const valid = SavedMusicItem.parse(item);
+    this.update((snapshot) => ({
+      ...snapshot,
+      musicLibrary: normalizeMusicLibrary({
+        ...snapshot.musicLibrary,
+        savedItems: [
+          ...snapshot.musicLibrary.savedItems.filter((candidate) => candidate.id !== valid.id),
+          valid,
+        ],
+      }),
+    }));
+  }
+  async removeMusicItem(id: string): Promise<void> {
+    this.update((snapshot) => ({
+      ...snapshot,
+      musicLibrary: normalizeMusicLibrary({
+        ...snapshot.musicLibrary,
+        savedItems: snapshot.musicLibrary.savedItems.filter((item) => item.id !== id),
+        collectionItems: snapshot.musicLibrary.collectionItems.filter((item) => item.itemId !== id),
+      }),
+    }));
+  }
+  async saveMusicCollection(collection: MusicCollection): Promise<void> {
+    const valid = MusicCollection.parse(collection);
+    this.update((snapshot) => ({
+      ...snapshot,
+      musicLibrary: normalizeMusicLibrary({
+        ...snapshot.musicLibrary,
+        collections: [
+          ...snapshot.musicLibrary.collections.filter((candidate) => candidate.id !== valid.id),
+          valid,
+        ],
+      }),
+    }));
+  }
+  async removeMusicCollection(id: string): Promise<void> {
+    this.update((snapshot) => ({
+      ...snapshot,
+      musicLibrary: normalizeMusicLibrary({
+        ...snapshot.musicLibrary,
+        collections: snapshot.musicLibrary.collections.filter((collection) => collection.id !== id),
+        collectionItems: snapshot.musicLibrary.collectionItems.filter((item) => item.collectionId !== id),
+      }),
+    }));
+  }
+  async replaceMusicCollectionItems(collectionId: string, items: MusicCollectionItem[]): Promise<void> {
+    const valid = items.map((item, position) => MusicCollectionItem.parse({ ...item, collectionId, position }));
+    this.update((snapshot) => ({
+      ...snapshot,
+      musicLibrary: normalizeMusicLibrary({
+        ...snapshot.musicLibrary,
+        collectionItems: [
+          ...snapshot.musicLibrary.collectionItems.filter((item) => item.collectionId !== collectionId),
+          ...valid,
+        ],
+      }),
+    }));
   }
 
   async exportAll(): Promise<FamilyExport> {
