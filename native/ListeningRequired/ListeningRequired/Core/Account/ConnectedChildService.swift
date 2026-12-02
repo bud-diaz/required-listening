@@ -103,7 +103,7 @@ public struct ConnectedChildService: Sendable {
         )
     }
 
-    public func saveChildCrateEntry(clientMutationID: String, payload: [String: Any], accessToken: String?) async throws {
+    public func saveChildCrateEntry(clientMutationID: String, payload: sending [String: Any], accessToken: String?) async throws {
         let _: EmptyRPCResponse = try await rpcClient.call(
             "save_crate_entry",
             params: ["p_client_mutation_id": clientMutationID, "p_payload": payload],
@@ -111,7 +111,7 @@ public struct ConnectedChildService: Sendable {
         )
     }
 
-    public func saveChildReflection(clientMutationID: String, payload: [String: Any], accessToken: String?) async throws {
+    public func saveChildReflection(clientMutationID: String, payload: sending [String: Any], accessToken: String?) async throws {
         let _: EmptyRPCResponse = try await rpcClient.call(
             "save_family_reflection",
             params: ["p_client_mutation_id": clientMutationID, "p_payload": payload],
