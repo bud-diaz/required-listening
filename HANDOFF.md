@@ -12,6 +12,23 @@ Plan of record: [`docs/APP_PLAN.md`](docs/APP_PLAN.md) · Connected Families:
 
 ## Current state
 
+**Standalone native SwiftUI showcase (2026-12-01):** branch
+`feat/native-ios-streaming-redesign` adds `native/ListeningRequired`, a separate iOS 17 SwiftUI
+target that interprets `docs/Listening Required App Showcase.png` without modifying Expo's generated
+native directories or existing TypeScript application. It includes the four-tab shell, education-first
+Listen/Explore hierarchy, persistent mini-player, capability-aware Now Playing, artist and collection
+details, Crate/Profile, and all five Listen & Learn stages. Its small catalog is derived from approved
+Al Green pack and Chief Keef core records; all art is procedural, playback remains an honest external
+handoff in Release, and the deterministic transport state is compiled only for Debug. A Linux-buildable
+Swift package covers the catalog/lane/stage/playback invariants (5 tests passing); the same sources now
+also match xtool's SwiftPM app layout, while the checked-in Xcode project/shared scheme remain available
+for macOS. xtool 1.22.2 compiled the full arm64 iOS target against its iPhoneOS 27 SDK, provisioned and
+signed `com.requiredlistening.app`, and produced a 2.7 MB Debug IPA at
+`native/ListeningRequired/xtool/ListeningRequired.ipa` (ignored build output). xtool then installed
+and device-verified that IPA successfully on "CJ’s iPhone (2)" over USB. Two automatic launch attempts
+reached `Launching ListeningRequired...` but returned `DebugserverClient.Error.unknown`; manual icon
+launch and the physical-device visual/accessibility review remain open.
+
 **Showcase visual correction (2026-12-01):** the first streaming implementation had retained the
 legacy yellow Sound Traffic shell and layered new catalog sections into it, so the installed app did
 not resemble `docs/Listening Required App Showcase.png`. The principal showcase surfaces now use a
@@ -510,6 +527,15 @@ approval separately from their overall unit review; their app-specific Notice/Ta
 
 ## Next step
 
+**Native SwiftUI showcase:** the signed IPA is installed on "CJ’s iPhone (2)". Launch Listening
+Required from its Home Screen icon (xtool's debugserver launch handshake failed after installation),
+then inspect Dynamic Type, VoiceOver, reduced motion, the caregiver-preview transition, debug
+mini-player, and all five learning stages.
+Also run the shared Xcode scheme on small/large iPhone simulators when the Mac is available. The
+target deliberately does not connect to the Expo stores, SQLite, Supabase, provider URLs, or
+Connected Families authority; integrating those production systems would require a separately
+approved migration architecture rather than silently duplicating the existing app state.
+
 **Streaming Redesign:** continue Phase 10 from
 `docs/streaming-redesign/PHASE_10_RELEASE_AUDIT.md`. Intentionally align the six Expo SDK 58 patch
 dependencies, create fresh EAS development/preview builds, and run the
@@ -611,6 +637,24 @@ next Connected Families work is physical/policy pilot acceptance, not further im
 ## Log
 
 Newest first. One line per commit: date, short hash once known, what changed.
+
+- 2026-12-01: Installed and device-verified the signed native SwiftUI Debug IPA successfully on
+  "CJ’s iPhone (2)" via xtool/USB. Automatic launching reached the app but xtool reported
+  `DebugserverClient.Error.unknown` twice; manual Home Screen launch and visual/accessibility review
+  remain open.
+
+- 2026-12-01: Converted the native SwiftUI showcase package to xtool's supported SwiftPM app layout,
+  aligned its bundle identifier with `com.requiredlistening.app`, fixed two full-iOS-compiler findings,
+  and built/provisioned/signed a 2.7 MB arm64 Debug IPA with xtool 1.22.2. Installation is waiting on
+  the registered iPhone to be connected over USB; xtool found no device during the initial wait.
+
+- 2026-12-01: Added a separate iOS 17 SwiftUI showcase under `native/ListeningRequired` on branch
+  `feat/native-ios-streaming-redesign`: four tabs, education-first Listen and Explore, persistent
+  mini-player, honest external-handoff player, artist/collection details, Crate, Profile, and the
+  complete five-stage lesson flow. Reused approved catalog facts, generated all artwork in SwiftUI,
+  gated deterministic transport to Debug, and added a hand-authored Xcode project/shared scheme plus
+  five platform-independent Swift tests. Swift tests, compiler parsing, and pbxproj validation pass;
+  macOS Xcode/simulator/device verification remains open.
 
 - 2026-12-01: Corrected the streaming redesign's visual implementation after the on-device build
   exposed that new Phase 4–6 features had merely been inserted into the legacy Sound Traffic home.
