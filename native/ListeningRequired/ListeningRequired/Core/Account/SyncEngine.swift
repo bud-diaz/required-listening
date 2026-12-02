@@ -74,10 +74,14 @@ public final class SyncEngine: ObservableObject {
         }
     }
 
+    private func decodePayload(_ data: Data) -> [String: Any] {
+        (try? JSONSerialization.jsonObject(with: data) as? [String: Any]) ?? [:]
+    }
+
     private func dispatch(_ mutation: SDOutboxMutation, accessToken: String?) async throws {
-        let payload = (try? JSONSerialization.jsonObject(with: mutation.payloadJSON) as? [String: Any]) ?? [:]
         switch mutation.kind {
         case "operational-event":
+            let payload = decodePayload(mutation.payloadJSON)
             try await service.recordOperationalEvent(
                 eventType: payload["eventType"] as? String ?? "sync",
                 outcome: payload["outcome"] as? String ?? "failed",
@@ -87,13 +91,17 @@ public final class SyncEngine: ObservableObject {
                 accessToken: accessToken
             )
         case "complete-assignment":
+            let payload = decodePayload(mutation.payloadJSON)
             guard let assignmentID = payload["assignmentId"] as? String else { return }
             try await service.completeConnectedAssignment(assignmentID: assignmentID, clientMutationID: mutation.id, accessToken: accessToken)
         case "add-crate-entry":
-            try await service.saveChildCrateEntry(clientMutationID: mutation.id, payload: payload, accessToken: accessToken)
+            // Decoded inline (not through a shared local) so the compiler can see this is a
+            // fresh, unaliased value when it's sent across the actor boundary below.
+            try await service.saveChildCrateEntry(clientMutationID: mutation.id, payload: decodePayload(mutation.payloadJSON), accessToken: accessToken)
         case "add-reflection":
-            try await service.saveChildReflection(clientMutationID: mutation.id, payload: payload, accessToken: accessToken)
+            try await service.saveChildReflection(clientMutationID: mutation.id, payload: decodePayload(mutation.payloadJSON), accessToken: accessToken)
         default: // "record-progress"
+            let payload = decodePayload(mutation.payloadJSON)
             guard let assignmentID = payload["assignmentId"] as? String, let stage = payload["stage"] as? String else { return }
             try await service.recordAssignmentProgress(assignmentID: assignmentID, stage: stage, clientMutationID: mutation.id, accessToken: accessToken)
         }
