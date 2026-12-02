@@ -16,6 +16,10 @@ struct RootView: View {
             tabNavigation { CrateView() }
                 .tag(AppStore.Tab.crate)
                 .tabItem { Label("My Crate", systemImage: store.selectedTab == .crate ? "shippingbox.fill" : "shippingbox") }
+
+            UnitsListView()
+                .tag(AppStore.Tab.units)
+                .tabItem { Label("Units", systemImage: store.selectedTab == .units ? "book.closed.fill" : "book.closed") }
         }
         .tint(LRTheme.signalYellow)
         .toolbarBackground(LRTheme.asphalt, for: .tabBar)
@@ -23,10 +27,6 @@ struct RootView: View {
         .toolbarColorScheme(.dark, for: .tabBar)
         .fullScreenCover(isPresented: $store.isPlayerPresented) {
             NowPlayingView()
-                .environmentObject(store)
-        }
-        .fullScreenCover(isPresented: $store.isLearningPresented) {
-            LearningView()
                 .environmentObject(store)
         }
         .preferredColorScheme(.light)

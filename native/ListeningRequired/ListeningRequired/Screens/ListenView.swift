@@ -7,16 +7,8 @@ struct ListenView: View {
     @EnvironmentObject private var store: AppStore
     @State private var showingProfile = false
 
-    private var featuredLesson: Lesson? {
-        store.catalog.lessons.first { lesson in
-            guard let track = store.catalog.track(id: lesson.trackID) else { return false }
-            return store.lane.allows(track.minimumLane)
-        }
-    }
-
     private var featuredTrack: Track? {
-        guard let featuredLesson else { return nil }
-        return store.catalog.track(id: featuredLesson.trackID)
+        store.visibleTracks.first
     }
 
     var body: some View {
@@ -30,7 +22,6 @@ struct ListenView: View {
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: LRTheme.sectionSpacing) {
                     feature
-                    learningContinuity
                     collectionRail
                 }
                 .padding(.top, 6)
@@ -48,63 +39,17 @@ struct ListenView: View {
 
     @ViewBuilder
     private var feature: some View {
-        if let lesson = featuredLesson, let track = featuredTrack {
-            FeaturedSessionCard(lesson: lesson, track: track) {
-                store.openLearning(for: track)
+        if let featuredTrack {
+            FeaturedSessionCard(track: featuredTrack) {
+                store.openPlayer(for: featuredTrack)
             }
             .padding(.horizontal, 6)
         } else {
             LREmptyState(
-                title: "No listening session is available",
+                title: "No track is available",
                 explanation: "Choose another listening lane in the grown-up profile."
             )
             .foregroundStyle(LRTheme.lightInk)
-        }
-    }
-
-    @ViewBuilder
-    private var learningContinuity: some View {
-        if let lesson = featuredLesson, let track = featuredTrack {
-            VStack(alignment: .leading, spacing: 9) {
-                SectionHeading(title: "Continue Listening", color: LRTheme.lightInk)
-                Button {
-                    store.openLearning(for: track)
-                } label: {
-                    HStack(spacing: 12) {
-                        SleeveArtwork(identity: lesson.id, motif: .flow, mode: .thumbnail)
-                            .frame(width: 76, height: 76)
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(lesson.title)
-                                .font(.system(size: 15, weight: .bold))
-                                .foregroundStyle(LRTheme.lightInk)
-                                .multilineTextAlignment(.leading)
-                            Text("\(store.completedStages.count) of 5 stages")
-                                .font(.caption)
-                                .foregroundStyle(LRTheme.inverseMuted)
-                            ProgressIndicator(
-                                completed: store.completedStages.count,
-                                total: 5,
-                                semanticLabel: "Learning stages completed",
-                                inverse: true
-                            )
-                        }
-                        Spacer(minLength: 4)
-                        Image(systemName: "chevron.right")
-                            .font(.headline.bold())
-                            .foregroundStyle(LRTheme.lightInk)
-                            .frame(width: LRTheme.minimumTarget, height: LRTheme.minimumTarget)
-                    }
-                    .padding(.trailing, 8)
-                    .frame(maxWidth: .infinity, minHeight: 78)
-                    .background(LRTheme.carbon)
-                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-                    .overlay { RoundedRectangle(cornerRadius: 12).stroke(LRTheme.darkDivider, lineWidth: 1) }
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-                .accessibilityHint("Resumes the focused five-stage lesson")
-            }
-            .padding(.horizontal, LRTheme.denseGutter)
         }
     }
 

@@ -1,4 +1,5 @@
 import SwiftUI
+import SwiftData
 #if canImport(ListeningRequiredCore)
 import ListeningRequiredCore
 #endif
@@ -14,6 +15,21 @@ struct CrateView: View {
     @EnvironmentObject private var store: AppStore
     @State private var filter: CrateFilter = .all
     @State private var showingProfile = false
+    @Query(sort: \SDUnit.number) private var units: [SDUnit]
+    @Query private var allExplored: [SDExploredLesson]
+
+    private var exploredRefs: [ExploredRef] {
+        allExplored.map { ExploredRef(collectionID: $0.collectionID, lessonID: $0.lessonID) }
+    }
+
+    private var unitsExploredCount: Int {
+        units.filter { unit in
+            let summaries = unit.lessons.compactMap { lesson in
+                ListeningLane(rawValue: lesson.minLane).map { LessonSummary(id: lesson.id, minLane: $0) }
+            }
+            return Progress.isRouteComplete(summaries, lane: store.lane, explored: exploredRefs)
+        }.count
+    }
 
     private var likedTracks: [Track] {
         store.visibleTracks.filter { store.likedTrackIDs.contains($0.id) }
@@ -44,7 +60,7 @@ struct CrateView: View {
                     filterStrip
                     crateContents
                     actions
-                    Text("This standalone showcase keeps crate changes in memory only and does not claim account sync or persistence after relaunch.")
+                    Text("Curriculum progress persists on this device. Liked tracks and private collections stay in memory only for this showcase.")
                         .font(.caption)
                         .foregroundStyle(LRTheme.secondaryInk)
                 }
@@ -81,7 +97,7 @@ struct CrateView: View {
 
     @ViewBuilder
     private var crateContents: some View {
-        if totalCount == 0, store.activeLesson == nil {
+        if totalCount == 0, units.isEmpty {
             LREmptyState(
                 title: "Your crate starts with one song",
                 explanation: "Browse the approved catalog to like a track, save an artist, or begin a listening session.",
@@ -92,8 +108,8 @@ struct CrateView: View {
             if (filter == .all || filter == .saved), (!likedTracks.isEmpty || !savedArtists.isEmpty) {
                 yourMusic
             }
-            if filter == .all, let lesson = store.activeLesson, let track = store.currentTrack {
-                learningCrate(lesson: lesson, track: track)
+            if filter == .all, !units.isEmpty {
+                curriculumProgress
             }
             if filter == .all || filter == .collections {
                 collections
@@ -138,27 +154,27 @@ struct CrateView: View {
         }
     }
 
-    private func learningCrate(lesson: Lesson, track: Track) -> some View {
+    private var curriculumProgress: some View {
         VStack(alignment: .leading, spacing: 0) {
-            SectionHeading(title: "Learning Crate")
+            SectionHeading(title: "Curriculum")
                 .padding(.bottom, 4)
             Button {
-                store.openLearning(for: track)
+                store.selectedTab = .units
             } label: {
                 HStack(spacing: 12) {
-                    SleeveArtwork(identity: lesson.id, motif: .flow, mode: .thumbnail)
+                    Image(systemName: "book.closed.fill")
+                        .font(.headline)
                         .frame(width: 64, height: 64)
+                        .background(LRTheme.activityPaper)
+                        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(lesson.title)
+                        Text("\(unitsExploredCount) of \(units.count) units explored")
                             .font(.system(size: 15, weight: .bold))
                             .foregroundStyle(LRTheme.ink)
-                        Text("\(store.completedStages.count) of 5 learning stages acknowledged")
-                            .font(.caption)
-                            .foregroundStyle(LRTheme.secondaryInk)
                         ProgressIndicator(
-                            completed: store.completedStages.count,
-                            total: 5,
-                            semanticLabel: "Learning stages acknowledged"
+                            completed: unitsExploredCount,
+                            total: max(units.count, 1),
+                            semanticLabel: "Units explored"
                         )
                     }
                     Spacer()

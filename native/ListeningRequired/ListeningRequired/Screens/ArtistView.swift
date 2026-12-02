@@ -13,15 +13,6 @@ struct ArtistView: View {
             .filter { store.lane.allows($0.minimumLane) }
     }
 
-    private var mappedLesson: (Lesson, Track)? {
-        guard
-            let lesson = store.catalog.lessons.first(where: { $0.artistID == artist.id }),
-            let track = store.catalog.track(id: lesson.trackID),
-            store.lane.allows(track.minimumLane)
-        else { return nil }
-        return (lesson, track)
-    }
-
     var body: some View {
         VStack(spacing: 0) {
             LRDetailHeader(backLabel: "Browse", onBack: { dismiss() })
@@ -73,32 +64,30 @@ struct ArtistView: View {
                     .foregroundStyle(LRTheme.secondaryInk)
             }
 
-            if let (lesson, track) = mappedLesson {
-                VStack(alignment: .leading, spacing: 6) {
-                    SectionHeading(title: "Required Listening")
-                    Button {
-                        store.openLearning(for: track)
-                    } label: {
-                        HStack(spacing: 12) {
-                            SleeveArtwork(identity: lesson.id, motif: .flow, mode: .thumbnail)
-                                .frame(width: 64, height: 64)
-                            VStack(alignment: .leading, spacing: 3) {
-                                Text(lesson.title)
-                                    .font(.system(size: 15, weight: .bold))
-                                Text("Five-stage guided listening session")
-                                    .font(.caption)
-                                    .foregroundStyle(LRTheme.secondaryInk)
-                            }
-                            Spacer()
-                            Image(systemName: "chevron.right")
-                                .font(.headline.bold())
-                                .frame(width: LRTheme.minimumTarget, height: LRTheme.minimumTarget)
+            VStack(alignment: .leading, spacing: 6) {
+                SectionHeading(title: "Required Listening")
+                Button {
+                    store.selectedTab = .units
+                } label: {
+                    HStack(spacing: 12) {
+                        SleeveArtwork(identity: artist.id, motif: .flow, mode: .thumbnail)
+                            .frame(width: 64, height: 64)
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text("Explore this unit's curriculum")
+                                .font(.system(size: 15, weight: .bold))
+                            Text("Open in the Units tab")
+                                .font(.caption)
+                                .foregroundStyle(LRTheme.secondaryInk)
                         }
-                        .foregroundStyle(LRTheme.ink)
-                        .contentShape(Rectangle())
+                        Spacer()
+                        Image(systemName: "chevron.right")
+                            .font(.headline.bold())
+                            .frame(width: LRTheme.minimumTarget, height: LRTheme.minimumTarget)
                     }
-                    .buttonStyle(.plain)
+                    .foregroundStyle(LRTheme.ink)
+                    .contentShape(Rectangle())
                 }
+                .buttonStyle(.plain)
             }
 
             VStack(alignment: .leading, spacing: 0) {

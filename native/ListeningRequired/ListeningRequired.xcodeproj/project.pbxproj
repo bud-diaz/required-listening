@@ -16,10 +16,39 @@
 		100000000000000000000008 /* CollectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000008 /* CollectionView.swift */; };
 		100000000000000000000009 /* CrateView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000000000009 /* CrateView.swift */; };
 		10000000000000000000000A /* ExploreView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20000000000000000000000A /* ExploreView.swift */; };
-		10000000000000000000000B /* LearningView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20000000000000000000000B /* LearningView.swift */; };
 		10000000000000000000000C /* ListenView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20000000000000000000000C /* ListenView.swift */; };
 		10000000000000000000000D /* NowPlayingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20000000000000000000000D /* NowPlayingView.swift */; };
 		10000000000000000000000E /* ProfileView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20000000000000000000000E /* ProfileView.swift */; };
+		AF0000000000000000000001 /* HTTPClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF0000000000000000000001 /* HTTPClient.swift */; };
+		AF0000000000000000000002 /* JSONDecoder+Supabase.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF0000000000000000000002 /* JSONDecoder+Supabase.swift */; };
+		AF0000000000000000000003 /* Secrets.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF0000000000000000000003 /* Secrets.swift */; };
+		AF0000000000000000000004 /* SupabaseAuthClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF0000000000000000000004 /* SupabaseAuthClient.swift */; };
+		AF0000000000000000000005 /* SupabaseError.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF0000000000000000000005 /* SupabaseError.swift */; };
+		AF0000000000000000000006 /* SupabaseRPCClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF0000000000000000000006 /* SupabaseRPCClient.swift */; };
+		AF0000000000000000000007 /* SupabaseSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF0000000000000000000007 /* SupabaseSession.swift */; };
+		AF0000000000000000000008 /* Models+Account.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF0000000000000000000008 /* Models+Account.swift */; };
+		AF0000000000000000000009 /* Models+Curriculum.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF0000000000000000000009 /* Models+Curriculum.swift */; };
+		AF0000000000000000000010 /* KeychainStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF0000000000000000000010 /* KeychainStore.swift */; };
+		AF0000000000000000000011 /* AuthSessionStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF0000000000000000000011 /* AuthSessionStore.swift */; };
+		AF0000000000000000000012 /* AccountStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF0000000000000000000012 /* AccountStore.swift */; };
+		AF0000000000000000000013 /* FamilyService.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF0000000000000000000013 /* FamilyService.swift */; };
+		AF0000000000000000000014 /* ConnectedChildService.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF0000000000000000000014 /* ConnectedChildService.swift */; };
+		AF0000000000000000000015 /* SyncEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF0000000000000000000015 /* SyncEngine.swift */; };
+		AF0000000000000000000016 /* PairingService.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF0000000000000000000016 /* PairingService.swift */; };
+		AF0000000000000000000017 /* CaregiverSignInView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF0000000000000000000017 /* CaregiverSignInView.swift */; };
+		AF0000000000000000000018 /* InviteDeviceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF0000000000000000000018 /* InviteDeviceView.swift */; };
+		AF0000000000000000000019 /* ClaimCodeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF0000000000000000000019 /* ClaimCodeView.swift */; };
+		AF0000000000000000000020 /* DeviceListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF0000000000000000000020 /* DeviceListView.swift */; };
+		AF0000000000000000000021 /* CaregiverTeamView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF0000000000000000000021 /* CaregiverTeamView.swift */; };
+		AF0000000000000000000022 /* catalog.v1.json in Resources */ = {isa = PBXBuildFile; fileRef = BF0000000000000000000022 /* catalog.v1.json */; };
+		AF0000000000000000000023 /* CatalogSeeder.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF0000000000000000000023 /* CatalogSeeder.swift */; };
+		AF0000000000000000000024 /* Progress.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF0000000000000000000024 /* Progress.swift */; };
+		AF0000000000000000000025 /* UnitOverviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF0000000000000000000025 /* UnitOverviewView.swift */; };
+		AF0000000000000000000026 /* LessonDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF0000000000000000000026 /* LessonDetailView.swift */; };
+		AF0000000000000000000027 /* FinalProjectView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF0000000000000000000027 /* FinalProjectView.swift */; };
+		AF0000000000000000000028 /* ConnectChoiceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF0000000000000000000028 /* ConnectChoiceView.swift */; };
+		AF0000000000000000000029 /* UnitsListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF0000000000000000000029 /* UnitsListView.swift */; };
+		AF0000000000000000000030 /* CatalogMapper.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF0000000000000000000030 /* CatalogMapper.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -33,11 +62,40 @@
 		200000000000000000000008 /* CollectionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CollectionView.swift; sourceTree = "<group>"; };
 		200000000000000000000009 /* CrateView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CrateView.swift; sourceTree = "<group>"; };
 		20000000000000000000000A /* ExploreView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExploreView.swift; sourceTree = "<group>"; };
-		20000000000000000000000B /* LearningView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LearningView.swift; sourceTree = "<group>"; };
 		20000000000000000000000C /* ListenView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ListenView.swift; sourceTree = "<group>"; };
 		20000000000000000000000D /* NowPlayingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NowPlayingView.swift; sourceTree = "<group>"; };
 		20000000000000000000000E /* ProfileView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileView.swift; sourceTree = "<group>"; };
 		20000000000000000000000F /* ListeningRequired.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ListeningRequired.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		BF0000000000000000000001 /* HTTPClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HTTPClient.swift; sourceTree = "<group>"; };
+		BF0000000000000000000002 /* JSONDecoder+Supabase.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "JSONDecoder+Supabase.swift"; sourceTree = "<group>"; };
+		BF0000000000000000000003 /* Secrets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Secrets.swift; sourceTree = "<group>"; };
+		BF0000000000000000000004 /* SupabaseAuthClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SupabaseAuthClient.swift; sourceTree = "<group>"; };
+		BF0000000000000000000005 /* SupabaseError.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SupabaseError.swift; sourceTree = "<group>"; };
+		BF0000000000000000000006 /* SupabaseRPCClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SupabaseRPCClient.swift; sourceTree = "<group>"; };
+		BF0000000000000000000007 /* SupabaseSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SupabaseSession.swift; sourceTree = "<group>"; };
+		BF0000000000000000000008 /* Models+Account.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Models+Account.swift"; sourceTree = "<group>"; };
+		BF0000000000000000000009 /* Models+Curriculum.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Models+Curriculum.swift"; sourceTree = "<group>"; };
+		BF0000000000000000000010 /* KeychainStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainStore.swift; sourceTree = "<group>"; };
+		BF0000000000000000000011 /* AuthSessionStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AuthSessionStore.swift; sourceTree = "<group>"; };
+		BF0000000000000000000012 /* AccountStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AccountStore.swift; sourceTree = "<group>"; };
+		BF0000000000000000000013 /* FamilyService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FamilyService.swift; sourceTree = "<group>"; };
+		BF0000000000000000000014 /* ConnectedChildService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnectedChildService.swift; sourceTree = "<group>"; };
+		BF0000000000000000000015 /* SyncEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SyncEngine.swift; sourceTree = "<group>"; };
+		BF0000000000000000000016 /* PairingService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PairingService.swift; sourceTree = "<group>"; };
+		BF0000000000000000000017 /* CaregiverSignInView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaregiverSignInView.swift; sourceTree = "<group>"; };
+		BF0000000000000000000018 /* InviteDeviceView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InviteDeviceView.swift; sourceTree = "<group>"; };
+		BF0000000000000000000019 /* ClaimCodeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClaimCodeView.swift; sourceTree = "<group>"; };
+		BF0000000000000000000020 /* DeviceListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DeviceListView.swift; sourceTree = "<group>"; };
+		BF0000000000000000000021 /* CaregiverTeamView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CaregiverTeamView.swift; sourceTree = "<group>"; };
+		BF0000000000000000000022 /* catalog.v1.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = catalog.v1.json; sourceTree = "<group>"; };
+		BF0000000000000000000023 /* CatalogSeeder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CatalogSeeder.swift; sourceTree = "<group>"; };
+		BF0000000000000000000024 /* Progress.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Progress.swift; sourceTree = "<group>"; };
+		BF0000000000000000000025 /* UnitOverviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UnitOverviewView.swift; sourceTree = "<group>"; };
+		BF0000000000000000000026 /* LessonDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LessonDetailView.swift; sourceTree = "<group>"; };
+		BF0000000000000000000027 /* FinalProjectView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FinalProjectView.swift; sourceTree = "<group>"; };
+		BF0000000000000000000028 /* ConnectChoiceView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnectChoiceView.swift; sourceTree = "<group>"; };
+		BF0000000000000000000029 /* UnitsListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UnitsListView.swift; sourceTree = "<group>"; };
+		BF0000000000000000000030 /* CatalogMapper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CatalogMapper.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -65,6 +123,7 @@
 				400000000000000000000004 /* Core */,
 				400000000000000000000005 /* Design */,
 				400000000000000000000006 /* Screens */,
+				CF0000000000000000000006 /* Resources */,
 			);
 			path = ListeningRequired;
 			sourceTree = "<group>";
@@ -81,7 +140,13 @@
 		};
 		400000000000000000000004 /* Core */ = {
 			isa = PBXGroup;
-			children = (200000000000000000000004 /* Models.swift */);
+			children = (
+				200000000000000000000004 /* Models.swift */,
+				CF0000000000000000000001 /* Networking */,
+				CF0000000000000000000002 /* Persistence */,
+				CF0000000000000000000003 /* Account */,
+				CF0000000000000000000007 /* Curriculum */,
+			);
 			path = Core;
 			sourceTree = "<group>";
 		};
@@ -102,9 +167,10 @@
 				20000000000000000000000D /* NowPlayingView.swift */,
 				200000000000000000000007 /* ArtistView.swift */,
 				200000000000000000000009 /* CrateView.swift */,
-				20000000000000000000000B /* LearningView.swift */,
 				200000000000000000000008 /* CollectionView.swift */,
 				20000000000000000000000E /* ProfileView.swift */,
+				CF0000000000000000000005 /* Account */,
+				CF0000000000000000000008 /* Curriculum */,
 			);
 			path = Screens;
 			sourceTree = "<group>";
@@ -113,6 +179,93 @@
 			isa = PBXGroup;
 			children = (20000000000000000000000F /* ListeningRequired.app */);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		CF0000000000000000000001 /* Networking */ = {
+			isa = PBXGroup;
+			children = (
+				BF0000000000000000000001 /* HTTPClient.swift */,
+				BF0000000000000000000002 /* JSONDecoder+Supabase.swift */,
+				BF0000000000000000000003 /* Secrets.swift */,
+				BF0000000000000000000004 /* SupabaseAuthClient.swift */,
+				BF0000000000000000000005 /* SupabaseError.swift */,
+				BF0000000000000000000006 /* SupabaseRPCClient.swift */,
+				BF0000000000000000000007 /* SupabaseSession.swift */,
+			);
+			path = Networking;
+			sourceTree = "<group>";
+		};
+		CF0000000000000000000002 /* Persistence */ = {
+			isa = PBXGroup;
+			children = (
+				BF0000000000000000000008 /* Models+Account.swift */,
+				BF0000000000000000000009 /* Models+Curriculum.swift */,
+				BF0000000000000000000023 /* CatalogSeeder.swift */,
+				BF0000000000000000000030 /* CatalogMapper.swift */,
+			);
+			path = Persistence;
+			sourceTree = "<group>";
+		};
+		CF0000000000000000000003 /* Account */ = {
+			isa = PBXGroup;
+			children = (
+				BF0000000000000000000010 /* KeychainStore.swift */,
+				BF0000000000000000000011 /* AuthSessionStore.swift */,
+				BF0000000000000000000012 /* AccountStore.swift */,
+				BF0000000000000000000013 /* FamilyService.swift */,
+				BF0000000000000000000014 /* ConnectedChildService.swift */,
+				BF0000000000000000000015 /* SyncEngine.swift */,
+				CF0000000000000000000004 /* Pairing */,
+			);
+			path = Account;
+			sourceTree = "<group>";
+		};
+		CF0000000000000000000004 /* Pairing */ = {
+			isa = PBXGroup;
+			children = (
+				BF0000000000000000000016 /* PairingService.swift */,
+			);
+			path = Pairing;
+			sourceTree = "<group>";
+		};
+		CF0000000000000000000005 /* Account */ = {
+			isa = PBXGroup;
+			children = (
+				BF0000000000000000000017 /* CaregiverSignInView.swift */,
+				BF0000000000000000000018 /* InviteDeviceView.swift */,
+				BF0000000000000000000019 /* ClaimCodeView.swift */,
+				BF0000000000000000000020 /* DeviceListView.swift */,
+				BF0000000000000000000021 /* CaregiverTeamView.swift */,
+				BF0000000000000000000028 /* ConnectChoiceView.swift */,
+			);
+			path = Account;
+			sourceTree = "<group>";
+		};
+		CF0000000000000000000006 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				BF0000000000000000000022 /* catalog.v1.json */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		CF0000000000000000000007 /* Curriculum */ = {
+			isa = PBXGroup;
+			children = (
+				BF0000000000000000000024 /* Progress.swift */,
+			);
+			path = Curriculum;
+			sourceTree = "<group>";
+		};
+		CF0000000000000000000008 /* Curriculum */ = {
+			isa = PBXGroup;
+			children = (
+				BF0000000000000000000025 /* UnitOverviewView.swift */,
+				BF0000000000000000000026 /* LessonDetailView.swift */,
+				BF0000000000000000000027 /* FinalProjectView.swift */,
+				BF0000000000000000000029 /* UnitsListView.swift */,
+			);
+			path = Curriculum;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -163,7 +316,9 @@
 		700000000000000000000002 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
-			files = ();
+			files = (
+				AF0000000000000000000022 /* catalog.v1.json in Resources */,
+			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
@@ -183,10 +338,38 @@
 				100000000000000000000008 /* CollectionView.swift in Sources */,
 				100000000000000000000009 /* CrateView.swift in Sources */,
 				10000000000000000000000A /* ExploreView.swift in Sources */,
-				10000000000000000000000B /* LearningView.swift in Sources */,
 				10000000000000000000000C /* ListenView.swift in Sources */,
 				10000000000000000000000D /* NowPlayingView.swift in Sources */,
 				10000000000000000000000E /* ProfileView.swift in Sources */,
+				AF0000000000000000000001 /* HTTPClient.swift in Sources */,
+				AF0000000000000000000002 /* JSONDecoder+Supabase.swift in Sources */,
+				AF0000000000000000000003 /* Secrets.swift in Sources */,
+				AF0000000000000000000004 /* SupabaseAuthClient.swift in Sources */,
+				AF0000000000000000000005 /* SupabaseError.swift in Sources */,
+				AF0000000000000000000006 /* SupabaseRPCClient.swift in Sources */,
+				AF0000000000000000000007 /* SupabaseSession.swift in Sources */,
+				AF0000000000000000000008 /* Models+Account.swift in Sources */,
+				AF0000000000000000000009 /* Models+Curriculum.swift in Sources */,
+				AF0000000000000000000010 /* KeychainStore.swift in Sources */,
+				AF0000000000000000000011 /* AuthSessionStore.swift in Sources */,
+				AF0000000000000000000012 /* AccountStore.swift in Sources */,
+				AF0000000000000000000013 /* FamilyService.swift in Sources */,
+				AF0000000000000000000014 /* ConnectedChildService.swift in Sources */,
+				AF0000000000000000000015 /* SyncEngine.swift in Sources */,
+				AF0000000000000000000016 /* PairingService.swift in Sources */,
+				AF0000000000000000000017 /* CaregiverSignInView.swift in Sources */,
+				AF0000000000000000000018 /* InviteDeviceView.swift in Sources */,
+				AF0000000000000000000019 /* ClaimCodeView.swift in Sources */,
+				AF0000000000000000000020 /* DeviceListView.swift in Sources */,
+				AF0000000000000000000021 /* CaregiverTeamView.swift in Sources */,
+				AF0000000000000000000023 /* CatalogSeeder.swift in Sources */,
+				AF0000000000000000000024 /* Progress.swift in Sources */,
+				AF0000000000000000000025 /* UnitOverviewView.swift in Sources */,
+				AF0000000000000000000026 /* LessonDetailView.swift in Sources */,
+				AF0000000000000000000027 /* FinalProjectView.swift in Sources */,
+				AF0000000000000000000028 /* ConnectChoiceView.swift in Sources */,
+				AF0000000000000000000029 /* UnitsListView.swift in Sources */,
+				AF0000000000000000000030 /* CatalogMapper.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

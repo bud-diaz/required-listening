@@ -9,3 +9,4 @@ android/
 drafts/
 .env
 .env.local
+native/ListeningRequired/ListeningRequired/Core/Networking/Secrets.swift

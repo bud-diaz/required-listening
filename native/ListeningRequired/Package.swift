@@ -10,13 +10,15 @@ let package = Package(
     targets: [
         .target(
             name: "ListeningRequiredCore",
-            path: "ListeningRequired/Core"
+            path: "ListeningRequired/Core",
+            exclude: ["Networking/Secrets.swift.example"]
         ),
         .target(
             name: "ListeningRequired",
             dependencies: ["ListeningRequiredCore"],
             path: "ListeningRequired",
-            exclude: ["Core"]
+            exclude: ["Core"],
+            resources: [.copy("Resources/catalog.v1.json")]
         ),
         .testTarget(
             name: "ListeningRequiredCoreTests",

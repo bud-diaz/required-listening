@@ -13,10 +13,6 @@ struct CollectionView: View {
             .filter { store.lane.allows($0.minimumLane) }
     }
 
-    private var firstLessonTrack: Track? {
-        tracks.first { store.canOpenLearning(for: $0) }
-    }
-
     var body: some View {
         VStack(spacing: 0) {
             LRDetailHeader(backLabel: "Browse", onBack: { dismiss() })
@@ -65,7 +61,7 @@ struct CollectionView: View {
 
     private var trackList: some View {
         VStack(alignment: .leading, spacing: 0) {
-            SectionHeading(title: firstLessonTrack == nil ? "Tracks in This Collection" : "Required Listening")
+            SectionHeading(title: "Tracks in This Collection")
                 .padding(.horizontal, LRTheme.mainGutter)
                 .padding(.top, 16)
                 .padding(.bottom, 4)
@@ -76,10 +72,7 @@ struct CollectionView: View {
                 )
             } else {
                 ForEach(tracks) { track in
-                    TrackRow(
-                        track: track,
-                        status: store.canOpenLearning(for: track) ? "Listen & Learn available" : nil
-                    )
+                    TrackRow(track: track, status: nil)
                     .padding(.horizontal, LRTheme.mainGutter)
                     Divider()
                         .overlay(LRTheme.divider)
@@ -94,13 +87,8 @@ struct CollectionView: View {
     private var footer: some View {
         VStack(spacing: 0) {
             Divider().overlay(LRTheme.divider)
-            LRPillButton(
-                title: firstLessonTrack == nil ? "Explore tracks" : "Start listening session",
-                systemImage: "arrow.right"
-            ) {
-                if let firstLessonTrack {
-                    store.openLearning(for: firstLessonTrack)
-                } else if let first = tracks.first {
+            LRPillButton(title: "Explore tracks", systemImage: "arrow.right") {
+                if let first = tracks.first {
                     store.openPlayer(for: first)
                 }
             }

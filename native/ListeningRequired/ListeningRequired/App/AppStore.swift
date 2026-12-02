@@ -11,6 +11,7 @@ final class AppStore: ObservableObject {
         case listen
         case explore
         case crate
+        case units
         case profile
     }
 
@@ -19,27 +20,24 @@ final class AppStore: ObservableObject {
     @Published var currentTrack: Track?
     @Published var playbackStatus: PlaybackStatus = .idle
     @Published var isPlayerPresented = false
-    @Published var isLearningPresented = false
     @Published var likedTrackIDs: Set<String> = []
     @Published var savedArtistIDs: Set<String> = []
-    @Published var completedStages: Set<LearningStage> = [.read]
-    @Published var selectedLearningStage: LearningStage = .listen
     @Published var searchQuery = ""
     @Published var customCollections: [MusicCollection] = []
-
-    let catalog = AppCatalog.sample
+    @Published private(set) var catalog = Catalog(artists: [], tracks: [], collections: [])
 
     var visibleTracks: [Track] {
         catalog.eligibleTracks(for: lane)
     }
 
-    var activeLesson: Lesson? {
-        guard let currentTrack else { return nil }
-        return catalog.lesson(forTrackID: currentTrack.id)
-    }
-
     var playerIsActive: Bool {
         currentTrack != nil && playbackStatus != .idle
+    }
+
+    /// Called once at launch (after `CatalogSeeder.seedIfNeeded`) to source the catalog from the
+    /// seeded 10-unit content instead of the retired `AppCatalog.sample` fixture.
+    func loadCatalog(_ catalog: Catalog) {
+        self.catalog = catalog
     }
 
     func openPlayer(for track: Track) {
@@ -86,28 +84,6 @@ final class AppStore: ObservableObject {
 #endif
     }
 
-    func openLearning(for track: Track? = nil) {
-        let candidate = track ?? currentTrack ?? catalog.lessons.first.flatMap { catalog.track(id: $0.trackID) }
-        guard
-            let candidate,
-            lane.allows(candidate.minimumLane),
-            catalog.lesson(forTrackID: candidate.id) != nil
-        else { return }
-        currentTrack = candidate
-        selectedLearningStage = completedStages.contains(.read) ? .listen : .read
-        isLearningPresented = true
-    }
-
-    func canOpenLearning(for track: Track) -> Bool {
-        lane.allows(track.minimumLane) && catalog.lesson(forTrackID: track.id) != nil
-    }
-
-    func canSelectLearningStage(_ stage: LearningStage) -> Bool {
-        guard let requested = LearningStage.allCases.firstIndex(of: stage) else { return false }
-        let furthestCompleted = completedStages.compactMap { LearningStage.allCases.firstIndex(of: $0) }.max() ?? -1
-        return requested <= furthestCompleted + 1
-    }
-
     func toggleLike(_ track: Track) {
         if likedTrackIDs.contains(track.id) {
             likedTrackIDs.remove(track.id)
@@ -121,15 +97,6 @@ final class AppStore: ObservableObject {
             savedArtistIDs.remove(artist.id)
         } else {
             savedArtistIDs.insert(artist.id)
-        }
-    }
-
-    func complete(_ stage: LearningStage) {
-        completedStages.insert(stage)
-        guard let index = LearningStage.allCases.firstIndex(of: stage) else { return }
-        let nextIndex = LearningStage.allCases.index(after: index)
-        if nextIndex < LearningStage.allCases.endIndex {
-            selectedLearningStage = LearningStage.allCases[nextIndex]
         }
     }
 

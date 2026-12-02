@@ -449,13 +449,12 @@ struct RecordSleeveHero: View {
 }
 
 struct FeaturedSessionCard: View {
-    let lesson: Lesson
     let track: Track
     let action: () -> Void
 
     var body: some View {
         ZStack(alignment: .leading) {
-            SleeveArtwork(identity: lesson.id, motif: .city, mode: .wideHero)
+            SleeveArtwork(identity: track.id, motif: .city, mode: .wideHero)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             LinearGradient(
                 colors: [LRTheme.asphalt.opacity(0.98), LRTheme.asphalt.opacity(0.82), .clear],
@@ -463,18 +462,16 @@ struct FeaturedSessionCard: View {
                 endPoint: .trailing
             )
             VStack(alignment: .leading, spacing: 10) {
-                Text("FEATURED LISTENING SESSION")
+                Text("FEATURED TRACK")
                     .font(.system(size: 12, weight: .black))
                     .fontWidth(.condensed)
-                Text(lesson.title.uppercased())
+                Text(track.title.uppercased())
                     .lrDisplay(size: 39, relativeTo: .largeTitle, color: LRTheme.lightInk, tracking: -0.7)
                     .lineSpacing(-7)
                     .lineLimit(3)
                     .frame(maxWidth: 225, alignment: .leading)
                 Text(track.artistName)
                     .font(.system(size: 15, weight: .semibold))
-                Label("5 guided learning stages", systemImage: "headphones")
-                    .font(.caption.bold())
                 Button(action: action) {
                     HStack(spacing: 8) {
                         Text("START LISTENING")
@@ -612,96 +609,6 @@ struct ProgressIndicator: View {
     }
 }
 
-struct LearningStepper: View {
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    let selected: LearningStage
-    let completed: Set<LearningStage>
-    let canSelect: (LearningStage) -> Bool
-    let onSelect: (LearningStage) -> Void
-
-    var body: some View {
-        Group {
-            if dynamicTypeSize.isAccessibilitySize {
-                compactStepper
-            } else {
-                regularStepper
-            }
-        }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 9)
-        .frame(maxWidth: .infinity, minHeight: 74)
-        .background(LRTheme.asphalt)
-    }
-
-    private var regularStepper: some View {
-        HStack(spacing: 0) {
-            ForEach(Array(LearningStage.allCases.enumerated()), id: \.element.id) { index, stage in
-                Button {
-                    onSelect(stage)
-                } label: {
-                    VStack(spacing: 5) {
-                        ZStack {
-                            Circle()
-                                .fill(nodeFill(stage))
-                                .overlay { Circle().stroke(LRTheme.lightInk, lineWidth: completed.contains(stage) || selected == stage ? 0 : 1) }
-                            if completed.contains(stage) {
-                                Image(systemName: "checkmark")
-                                    .font(.caption.bold())
-                            } else {
-                                Text("\(index + 1)")
-                                    .font(.caption.bold())
-                            }
-                        }
-                        .foregroundStyle(LRTheme.ink)
-                        .frame(width: 27, height: 27)
-                        Text(shortTitle(stage))
-                            .font(.system(size: 10, weight: selected == stage ? .bold : .medium))
-                            .foregroundStyle(selected == stage ? LRTheme.signalYellow : LRTheme.lightInk)
-                            .lineLimit(1)
-                    }
-                    .frame(maxWidth: .infinity)
-                    .overlay(alignment: .topTrailing) {
-                        if index < LearningStage.allCases.count - 1 {
-                            Rectangle()
-                                .fill(LRTheme.inverseMuted.opacity(0.75))
-                                .frame(height: 1)
-                                .offset(x: 18, y: 13)
-                        }
-                    }
-                }
-                .buttonStyle(.plain)
-                .disabled(!canSelect(stage))
-                .opacity(canSelect(stage) ? 1 : 0.48)
-                .accessibilityLabel("Step \(index + 1), \(stage.title)")
-                .accessibilityValue(completed.contains(stage) ? "Completed" : selected == stage ? "Current" : "Not completed")
-            }
-        }
-    }
-
-    private var compactStepper: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text("STEP \((LearningStage.allCases.firstIndex(of: selected) ?? 0) + 1) OF 5 · \(selected.title.uppercased())")
-                .font(.headline.bold())
-                .foregroundStyle(LRTheme.lightInk)
-            ProgressIndicator(
-                completed: completed.count,
-                total: LearningStage.allCases.count,
-                semanticLabel: "Learning stages completed",
-                inverse: true
-            )
-        }
-    }
-
-    private func nodeFill(_ stage: LearningStage) -> Color {
-        if completed.contains(stage) { return LRTheme.activityPaper }
-        if selected == stage { return LRTheme.signalYellow }
-        return LRTheme.carbon
-    }
-
-    private func shortTitle(_ stage: LearningStage) -> String {
-        stage == .crate ? "Crate" : stage.title
-    }
-}
 
 struct ProviderWarning: View {
     let track: Track

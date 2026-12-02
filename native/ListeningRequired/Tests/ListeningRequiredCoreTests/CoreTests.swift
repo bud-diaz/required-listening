@@ -1,32 +1,40 @@
 import Testing
 @testable import ListeningRequiredCore
 
+private func sampleTrack(
+    id: String,
+    minimumLane: ListeningLane,
+    verification: VerificationState = .approved
+) -> Track {
+    Track(
+        id: id,
+        title: id,
+        artistID: "artist",
+        artistName: "Artist",
+        monogram: "A",
+        minimumLane: minimumLane,
+        verification: verification
+    )
+}
+
 @Test("Catalog IDs remain stable and unique")
 func catalogIDsAreUnique() {
-    #expect(AppCatalog.sample.hasUniqueStableIDs)
+    let catalog = Catalog(
+        artists: [Artist(id: "artist", name: "Artist", monogram: "A", genre: "Genre", culturalContext: "", trackIDs: ["t1"])],
+        tracks: [sampleTrack(id: "t1", minimumLane: .younger)],
+        collections: [MusicCollection(id: "c1", title: "Collection", subtitle: "", symbol: "star", trackIDs: ["t1"])]
+    )
+    #expect(catalog.hasUniqueStableIDs)
 }
 
 @Test("Listening lanes never expose a stricter track")
 func lanesRestrictTracks() {
-    let guidedOnly = Track(
-        id: "guided-only",
-        title: "Guided Only",
-        artistID: "artist",
-        artistName: "Artist",
-        monogram: "A",
-        minimumLane: .guided,
-        verification: .approved
-    )
-    let catalog = Catalog(artists: [], tracks: [guidedOnly], lessons: [], collections: [])
+    let guidedOnly = sampleTrack(id: "guided-only", minimumLane: .guided)
+    let catalog = Catalog(artists: [], tracks: [guidedOnly], collections: [])
 
     #expect(catalog.eligibleTracks(for: .younger).isEmpty)
     #expect(catalog.eligibleTracks(for: .guided) == [guidedOnly])
     #expect(catalog.eligibleTracks(for: .full) == [guidedOnly])
-}
-
-@Test("The learning flow preserves all five stages")
-func learningStages() {
-    #expect(LearningStage.allCases == [.read, .listen, .notice, .talk, .crate])
 }
 
 @Test("External handoff is never reported as observable playback")
@@ -38,13 +46,12 @@ func honestExternalHandoff() {
 
 @Test("Every collection points to known catalog tracks")
 func collectionReferencesAreValid() {
-    let known = Set(AppCatalog.sample.tracks.map(\.id))
-    let referenced = Set(AppCatalog.sample.collections.flatMap(\.trackIDs))
+    let catalog = Catalog(
+        artists: [],
+        tracks: [sampleTrack(id: "t1", minimumLane: .younger)],
+        collections: [MusicCollection(id: "c1", title: "Collection", subtitle: "", symbol: "star", trackIDs: ["t1"])]
+    )
+    let known = Set(catalog.tracks.map(\.id))
+    let referenced = Set(catalog.collections.flatMap(\.trackIDs))
     #expect(referenced.isSubset(of: known))
-}
-
-@Test("An unmatched track never resolves to unrelated lesson content")
-func unmatchedTrackHasNoLesson() {
-    #expect(AppCatalog.sample.lesson(forTrackID: "missing-track") == nil)
-    #expect(AppCatalog.sample.lesson(forTrackID: "chief-keef-citgo-instrumental") == nil)
 }

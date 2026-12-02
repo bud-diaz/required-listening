@@ -5,7 +5,20 @@ import ListeningRequiredCore
 
 struct ProfileView: View {
     @EnvironmentObject private var store: AppStore
+    @EnvironmentObject private var accountStore: AccountStore
     @Environment(\.dismiss) private var dismiss
+    @State private var showingConnectChoice = false
+
+    private var modeLabel: String {
+        switch accountStore.mode {
+        case .unconfigured: "Not connected"
+        case .localFamily: "Local only"
+        case .caregiver: "Caregiver"
+        case .pendingListener: "Pairing…"
+        case .listener: "Listener"
+        case .revoked: "Access revoked"
+        }
+    }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -14,7 +27,7 @@ struct ProfileView: View {
                 Text("GROWN-UP SETTINGS")
                     .lrScreenTitle()
                     .accessibilityAddTraits(.isHeader)
-                Text("Account-free local family")
+                Text(modeLabel)
                     .font(.subheadline.bold())
                     .foregroundStyle(LRTheme.secondaryInk)
             }
@@ -38,11 +51,32 @@ struct ProfileView: View {
                     }
 
                     settingsSection("Family") {
-                        profileRow("Mode", value: "Caregiver", symbol: "person.crop.circle")
-                        Divider().overlay(LRTheme.divider)
-                        profileRow("Connection", value: "Local only", symbol: "person.2")
-                        Divider().overlay(LRTheme.divider)
-                        profileRow("Assignments", value: "No active listener assignment", symbol: "checklist")
+                        profileRow("Mode", value: modeLabel, symbol: "person.crop.circle")
+                        if accountStore.mode == .unconfigured || accountStore.mode == .revoked {
+                            Divider().overlay(LRTheme.divider)
+                            Button {
+                                showingConnectChoice = true
+                            } label: {
+                                HStack {
+                                    Text("Connect your family")
+                                    Spacer()
+                                    Image(systemName: "chevron.right")
+                                }
+                                .frame(minHeight: LRTheme.minimumTarget)
+                            }
+                        } else if accountStore.mode == .caregiver {
+                            Divider().overlay(LRTheme.divider)
+                            NavigationLink {
+                                CaregiverTeamView(onBack: { dismiss() })
+                            } label: {
+                                HStack {
+                                    Text("Family team")
+                                    Spacer()
+                                    Image(systemName: "chevron.right")
+                                }
+                                .frame(minHeight: LRTheme.minimumTarget)
+                            }
+                        }
                     }
 
                     settingsSection("Music Services") {
@@ -67,7 +101,7 @@ struct ProfileView: View {
                     }
                     .buttonStyle(LRPressedButtonStyle())
 
-                    Text("This native showcase does not inherit connected-family account authority from the Expo application.")
+                    Text("Connected-family accounts sync against the same backend the Expo application uses.")
                         .font(.caption)
                         .foregroundStyle(LRTheme.secondaryInk)
                 }
@@ -78,6 +112,11 @@ struct ProfileView: View {
         }
         .background(LRTheme.signalYellow.ignoresSafeArea())
         .navigationBarHidden(true)
+        .sheet(isPresented: $showingConnectChoice) {
+            NavigationStack {
+                ConnectChoiceView(onBack: { showingConnectChoice = false })
+            }
+        }
     }
 
     private func settingsSection<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {

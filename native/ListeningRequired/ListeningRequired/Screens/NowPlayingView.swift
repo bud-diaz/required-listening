@@ -139,14 +139,6 @@ struct NowPlayingView: View {
 
     private func actions(_ track: Track) -> some View {
         VStack(spacing: 10) {
-            if store.canOpenLearning(for: track) {
-                LRPillButton(title: "Listen & Learn", systemImage: "book.fill", style: .primary) {
-                    dismiss()
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
-                        store.openLearning(for: track)
-                    }
-                }
-            }
             LRPillButton(
                 title: store.likedTrackIDs.contains(track.id) ? "Remove from liked tracks" : "Add to liked tracks",
                 systemImage: store.likedTrackIDs.contains(track.id) ? "heart.slash" : "heart",
