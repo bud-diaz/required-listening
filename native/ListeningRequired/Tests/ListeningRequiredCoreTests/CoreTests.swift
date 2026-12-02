@@ -42,3 +42,9 @@ func collectionReferencesAreValid() {
     let referenced = Set(AppCatalog.sample.collections.flatMap(\.trackIDs))
     #expect(referenced.isSubset(of: known))
 }
+
+@Test("An unmatched track never resolves to unrelated lesson content")
+func unmatchedTrackHasNoLesson() {
+    #expect(AppCatalog.sample.lesson(forTrackID: "missing-track") == nil)
+    #expect(AppCatalog.sample.lesson(forTrackID: "chief-keef-citgo-instrumental") == nil)
+}

@@ -5,146 +5,140 @@ import ListeningRequiredCore
 
 struct ListenView: View {
     @EnvironmentObject private var store: AppStore
+    @State private var showingProfile = false
 
-    private var featuredTrack: Track? { store.visibleTracks.first }
-    private var lesson: Lesson? { store.catalog.lessons.first }
+    private var featuredLesson: Lesson? {
+        store.catalog.lessons.first { lesson in
+            guard let track = store.catalog.track(id: lesson.trackID) else { return false }
+            return store.lane.allows(track.minimumLane)
+        }
+    }
+
+    private var featuredTrack: Track? {
+        guard let featuredLesson else { return nil }
+        return store.catalog.track(id: featuredLesson.trackID)
+    }
 
     var body: some View {
-        ScrollView {
-            LazyVStack(alignment: .leading, spacing: LRTheme.sectionSpacing) {
-                header
-                missionCard
-                continueLearning
-                continueListening
-                editorialCollections
-            }
-            .padding(.horizontal, LRTheme.horizontalPadding)
-            .padding(.top, 8)
-            .padding(.bottom, 24)
-        }
-        .background(LRTheme.warmPaper)
-        .navigationBarHidden(true)
-    }
+        VStack(spacing: 0) {
+            LRMasthead(
+                descriptor: "Music education\nfor curious families",
+                actionLabel: "Open grown-up profile",
+                action: { showingProfile = true }
+            )
 
-    private var header: some View {
-        HStack {
-            BrandMark(compact: true)
-            Spacer()
-            NavigationLink {
-                ProfileView()
-            } label: {
-                Image(systemName: "bell")
-                    .font(.title3.bold())
-                    .frame(width: 44, height: 44)
-            }
-            .accessibilityLabel("Notifications and family activity")
-            NavigationLink {
-                SettingsView()
-            } label: {
-                Image(systemName: "gearshape.fill")
-                    .font(.title3.bold())
-                    .frame(width: 44, height: 44)
-            }
-            .accessibilityLabel("Settings")
-        }
-        .foregroundStyle(LRTheme.ink)
-    }
-
-    private var missionCard: some View {
-        Button {
-            store.selectedTab = .explore
-        } label: {
-            HStack(spacing: 14) {
-                Image(systemName: "figure.2.and.child.holdinghands")
-                    .font(.system(size: 52, weight: .black))
-                    .frame(width: 78)
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("PASS DOWN\nTHE BANGERS. →")
-                        .font(.system(.title, design: .rounded, weight: .black))
-                        .fontWidth(.condensed)
-                    Text("Hip-hop & R&B for every generation.")
-                        .font(.subheadline.bold())
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: LRTheme.sectionSpacing) {
+                    feature
+                    learningContinuity
+                    collectionRail
                 }
-                Spacer(minLength: 0)
+                .padding(.top, 6)
+                .padding(.bottom, 28)
             }
-            .foregroundStyle(LRTheme.ink)
-            .padding(16)
-            .frame(maxWidth: .infinity, minHeight: 152, alignment: .leading)
-            .background(LRTheme.signalYellow)
-            .clipShape(RoundedRectangle(cornerRadius: 14))
-            .overlay { RoundedRectangle(cornerRadius: 14).stroke(LRTheme.ink, lineWidth: 2) }
+            .background(LRTheme.asphalt)
+            .clipShape(UnevenRoundedRectangle(topLeadingRadius: 22, topTrailingRadius: 22))
         }
-        .buttonStyle(.plain)
-        .accessibilityHint("Opens guided curriculum and discovery")
+        .background(LRTheme.signalYellow.ignoresSafeArea())
+        .navigationBarHidden(true)
+        .navigationDestination(isPresented: $showingProfile) {
+            ProfileView()
+        }
     }
 
     @ViewBuilder
-    private var continueLearning: some View {
-        if let lesson, let track = store.catalog.track(id: lesson.trackID) {
-            VStack(alignment: .leading, spacing: 10) {
-                SectionHeading(title: "Continue Learning", action: "Lesson Plan") {
-                    store.selectedTab = .explore
-                }
+    private var feature: some View {
+        if let lesson = featuredLesson, let track = featuredTrack {
+            FeaturedSessionCard(lesson: lesson, track: track) {
+                store.openLearning(for: track)
+            }
+            .padding(.horizontal, 6)
+        } else {
+            LREmptyState(
+                title: "No listening session is available",
+                explanation: "Choose another listening lane in the grown-up profile."
+            )
+            .foregroundStyle(LRTheme.lightInk)
+        }
+    }
+
+    @ViewBuilder
+    private var learningContinuity: some View {
+        if let lesson = featuredLesson, let track = featuredTrack {
+            VStack(alignment: .leading, spacing: 9) {
+                SectionHeading(title: "Continue Listening", color: LRTheme.lightInk)
                 Button {
                     store.openLearning(for: track)
                 } label: {
-                    VStack(alignment: .leading, spacing: 12) {
-                        HStack(alignment: .top) {
-                            Label("NEXT LESSON", systemImage: "book.closed.fill")
-                                .font(.caption.bold())
-                            Spacer()
-                            Text("1 OF 5 STAGES")
-                                .font(.caption2.bold())
+                    HStack(spacing: 12) {
+                        SleeveArtwork(identity: lesson.id, motif: .flow, mode: .thumbnail)
+                            .frame(width: 76, height: 76)
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(lesson.title)
+                                .font(.system(size: 15, weight: .bold))
+                                .foregroundStyle(LRTheme.lightInk)
+                                .multilineTextAlignment(.leading)
+                            Text("\(store.completedStages.count) of 5 stages")
+                                .font(.caption)
+                                .foregroundStyle(LRTheme.inverseMuted)
+                            ProgressIndicator(
+                                completed: store.completedStages.count,
+                                total: 5,
+                                semanticLabel: "Learning stages completed",
+                                inverse: true
+                            )
                         }
-                        Text(lesson.title)
-                            .font(.system(.title2, design: .rounded, weight: .black))
-                            .fontWidth(.condensed)
-                        Text("The Soul Foundation · \(track.artistName)")
-                            .font(.subheadline.bold())
-                        ProgressView(value: Double(store.completedStages.count), total: 5)
-                            .tint(LRTheme.signalYellow)
+                        Spacer(minLength: 4)
+                        Image(systemName: "chevron.right")
+                            .font(.headline.bold())
+                            .foregroundStyle(LRTheme.lightInk)
+                            .frame(width: LRTheme.minimumTarget, height: LRTheme.minimumTarget)
                     }
-                    .foregroundStyle(LRTheme.warmPaper)
-                    .padding(16)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(LRTheme.asphalt)
-                    .clipShape(RoundedRectangle(cornerRadius: LRTheme.cardRadius))
+                    .padding(.trailing, 8)
+                    .frame(maxWidth: .infinity, minHeight: 78)
+                    .background(LRTheme.carbon)
+                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    .overlay { RoundedRectangle(cornerRadius: 12).stroke(LRTheme.darkDivider, lineWidth: 1) }
+                    .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityHint("Continues the five-stage lesson")
+                .accessibilityHint("Resumes the focused five-stage lesson")
             }
+            .padding(.horizontal, LRTheme.denseGutter)
         }
     }
 
-    @ViewBuilder
-    private var continueListening: some View {
-        if let track = store.currentTrack ?? featuredTrack {
-            VStack(alignment: .leading, spacing: 10) {
-                SectionHeading(title: "Continue Listening", action: "See All") {
-                    store.selectedTab = .explore
+    private var collectionRail: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            SectionHeading(title: "Explore Collections", color: LRTheme.lightInk)
+                .padding(.horizontal, LRTheme.denseGutter)
+            ScrollView(.horizontal, showsIndicators: false) {
+                LazyHStack(alignment: .top, spacing: 12) {
+                    ForEach(store.catalog.collections) { collection in
+                        NavigationLink {
+                            CollectionView(collection: collection)
+                        } label: {
+                            ZStack(alignment: .topLeading) {
+                                SleeveArtwork(identity: collection.id, mode: .wideHero)
+                                LinearGradient(
+                                    colors: [LRTheme.asphalt.opacity(0.82), .clear],
+                                    startPoint: .topLeading,
+                                    endPoint: .bottomTrailing
+                                )
+                                Text(collection.title.uppercased())
+                                    .lrDisplay(size: 23, relativeTo: .title3, color: LRTheme.lightInk, tracking: -0.3)
+                                    .lineSpacing(-5)
+                                    .lineLimit(3)
+                                    .padding(10)
+                            }
+                            .frame(width: 174, height: 128)
+                            .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("Open \(collection.title), \(collection.trackIDs.count) tracks")
+                    }
                 }
-                TrackRow(track: track)
-                    .padding(10)
-                    .background(Color.white.opacity(0.5))
-                    .clipShape(RoundedRectangle(cornerRadius: LRTheme.cardRadius))
-                    .overlay { RoundedRectangle(cornerRadius: LRTheme.cardRadius).stroke(LRTheme.concrete) }
-            }
-        }
-    }
-
-    private var editorialCollections: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            SectionHeading(title: "Editorial Collections")
-            ForEach(Array(store.catalog.collections.prefix(2).enumerated()), id: \.element.id) { index, collection in
-                NavigationLink {
-                    CollectionView(collection: collection)
-                } label: {
-                    EditorialBanner(
-                        collection: collection,
-                        tone: index == 0 ? LRTheme.signalYellow : LRTheme.roadGreen
-                    )
-                }
-                .buttonStyle(.plain)
+                .padding(.horizontal, LRTheme.denseGutter)
             }
         }
     }

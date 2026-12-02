@@ -5,27 +5,88 @@ import ListeningRequiredCore
 
 struct BrandMark: View {
     var compact = false
+    var color = LRTheme.ink
+
+    var body: some View {
+        Text("LISTENING\nREQUIRED")
+            .lrDisplay(
+                size: compact ? 18 : 26,
+                relativeTo: compact ? .headline : .title,
+                color: color,
+                tracking: compact ? -0.3 : -0.7
+            )
+            .lineSpacing(compact ? -5 : -8)
+            .fixedSize(horizontal: true, vertical: true)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Listening Required")
+    }
+}
+
+struct LRMasthead: View {
+    let descriptor: String
+    var title: String?
+    var actionLabel: String?
+    var actionSystemImage = "person.crop.circle"
+    var action: (() -> Void)?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: title == nil ? 0 : 10) {
+            HStack(alignment: .center, spacing: 12) {
+                BrandMark()
+                Spacer(minLength: 8)
+                HStack(spacing: 8) {
+                    Text("//")
+                        .font(.system(size: 24, weight: .black))
+                    Text(descriptor.uppercased())
+                        .font(.system(size: 10, weight: .black))
+                        .fontWidth(.condensed)
+                        .lineSpacing(-1)
+                        .fixedSize(horizontal: true, vertical: true)
+                    if let actionLabel, let action {
+                        Button(action: action) {
+                            Image(systemName: actionSystemImage)
+                                .font(.system(size: 18, weight: .bold))
+                                .frame(width: LRTheme.minimumTarget, height: LRTheme.minimumTarget)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(actionLabel)
+                    }
+                }
+            }
+            if let title {
+                Text(title.uppercased())
+                    .lrScreenTitle()
+                    .accessibilityAddTraits(.isHeader)
+            }
+        }
+        .padding(.horizontal, LRTheme.mainGutter)
+        .padding(.vertical, 10)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(LRTheme.signalYellow)
+        .foregroundStyle(LRTheme.ink)
+    }
+}
+
+struct LRDetailHeader: View {
+    let backLabel: String
+    let onBack: () -> Void
 
     var body: some View {
         HStack(spacing: 8) {
-            Image(systemName: "headphones")
-                .font(.system(size: compact ? 22 : 28, weight: .black))
-            Text("LISTENING\nREQUIRED.")
-                .font(.system(size: compact ? 13 : 16, weight: .black, design: .rounded))
-                .fontWidth(.condensed)
-                .lineSpacing(-3)
+            Button(action: onBack) {
+                Label(backLabel, systemImage: "chevron.left")
+                    .font(.subheadline.bold())
+                    .frame(minHeight: LRTheme.minimumTarget)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            Spacer()
+            BrandMark(compact: true)
         }
-        .foregroundStyle(LRTheme.ink)
-        .padding(.horizontal, compact ? 9 : 12)
-        .padding(.vertical, compact ? 6 : 8)
+        .padding(.horizontal, LRTheme.denseGutter)
+        .frame(maxWidth: .infinity, minHeight: 48)
         .background(LRTheme.signalYellow)
-        .clipShape(RoundedRectangle(cornerRadius: 10))
-        .overlay {
-            RoundedRectangle(cornerRadius: 10)
-                .stroke(LRTheme.ink, lineWidth: 2)
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Listening Required")
+        .foregroundStyle(LRTheme.ink)
     }
 }
 
@@ -33,115 +94,475 @@ struct SectionHeading: View {
     let title: String
     var action: String?
     var onAction: (() -> Void)?
-    var inverse = false
+    var color = LRTheme.ink
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline) {
-            Text(title)
-                .sectionTitleStyle(inverse: inverse)
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
+            Text(title.uppercased())
+                .lrSectionTitle(color: color)
                 .accessibilityAddTraits(.isHeader)
-            Spacer()
+            Spacer(minLength: 4)
             if let action, let onAction {
                 Button(action, action: onAction)
                     .font(.subheadline.bold())
-                    .foregroundStyle(LRTheme.informationBlue)
+                    .foregroundStyle(color)
+                    .frame(minHeight: LRTheme.minimumTarget)
             }
         }
     }
 }
 
-struct AbstractArtwork: View {
-    let monogram: String
-    var variant = 0
-    var cornerRadius: CGFloat = 12
+struct LRPressedButtonStyle: ButtonStyle {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    private var palette: [Color] {
-        switch variant % 4 {
-        case 1: [LRTheme.roadGreen, LRTheme.signalYellow, LRTheme.asphalt]
-        case 2: [LRTheme.warningOrange, LRTheme.stopRed, LRTheme.warmPaper]
-        case 3: [LRTheme.informationBlue, LRTheme.signalYellow, LRTheme.carbon]
-        default: [LRTheme.signalYellow, LRTheme.stopRed, LRTheme.roadGreen]
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .opacity(configuration.isPressed ? 0.82 : 1)
+            .scaleEffect(configuration.isPressed && !reduceMotion ? 0.985 : 1)
+            .animation(reduceMotion ? nil : .easeOut(duration: 0.1), value: configuration.isPressed)
+    }
+}
+
+enum LRPillStyle {
+    case primary
+    case light
+    case outline
+    case dark
+}
+
+struct LRPillButton: View {
+    let title: String
+    var systemImage: String?
+    var style: LRPillStyle = .primary
+    var enabled = true
+    let action: () -> Void
+
+    private var foreground: Color {
+        style == .dark ? LRTheme.lightInk : LRTheme.ink
+    }
+
+    private var background: Color {
+        switch style {
+        case .primary: LRTheme.signalYellow
+        case .light: LRTheme.activityPaper
+        case .outline: .clear
+        case .dark: LRTheme.carbon
         }
     }
 
     var body: some View {
-        GeometryReader { proxy in
-            ZStack {
-                palette[2]
-                Circle()
-                    .fill(palette[1])
-                    .frame(width: proxy.size.width * 0.62)
-                    .offset(x: -proxy.size.width * 0.18, y: -proxy.size.height * 0.2)
-                ForEach(0..<4, id: \.self) { index in
-                    RoundedRectangle(cornerRadius: 3)
-                        .fill(palette[0])
-                        .frame(
-                            width: proxy.size.width * 0.12,
-                            height: proxy.size.height * (0.24 + Double(index) * 0.12)
-                        )
-                        .offset(
-                            x: proxy.size.width * (0.12 + Double(index) * 0.15),
-                            y: proxy.size.height * (0.28 - Double(index) * 0.06)
-                        )
+        Button(action: action) {
+            Group {
+                if let systemImage {
+                    Label(title.uppercased(), systemImage: systemImage)
+                } else {
+                    Text(title.uppercased())
                 }
-                VStack(spacing: -3) {
-                    Spacer()
-                    ForEach(0..<3, id: \.self) { index in
+            }
+            .lrButtonLabel(color: foreground)
+            .frame(maxWidth: .infinity, minHeight: 52)
+            .padding(.horizontal, 16)
+            .background(background)
+            .clipShape(Capsule())
+            .overlay {
+                if style == .outline {
+                    Capsule().stroke(LRTheme.ink, lineWidth: 1.25)
+                }
+            }
+        }
+        .buttonStyle(LRPressedButtonStyle())
+        .disabled(!enabled)
+        .opacity(enabled ? 1 : 0.45)
+    }
+}
+
+struct FilterChip: View {
+    let label: String
+    let selected: Bool
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Text(label)
+                .font(.system(size: 12, weight: .semibold))
+                .foregroundStyle(LRTheme.ink)
+                .padding(.horizontal, 14)
+                .frame(minHeight: LRTheme.minimumTarget)
+                .background {
+                    Capsule()
+                        .fill(selected ? LRTheme.signalYellow : Color.clear)
+                        .padding(.vertical, 5)
+                }
+                .overlay {
+                    if !selected {
                         Capsule()
-                            .fill(index.isMultiple(of: 2) ? LRTheme.warmPaper : LRTheme.asphalt)
-                            .frame(height: max(4, proxy.size.height * 0.055))
-                            .rotationEffect(.degrees(index.isMultiple(of: 2) ? 4 : -3))
+                            .stroke(LRTheme.secondaryInk.opacity(0.75), lineWidth: 1)
+                            .padding(.vertical, 5)
                     }
                 }
-                .offset(y: proxy.size.height * 0.08)
-                Text(monogram)
-                    .font(.system(size: max(13, proxy.size.width * 0.12), weight: .black, design: .rounded))
-                    .fontWidth(.condensed)
-                    .foregroundStyle(LRTheme.warmPaper)
-                    .padding(6)
-                    .background(LRTheme.asphalt.opacity(0.88))
-                    .clipShape(RoundedRectangle(cornerRadius: 5))
-                    .padding(8)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
-            }
-            .clipped()
         }
-        .aspectRatio(1, contentMode: .fit)
-        .clipShape(RoundedRectangle(cornerRadius: cornerRadius))
+        .buttonStyle(.plain)
+        .accessibilityValue(selected ? "Selected" : "Not selected")
+    }
+}
+
+enum SleeveMotif: Int, CaseIterable {
+    case city
+    case soul
+    case flow
+    case golden
+    case southern
+    case blueWave
+}
+
+enum SleeveArtworkMode {
+    case square
+    case wideHero
+    case banner
+    case thumbnail
+    case recordSleeve
+
+    var aspectRatio: CGFloat {
+        switch self {
+        case .square, .thumbnail, .recordSleeve: 1
+        case .wideHero: 1.55
+        case .banner: 2.35
+        }
+    }
+
+    var cornerRadius: CGFloat {
+        switch self {
+        case .thumbnail: 7
+        case .banner: 0
+        default: 9
+        }
+    }
+}
+
+struct SleeveArtwork: View {
+    let identity: String
+    var motif: SleeveMotif?
+    var mode: SleeveArtworkMode = .square
+
+    private var resolvedMotif: SleeveMotif {
+        if let motif { return motif }
+        let lower = identity.localizedLowercase
+        if lower.contains("al-green") || lower.contains("roots-and-branches") { return .soul }
+        if lower.contains("tired-of-being-alone") { return .flow }
+        if lower.contains("chicago") { return .city }
+        if lower.contains("chief-keef") { return .southern }
+        if lower.contains("parent-kid") { return .blueWave }
+        return SleeveMotif.allCases[Int(stableSeed % UInt64(SleeveMotif.allCases.count))]
+    }
+
+    private var stableSeed: UInt64 {
+        identity.utf8.reduce(UInt64(14_695_981_039_346_656_037)) { value, byte in
+            (value ^ UInt64(byte)) &* 1_099_511_628_211
+        }
+    }
+
+    var body: some View {
+        Canvas(opaque: true, rendersAsynchronously: true) { context, size in
+            let bounds = CGRect(origin: .zero, size: size)
+            context.fill(Path(bounds), with: .color(baseColor))
+            switch resolvedMotif {
+            case .city: drawCity(context: &context, size: size)
+            case .soul: drawSoul(context: &context, size: size)
+            case .flow: drawFlow(context: &context, size: size)
+            case .golden: drawGolden(context: &context, size: size)
+            case .southern: drawSouthern(context: &context, size: size)
+            case .blueWave: drawBlueWave(context: &context, size: size)
+            }
+            drawTexture(context: &context, size: size)
+        }
+        .aspectRatio(mode.aspectRatio, contentMode: .fill)
+        .clipShape(RoundedRectangle(cornerRadius: mode.cornerRadius, style: .continuous))
         .overlay {
-            RoundedRectangle(cornerRadius: cornerRadius)
-                .stroke(LRTheme.ink.opacity(0.25), lineWidth: 1)
+            RoundedRectangle(cornerRadius: mode.cornerRadius, style: .continuous)
+                .stroke(LRTheme.sleeveCream.opacity(0.22), lineWidth: 0.75)
         }
         .accessibilityHidden(true)
     }
+
+    private var baseColor: Color {
+        switch resolvedMotif {
+        case .city, .golden, .southern: LRTheme.sleeveBlack
+        case .soul, .flow: LRTheme.sleeveCream
+        case .blueWave: LRTheme.carbon
+        }
+    }
+
+    private func drawCity(context: inout GraphicsContext, size: CGSize) {
+        let center = CGPoint(x: size.width * 0.82, y: size.height * 0.12)
+        for (index, color) in [LRTheme.burntOrange, LRTheme.sleeveCream, LRTheme.amber].enumerated() {
+            let diameter = size.width * (0.72 - CGFloat(index) * 0.18)
+            let rect = CGRect(x: center.x - diameter / 2, y: center.y - diameter / 2, width: diameter, height: diameter)
+            context.stroke(Path(ellipseIn: rect), with: .color(color), lineWidth: max(8, size.width * 0.085))
+        }
+        let buildings: [(CGFloat, CGFloat, CGFloat)] = [(0.55, 0.24, 0.34), (0.68, 0.18, 0.46), (0.79, 0.27, 0.29), (0.9, 0.17, 0.53)]
+        for (x, width, height) in buildings {
+            let rect = CGRect(x: size.width * x, y: size.height * (1 - height), width: size.width * width, height: size.height * height)
+            context.fill(Path(rect), with: .color(LRTheme.deepBlack))
+            for window in 0..<3 {
+                let windowRect = CGRect(x: rect.minX + 7 + CGFloat(window % 2) * 12, y: rect.minY + 9 + CGFloat(window) * 15, width: 5, height: 7)
+                context.fill(Path(windowRect), with: .color(LRTheme.ochre))
+            }
+        }
+        let vinyl = CGRect(x: size.width * 0.58, y: size.height * 0.62, width: size.width * 0.52, height: size.width * 0.52)
+        context.fill(Path(ellipseIn: vinyl), with: .color(LRTheme.deepBlack))
+        context.fill(Path(ellipseIn: vinyl.insetBy(dx: vinyl.width * 0.37, dy: vinyl.height * 0.37)), with: .color(LRTheme.burntOrange))
+    }
+
+    private func drawSoul(context: inout GraphicsContext, size: CGSize) {
+        let colors = [LRTheme.plum, LRTheme.burntOrange, LRTheme.ochre, LRTheme.sleeveCream]
+        for (index, color) in colors.enumerated() {
+            let diameter = size.width * (1.65 - CGFloat(index) * 0.28)
+            let rect = CGRect(x: -diameter * 0.48, y: size.height * 0.12 - diameter * 0.5, width: diameter, height: diameter)
+            context.stroke(Path(ellipseIn: rect), with: .color(color), lineWidth: max(18, size.width * 0.14))
+        }
+        var profile = Path()
+        profile.move(to: CGPoint(x: size.width * 0.72, y: size.height * 0.15))
+        profile.addCurve(to: CGPoint(x: size.width * 0.92, y: size.height * 0.34), control1: CGPoint(x: size.width * 0.85, y: size.height * 0.08), control2: CGPoint(x: size.width * 0.84, y: size.height * 0.26))
+        profile.addCurve(to: CGPoint(x: size.width * 0.78, y: size.height * 0.56), control1: CGPoint(x: size.width * 1.02, y: size.height * 0.43), control2: CGPoint(x: size.width * 0.84, y: size.height * 0.46))
+        profile.addLine(to: CGPoint(x: size.width, y: size.height))
+        profile.addLine(to: CGPoint(x: size.width * 0.48, y: size.height))
+        profile.closeSubpath()
+        context.fill(profile, with: .color(LRTheme.sleeveBlack))
+        let earring = CGRect(x: size.width * 0.72, y: size.height * 0.47, width: size.width * 0.17, height: size.width * 0.17)
+        context.stroke(Path(ellipseIn: earring), with: .color(LRTheme.sleeveCream), lineWidth: 2)
+    }
+
+    private func drawFlow(context: inout GraphicsContext, size: CGSize) {
+        let colors = [LRTheme.plum, LRTheme.burntOrange, LRTheme.dustyPink, LRTheme.amber, LRTheme.sleeveCream]
+        for (index, color) in colors.enumerated() {
+            var path = Path()
+            let shift = CGFloat(index) * size.height * 0.13
+            path.move(to: CGPoint(x: -size.width * 0.15, y: size.height * 0.08 + shift))
+            path.addCurve(
+                to: CGPoint(x: size.width * 1.15, y: size.height * 0.38 + shift),
+                control1: CGPoint(x: size.width * 0.28, y: size.height * 0.72 + shift),
+                control2: CGPoint(x: size.width * 0.62, y: -size.height * 0.28 + shift)
+            )
+            context.stroke(path, with: .color(color), style: StrokeStyle(lineWidth: max(22, size.height * 0.18), lineCap: .round))
+        }
+    }
+
+    private func drawGolden(context: inout GraphicsContext, size: CGSize) {
+        let body = CGRect(x: size.width * 0.12, y: size.height * 0.42, width: size.width * 0.76, height: size.height * 0.42)
+        context.fill(Path(roundedRect: body, cornerRadius: size.width * 0.04), with: .color(LRTheme.ochre))
+        let deck = CGRect(x: size.width * 0.39, y: size.height * 0.51, width: size.width * 0.22, height: size.height * 0.22)
+        context.fill(Path(roundedRect: deck, cornerRadius: 4), with: .color(LRTheme.deepBlack))
+        for x in [0.24, 0.76] as [CGFloat] {
+            let speaker = CGRect(x: size.width * x - size.width * 0.12, y: size.height * 0.5, width: size.width * 0.24, height: size.width * 0.24)
+            context.fill(Path(ellipseIn: speaker), with: .color(LRTheme.deepBlack))
+            context.stroke(Path(ellipseIn: speaker.insetBy(dx: 6, dy: 6)), with: .color(LRTheme.amber), lineWidth: 2)
+        }
+        var handle = Path()
+        handle.move(to: CGPoint(x: size.width * 0.31, y: size.height * 0.42))
+        handle.addLine(to: CGPoint(x: size.width * 0.37, y: size.height * 0.25))
+        handle.addLine(to: CGPoint(x: size.width * 0.67, y: size.height * 0.25))
+        handle.addLine(to: CGPoint(x: size.width * 0.72, y: size.height * 0.42))
+        context.stroke(handle, with: .color(LRTheme.ochre), lineWidth: 5)
+    }
+
+    private func drawSouthern(context: inout GraphicsContext, size: CGSize) {
+        var wedge = Path()
+        wedge.move(to: CGPoint(x: 0, y: size.height))
+        wedge.addLine(to: CGPoint(x: size.width * 0.72, y: 0))
+        wedge.addLine(to: CGPoint(x: size.width, y: 0))
+        wedge.addLine(to: CGPoint(x: size.width * 0.32, y: size.height))
+        wedge.closeSubpath()
+        context.fill(wedge, with: .color(LRTheme.plum))
+        var crown = Path()
+        crown.move(to: CGPoint(x: size.width * 0.56, y: size.height * 0.62))
+        crown.addLine(to: CGPoint(x: size.width * 0.64, y: size.height * 0.4))
+        crown.addLine(to: CGPoint(x: size.width * 0.72, y: size.height * 0.57))
+        crown.addLine(to: CGPoint(x: size.width * 0.82, y: size.height * 0.36))
+        crown.addLine(to: CGPoint(x: size.width * 0.88, y: size.height * 0.68))
+        crown.closeSubpath()
+        context.stroke(crown, with: .color(LRTheme.amber), style: StrokeStyle(lineWidth: 5, lineJoin: .round))
+    }
+
+    private func drawBlueWave(context: inout GraphicsContext, size: CGSize) {
+        let colors = [LRTheme.dustyBlue, LRTheme.sleeveCream, LRTheme.ochre]
+        for (index, color) in colors.enumerated() {
+            var path = Path()
+            let base = size.height * (0.58 + CGFloat(index) * 0.13)
+            path.move(to: CGPoint(x: 0, y: base))
+            path.addCurve(to: CGPoint(x: size.width, y: base - size.height * 0.12), control1: CGPoint(x: size.width * 0.3, y: base - size.height * 0.22), control2: CGPoint(x: size.width * 0.7, y: base + size.height * 0.12))
+            path.addLine(to: CGPoint(x: size.width, y: size.height))
+            path.addLine(to: CGPoint(x: 0, y: size.height))
+            path.closeSubpath()
+            context.fill(path, with: .color(color))
+        }
+    }
+
+    private func drawTexture(context: inout GraphicsContext, size: CGSize) {
+        var state = stableSeed
+        func next() -> CGFloat {
+            state = state &* 6_364_136_223_846_793_005 &+ 1
+            return CGFloat(state % 10_000) / 10_000
+        }
+        for _ in 0..<64 {
+            let diameter = 0.6 + next() * 1.6
+            let dot = CGRect(x: next() * size.width, y: next() * size.height, width: diameter, height: diameter)
+            context.fill(Path(ellipseIn: dot), with: .color(LRTheme.deepBlack.opacity(0.07)))
+        }
+    }
 }
 
-struct EditorialBanner: View {
-    let collection: MusicCollection
-    var tone: Color = LRTheme.signalYellow
+struct RecordSleeveHero: View {
+    let identity: String
+    var motif: SleeveMotif?
 
     var body: some View {
-        HStack(spacing: 14) {
-            Image(systemName: collection.symbol)
-                .font(.system(size: 40, weight: .black))
-                .frame(width: 64)
-            VStack(alignment: .leading, spacing: 3) {
-                Text(collection.title.uppercased())
-                    .font(.system(.title2, design: .rounded, weight: .black))
-                    .fontWidth(.condensed)
-                    .lineLimit(2)
-                Text(collection.subtitle.uppercased())
-                    .font(.caption.bold())
+        GeometryReader { proxy in
+            let width = proxy.size.width
+            let diskSize = min(width * 0.64, proxy.size.height * 0.92)
+            let sleeveSize = min(width * 0.65, proxy.size.height * 0.92)
+            ZStack(alignment: .leading) {
+                ZStack {
+                    Circle().fill(LRTheme.deepBlack)
+                    ForEach(1..<9, id: \.self) { index in
+                        Circle()
+                            .stroke(LRTheme.darkDivider.opacity(0.55), lineWidth: 0.65)
+                            .padding(CGFloat(index) * diskSize * 0.035)
+                    }
+                    Circle()
+                        .fill(LRTheme.signalYellow)
+                        .frame(width: diskSize * 0.22, height: diskSize * 0.22)
+                    Circle()
+                        .fill(LRTheme.deepBlack)
+                        .frame(width: 6, height: 6)
+                }
+                .frame(width: diskSize, height: diskSize)
+                .offset(x: width - diskSize)
+                .accessibilityHidden(true)
+
+                SleeveArtwork(identity: identity, motif: motif, mode: .recordSleeve)
+                    .frame(width: sleeveSize, height: sleeveSize)
+                    .shadow(color: .black.opacity(0.28), radius: 8, x: 4, y: 5)
             }
-            Spacer(minLength: 4)
-            Image(systemName: "arrow.right.circle.fill")
-                .font(.title)
         }
-        .foregroundStyle(tone == LRTheme.roadGreen ? LRTheme.warmPaper : LRTheme.ink)
-        .padding(14)
-        .frame(maxWidth: .infinity, minHeight: 102, alignment: .leading)
-        .background(tone)
-        .clipShape(RoundedRectangle(cornerRadius: LRTheme.cardRadius))
+        .aspectRatio(1.38, contentMode: .fit)
+    }
+}
+
+struct FeaturedSessionCard: View {
+    let lesson: Lesson
+    let track: Track
+    let action: () -> Void
+
+    var body: some View {
+        ZStack(alignment: .leading) {
+            SleeveArtwork(identity: lesson.id, motif: .city, mode: .wideHero)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            LinearGradient(
+                colors: [LRTheme.asphalt.opacity(0.98), LRTheme.asphalt.opacity(0.82), .clear],
+                startPoint: .leading,
+                endPoint: .trailing
+            )
+            VStack(alignment: .leading, spacing: 10) {
+                Text("FEATURED LISTENING SESSION")
+                    .font(.system(size: 12, weight: .black))
+                    .fontWidth(.condensed)
+                Text(lesson.title.uppercased())
+                    .lrDisplay(size: 39, relativeTo: .largeTitle, color: LRTheme.lightInk, tracking: -0.7)
+                    .lineSpacing(-7)
+                    .lineLimit(3)
+                    .frame(maxWidth: 225, alignment: .leading)
+                Text(track.artistName)
+                    .font(.system(size: 15, weight: .semibold))
+                Label("5 guided learning stages", systemImage: "headphones")
+                    .font(.caption.bold())
+                Button(action: action) {
+                    HStack(spacing: 8) {
+                        Text("START LISTENING")
+                        Image(systemName: "arrow.right")
+                    }
+                    .lrButtonLabel()
+                    .padding(.horizontal, 17)
+                    .frame(minHeight: 46)
+                    .background(LRTheme.signalYellow)
+                    .clipShape(Capsule())
+                }
+                .buttonStyle(LRPressedButtonStyle())
+            }
+            .foregroundStyle(LRTheme.lightInk)
+            .padding(20)
+        }
+        .frame(maxWidth: .infinity, minHeight: 310)
+        .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .accessibilityElement(children: .contain)
+    }
+}
+
+struct EditorialCollectionCard: View {
+    let collection: MusicCollection
+    var motif: SleeveMotif?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            ZStack(alignment: .topLeading) {
+                SleeveArtwork(identity: collection.id, motif: motif, mode: .wideHero)
+                LinearGradient(colors: [LRTheme.asphalt.opacity(0.84), .clear], startPoint: .topLeading, endPoint: .bottomTrailing)
+                Text(collection.title.uppercased())
+                    .lrDisplay(size: 24, relativeTo: .title2, color: LRTheme.lightInk, tracking: -0.3)
+                    .lineSpacing(-5)
+                    .lineLimit(3)
+                    .padding(10)
+            }
+            .aspectRatio(1.22, contentMode: .fit)
+            Text(collection.subtitle)
+                .font(.system(size: 13))
+                .foregroundStyle(LRTheme.secondaryInk)
+                .lineLimit(3)
+            Label("\(collection.trackIDs.count) tracks", systemImage: "record.circle")
+                .font(.caption.bold())
+                .foregroundStyle(LRTheme.ink)
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+struct CatalogRow: View {
+    let identity: String
+    let title: String
+    let subtitle: String
+    var status: String?
+    var motif: SleeveMotif?
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 12) {
+                SleeveArtwork(identity: identity, motif: motif, mode: .thumbnail)
+                    .frame(width: 58, height: 58)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(title)
+                        .font(.system(size: 15, weight: .bold))
+                        .foregroundStyle(LRTheme.ink)
+                        .multilineTextAlignment(.leading)
+                    Text(subtitle)
+                        .font(.system(size: 12))
+                        .foregroundStyle(LRTheme.secondaryInk)
+                        .multilineTextAlignment(.leading)
+                    if let status {
+                        Text(status)
+                            .font(.caption2.bold())
+                            .foregroundStyle(LRTheme.warningInk)
+                    }
+                }
+                Spacer(minLength: 4)
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 15, weight: .bold))
+                    .foregroundStyle(LRTheme.ink)
+                    .frame(width: LRTheme.minimumTarget, height: LRTheme.minimumTarget)
+            }
+            .frame(maxWidth: .infinity, minHeight: 72, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
     }
 }
@@ -149,40 +570,160 @@ struct EditorialBanner: View {
 struct TrackRow: View {
     @EnvironmentObject private var store: AppStore
     let track: Track
-    var index = 0
-    var inverse = false
+    var status: String?
 
     var body: some View {
-        Button {
+        CatalogRow(
+            identity: track.id,
+            title: track.title,
+            subtitle: track.artistName,
+            status: status ?? (track.verification == .approved ? nil : "Playback options require review")
+        ) {
             store.openPlayer(for: track)
-        } label: {
-            HStack(spacing: 12) {
-                AbstractArtwork(monogram: track.monogram, variant: index)
-                    .frame(width: 56, height: 56)
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(track.title)
-                        .font(.body.bold())
-                        .foregroundStyle(inverse ? LRTheme.warmPaper : LRTheme.ink)
-                        .lineLimit(1)
-                    Text(track.artistName)
-                        .font(.subheadline)
-                        .foregroundStyle(inverse ? LRTheme.concrete : .secondary)
-                        .lineLimit(1)
-                    if track.verification != .approved {
-                        Label("External handoff", systemImage: "arrow.up.right.square")
-                            .font(.caption.bold())
-                            .foregroundStyle(inverse ? LRTheme.signalYellow : LRTheme.informationBlue)
+        }
+        .accessibilityHint("Opens playback options; it does not begin audio")
+    }
+}
+
+struct ProgressIndicator: View {
+    let completed: Int
+    let total: Int
+    let semanticLabel: String
+    var inverse = false
+
+    private var ratio: CGFloat {
+        guard total > 0 else { return 0 }
+        return min(1, max(0, CGFloat(completed) / CGFloat(total)))
+    }
+
+    var body: some View {
+        GeometryReader { proxy in
+            ZStack(alignment: .leading) {
+                Capsule().fill(inverse ? LRTheme.darkProgressTrack : LRTheme.progressTrack)
+                Capsule()
+                    .fill(LRTheme.signalYellow)
+                    .frame(width: proxy.size.width * ratio)
+            }
+        }
+        .frame(height: 8)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(semanticLabel)
+        .accessibilityValue("\(completed) of \(total)")
+    }
+}
+
+struct LearningStepper: View {
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    let selected: LearningStage
+    let completed: Set<LearningStage>
+    let canSelect: (LearningStage) -> Bool
+    let onSelect: (LearningStage) -> Void
+
+    var body: some View {
+        Group {
+            if dynamicTypeSize.isAccessibilitySize {
+                compactStepper
+            } else {
+                regularStepper
+            }
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 9)
+        .frame(maxWidth: .infinity, minHeight: 74)
+        .background(LRTheme.asphalt)
+    }
+
+    private var regularStepper: some View {
+        HStack(spacing: 0) {
+            ForEach(Array(LearningStage.allCases.enumerated()), id: \.element.id) { index, stage in
+                Button {
+                    onSelect(stage)
+                } label: {
+                    VStack(spacing: 5) {
+                        ZStack {
+                            Circle()
+                                .fill(nodeFill(stage))
+                                .overlay { Circle().stroke(LRTheme.lightInk, lineWidth: completed.contains(stage) || selected == stage ? 0 : 1) }
+                            if completed.contains(stage) {
+                                Image(systemName: "checkmark")
+                                    .font(.caption.bold())
+                            } else {
+                                Text("\(index + 1)")
+                                    .font(.caption.bold())
+                            }
+                        }
+                        .foregroundStyle(LRTheme.ink)
+                        .frame(width: 27, height: 27)
+                        Text(shortTitle(stage))
+                            .font(.system(size: 10, weight: selected == stage ? .bold : .medium))
+                            .foregroundStyle(selected == stage ? LRTheme.signalYellow : LRTheme.lightInk)
+                            .lineLimit(1)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .overlay(alignment: .topTrailing) {
+                        if index < LearningStage.allCases.count - 1 {
+                            Rectangle()
+                                .fill(LRTheme.inverseMuted.opacity(0.75))
+                                .frame(height: 1)
+                                .offset(x: 18, y: 13)
+                        }
                     }
                 }
-                Spacer()
-                Image(systemName: "play.circle.fill")
-                    .font(.title2)
-                    .foregroundStyle(inverse ? LRTheme.signalYellow : LRTheme.asphalt)
+                .buttonStyle(.plain)
+                .disabled(!canSelect(stage))
+                .opacity(canSelect(stage) ? 1 : 0.48)
+                .accessibilityLabel("Step \(index + 1), \(stage.title)")
+                .accessibilityValue(completed.contains(stage) ? "Completed" : selected == stage ? "Current" : "Not completed")
             }
-            .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
-        .accessibilityHint("Opens the track details and playback options")
+    }
+
+    private var compactStepper: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("STEP \((LearningStage.allCases.firstIndex(of: selected) ?? 0) + 1) OF 5 · \(selected.title.uppercased())")
+                .font(.headline.bold())
+                .foregroundStyle(LRTheme.lightInk)
+            ProgressIndicator(
+                completed: completed.count,
+                total: LearningStage.allCases.count,
+                semanticLabel: "Learning stages completed",
+                inverse: true
+            )
+        }
+    }
+
+    private func nodeFill(_ stage: LearningStage) -> Color {
+        if completed.contains(stage) { return LRTheme.activityPaper }
+        if selected == stage { return LRTheme.signalYellow }
+        return LRTheme.carbon
+    }
+
+    private func shortTitle(_ stage: LearningStage) -> String {
+        stage == .crate ? "Crate" : stage.title
+    }
+}
+
+struct ProviderWarning: View {
+    let track: Track
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 10) {
+            Image(systemName: "person.2.fill")
+                .font(.headline)
+            VStack(alignment: .leading, spacing: 3) {
+                Text("CAREGIVER PREVIEW")
+                    .font(.caption.bold())
+                Text(track.caregiverNote ?? "Review the exact provider result before playing. Opening a service is not counted as listening.")
+                    .font(.system(size: 13))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .foregroundStyle(LRTheme.warningInk)
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(LRTheme.selectedTint)
+        .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -191,93 +732,74 @@ struct MiniPlayer: View {
 
     var body: some View {
         if let track = store.currentTrack, store.playerIsActive {
-            HStack(spacing: 10) {
-                Button {
-                    store.isPlayerPresented = true
-                } label: {
-                    HStack(spacing: 10) {
-                    AbstractArtwork(monogram: track.monogram, variant: 2, cornerRadius: 4)
+            Button {
+                store.isPlayerPresented = true
+            } label: {
+                HStack(spacing: 10) {
+                    SleeveArtwork(identity: track.id, mode: .thumbnail)
                         .frame(width: 44, height: 44)
-                    VStack(alignment: .leading, spacing: 1) {
+                    VStack(alignment: .leading, spacing: 2) {
                         Text(track.title)
                             .font(.subheadline.bold())
                             .lineLimit(1)
                         Text(store.playbackStatus.statusLabel)
                             .font(.caption)
+                            .foregroundStyle(LRTheme.inverseMuted)
                             .lineLimit(1)
                     }
                     Spacer()
+                    Group {
+#if DEBUG
+                        if store.playbackStatus.isObservablePlayback {
+                            Image(systemName: store.playbackStatus == .demoPlaying ? "pause.fill" : "play.fill")
+                        } else {
+                            Image(systemName: "arrow.up.right")
+                        }
+#else
+                        Image(systemName: "arrow.up.right")
+#endif
                     }
+                        .font(.headline.bold())
+                        .frame(width: LRTheme.minimumTarget, height: LRTheme.minimumTarget)
                 }
-                .buttonStyle(.plain)
-                Button {
-                    store.togglePlayback()
-                } label: {
-                    Image(systemName: store.playbackStatus == .demoPlaying ? "pause.fill" : "play.fill")
-                        .font(.title3.bold())
-                        .frame(width: 44, height: 44)
-                }
-                .disabled(store.playbackStatus == .caregiverPreviewRequired)
-                .accessibilityLabel(store.playbackStatus == .demoPlaying ? "Pause debug preview" : "Play debug preview")
+                .foregroundStyle(LRTheme.lightInk)
+                .padding(.horizontal, 10)
+                .frame(height: 64)
+                .background(LRTheme.carbon)
+                .overlay(alignment: .top) { Rectangle().fill(LRTheme.signalYellow).frame(height: 2) }
             }
-            .foregroundStyle(LRTheme.warmPaper)
-            .padding(.horizontal, 10)
-            .frame(height: 64)
-            .background(LRTheme.carbon)
-            .overlay(alignment: .top) {
-                Rectangle().fill(LRTheme.signalYellow).frame(height: 2)
-            }
-            .accessibilityElement(children: .contain)
+            .buttonStyle(.plain)
+            .accessibilityLabel("Playback options for \(track.title), \(store.playbackStatus.statusLabel)")
         }
     }
 }
 
-struct PrimarySignButton: View {
+struct LREmptyState: View {
     let title: String
-    let systemImage: String
-    var inverse = false
-    let action: () -> Void
+    let explanation: String
+    var actionTitle: String?
+    var action: (() -> Void)?
 
     var body: some View {
-        Button(action: action) {
-            Label(title, systemImage: systemImage)
-                .font(.headline.bold())
-                .frame(maxWidth: .infinity, minHeight: 48)
-                .foregroundStyle(LRTheme.ink)
-                .background(LRTheme.signalYellow)
-                .clipShape(RoundedRectangle(cornerRadius: 10))
-                .overlay {
-                    RoundedRectangle(cornerRadius: 10).stroke(LRTheme.ink, lineWidth: inverse ? 0 : 2)
-                }
-        }
-        .buttonStyle(.plain)
-    }
-}
-
-struct EraSign: View {
-    let decade: String
-    let title: String
-    let symbol: String
-
-    var body: some View {
-        VStack(spacing: 10) {
+        VStack(spacing: 12) {
             ZStack {
-                RoundedRectangle(cornerRadius: 8)
-                    .fill(LRTheme.signalYellow)
-                    .overlay { RoundedRectangle(cornerRadius: 8).stroke(LRTheme.ink, lineWidth: 2) }
-                    .rotationEffect(.degrees(45))
-                    .frame(width: 72, height: 72)
-                Image(systemName: symbol)
-                    .font(.title2.bold())
+                Circle().fill(LRTheme.deepBlack).frame(width: 82, height: 82)
+                Circle().stroke(LRTheme.darkDivider, lineWidth: 1).frame(width: 62, height: 62)
+                Circle().fill(LRTheme.signalYellow).frame(width: 22, height: 22)
             }
-            Text(decade)
-                .font(.headline.bold())
-            Text(title)
-                .font(.caption.bold())
+            .accessibilityHidden(true)
+            Text(title.uppercased())
+                .lrSectionTitle()
                 .multilineTextAlignment(.center)
+            Text(explanation)
+                .font(.subheadline)
+                .foregroundStyle(LRTheme.secondaryInk)
+                .multilineTextAlignment(.center)
+            if let actionTitle, let action {
+                LRPillButton(title: actionTitle, systemImage: "arrow.right", action: action)
+            }
         }
-        .foregroundStyle(LRTheme.ink)
-        .frame(maxWidth: .infinity, minHeight: 132)
-        .accessibilityElement(children: .combine)
+        .padding(24)
+        .frame(maxWidth: .infinity)
     }
 }

@@ -9,155 +9,209 @@ struct LearningView: View {
 
     private var lesson: Lesson? { store.activeLesson }
     private var track: Track? {
-        guard let lesson else { return store.currentTrack }
+        guard let lesson else { return nil }
         return store.catalog.track(id: lesson.trackID)
     }
 
+    private var isDarkStage: Bool {
+        store.selectedLearningStage == .listen
+    }
+
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                LazyVStack(alignment: .leading, spacing: 14) {
-                    previewBanner
-                    if let track {
-                        HStack(spacing: 12) {
-                            AbstractArtwork(monogram: track.monogram, variant: 0, cornerRadius: 7)
-                                .frame(width: 64, height: 64)
-                            VStack(alignment: .leading, spacing: 3) {
-                                Text(track.title).font(.headline.bold())
-                                Text(track.artistName).font(.subheadline)
-                            }
-                            Spacer()
-                            Button {
-                                store.openPlayer(for: track)
-                            } label: {
-                                Image(systemName: "play.circle.fill")
-                                    .font(.largeTitle)
-                            }
-                            .foregroundStyle(LRTheme.asphalt)
-                            .accessibilityLabel("Open playback options")
-                        }
-                        .padding(10)
-                        .background(.white.opacity(0.6))
-                        .clipShape(RoundedRectangle(cornerRadius: 10))
-                    }
+        VStack(spacing: 0) {
+            LRDetailHeader(backLabel: "Session", onBack: { dismiss() })
+            LearningStepper(
+                selected: store.selectedLearningStage,
+                completed: store.completedStages,
+                canSelect: store.canSelectLearningStage,
+                onSelect: { store.selectedLearningStage = $0 }
+            )
 
-                    ForEach(Array(LearningStage.allCases.enumerated()), id: \.element.id) { index, stage in
-                        learningStage(stage, number: index + 1)
-                    }
+            if lesson != nil, track != nil {
+                ScrollView {
+                    stageContent
+                        .padding(.horizontal, isDarkStage ? LRTheme.mainGutter : 6)
+                        .padding(.top, isDarkStage ? 16 : 10)
+                        .padding(.bottom, 18)
                 }
-                .padding(LRTheme.horizontalPadding)
-            }
-            .background(LRTheme.warmPaper)
-            .navigationTitle("Listen & Learn")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button("Done") { dismiss() }
-                }
+                .background(isDarkStage ? LRTheme.asphalt : LRTheme.activityPaper)
+                stageActions
+            } else {
+                LREmptyState(
+                    title: "No lesson is mapped to this track",
+                    explanation: "Playback options remain available, but unrelated lesson content is never substituted.",
+                    actionTitle: "Done",
+                    action: { dismiss() }
+                )
+                .frame(maxHeight: .infinity)
+                .background(LRTheme.warmPaper)
             }
         }
-        .presentationDetents([.large])
+        .background((isDarkStage ? LRTheme.asphalt : LRTheme.activityPaper).ignoresSafeArea())
+        .preferredColorScheme(.light)
     }
 
-    private var previewBanner: some View {
-        HStack(alignment: .top, spacing: 12) {
-            Image(systemName: "person.2.fill")
-                .font(.title2)
-            VStack(alignment: .leading, spacing: 4) {
-                Text("Caregiver Preview")
-                    .font(.headline.bold())
-                Text("You’re viewing the full lesson. Preview the exact provider result before playing it together.")
-                    .font(.caption)
-            }
-            Spacer()
-            Image(systemName: "info.circle")
+    @ViewBuilder
+    private var stageContent: some View {
+        switch store.selectedLearningStage {
+        case .read:
+            learningPanel(
+                eyebrow: "Liner Notes",
+                title: "Before You Listen",
+                body: lesson?.read ?? ""
+            )
+        case .listen:
+            listenStage
+        case .notice:
+            learningPanel(
+                eyebrow: "Listen Closer",
+                title: "What Do You Notice?",
+                body: lesson?.notice ?? ""
+            )
+        case .talk:
+            learningPanel(
+                eyebrow: "Talk About It",
+                title: "Make a Connection",
+                body: lesson?.talk ?? ""
+            )
+        case .crate:
+            crateStage
         }
-        .padding(14)
-        .background(LRTheme.signalYellow.opacity(0.22))
-        .clipShape(RoundedRectangle(cornerRadius: 10))
-        .accessibilityElement(children: .combine)
     }
 
-    private func learningStage(_ stage: LearningStage, number: Int) -> some View {
-        let selected = store.selectedLearningStage == stage
-        let complete = store.completedStages.contains(stage)
+    private var listenStage: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            if let lesson, let track {
+                RecordSleeveHero(identity: lesson.id, motif: .flow)
+                Text("LISTENING SESSION")
+                    .font(.caption.bold())
+                    .foregroundStyle(LRTheme.inverseMuted)
+                Text(lesson.title.uppercased())
+                    .lrDisplay(size: 38, relativeTo: .largeTitle, color: LRTheme.lightInk, tracking: -0.6)
+                    .lineSpacing(-7)
+                    .accessibilityAddTraits(.isHeader)
+                Text("\(track.title) · \(track.artistName)")
+                    .font(.headline)
+                    .foregroundStyle(LRTheme.lightInk)
+                Text("Listen together after a caregiver has reviewed the exact recording. The learning flow remains useful without audio.")
+                    .font(.system(size: 15))
+                    .foregroundStyle(LRTheme.inverseMuted)
+                    .fixedSize(horizontal: false, vertical: true)
+                ProviderWarning(track: track)
+            }
+        }
+    }
 
-        return VStack(alignment: .leading, spacing: 0) {
-            Button {
-                store.selectedLearningStage = stage
-            } label: {
-                HStack(spacing: 12) {
-                    Text("\(number)")
-                        .font(.headline.bold())
-                        .foregroundStyle(stage == .read || stage == .notice ? LRTheme.ink : LRTheme.warmPaper)
-                        .frame(width: 34, height: 34)
-                        .background(stageColor(stage))
-                        .clipShape(Circle())
-                    Label(stage.title, systemImage: stage.systemImage)
-                        .font(.headline.bold())
-                    Spacer()
-                    Image(systemName: complete ? "checkmark.circle.fill" : selected ? "chevron.up" : "chevron.right")
-                        .foregroundStyle(complete ? LRTheme.roadGreen : LRTheme.ink)
-                }
+    private func learningPanel(eyebrow: String, title: String, body: String) -> some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Text(eyebrow.uppercased())
+                .font(.caption.bold())
                 .foregroundStyle(LRTheme.ink)
-                .padding(14)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 5)
+                .background(LRTheme.signalYellow)
+                .clipShape(RoundedRectangle(cornerRadius: 5, style: .continuous))
+            Text(title.uppercased())
+                .lrDisplay(size: 31, relativeTo: .title, color: LRTheme.ink, tracking: -0.5)
+                .lineSpacing(-5)
+                .accessibilityAddTraits(.isHeader)
+            Text(body)
+                .font(.system(size: 15))
+                .lineSpacing(5)
+                .foregroundStyle(LRTheme.ink)
+                .fixedSize(horizontal: false, vertical: true)
+            Divider().overlay(LRTheme.divider)
+            HStack(alignment: .top, spacing: 9) {
+                Image(systemName: "person.2.fill")
+                    .foregroundStyle(LRTheme.warningInk)
+                Text("Caregivers should preview the exact provider result before playing. Completing this step records only an educational acknowledgment, not proof of listening.")
+                    .font(.system(size: 13))
+                    .foregroundStyle(LRTheme.secondaryInk)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            .buttonStyle(.plain)
+        }
+        .padding(20)
+        .frame(maxWidth: .infinity, minHeight: 350, alignment: .topLeading)
+        .background(LRTheme.activityPaper)
+        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+    }
 
-            if selected {
-                VStack(alignment: .leading, spacing: 12) {
-                    Text(stageBody(stage))
-                        .font(.body)
-                    if stage == .listen, let track {
-                        Button {
-                            store.openPlayer(for: track)
-                        } label: {
-                            Label("Open playback options", systemImage: "arrow.up.right.square")
-                                .font(.headline.bold())
-                                .frame(maxWidth: .infinity, minHeight: 46)
-                                .foregroundStyle(LRTheme.warmPaper)
-                                .background(LRTheme.informationBlue)
-                                .clipShape(RoundedRectangle(cornerRadius: 9))
-                        }
+    private var crateStage: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            HStack {
+                Spacer()
+                ZStack {
+                    Circle().fill(LRTheme.deepBlack).frame(width: 132, height: 132)
+                    ForEach(1..<5, id: \.self) { index in
+                        Circle().stroke(LRTheme.darkDivider, lineWidth: 0.75).frame(width: CGFloat(132 - index * 18), height: CGFloat(132 - index * 18))
                     }
-                    if !complete {
-                        Button("Mark \(stage.title) complete") {
-                            store.complete(stage)
+                    Circle().fill(LRTheme.signalYellow).frame(width: 36, height: 36)
+                    Image(systemName: "shippingbox.fill")
+                        .font(.headline)
+                }
+                .accessibilityHidden(true)
+                Spacer()
+            }
+            Text("MAKE IT YOURS")
+                .lrDisplay(size: 31, relativeTo: .title, tracking: -0.5)
+                .accessibilityAddTraits(.isHeader)
+            Text("Finish this session after your family has shared one observation, question, or connection. This acknowledgment does not save a reflection or add a track to a collection.")
+                .font(.system(size: 15))
+                .lineSpacing(5)
+                .foregroundStyle(LRTheme.secondaryInk)
+        }
+        .padding(20)
+        .frame(maxWidth: .infinity, minHeight: 390, alignment: .topLeading)
+        .background(LRTheme.activityPaper)
+        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+    }
+
+    @ViewBuilder
+    private var stageActions: some View {
+        if let track {
+            VStack(spacing: 9) {
+                Divider().overlay(isDarkStage ? LRTheme.darkDivider : LRTheme.divider)
+                if store.selectedLearningStage == .listen {
+                    LRPillButton(
+                        title: "Open playback options",
+                        systemImage: "arrow.up.right.square",
+                        style: .light
+                    ) {
+                        dismiss()
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+                            store.openPlayer(for: track)
                         }
-                        .font(.headline.bold())
-                        .foregroundStyle(LRTheme.ink)
-                        .frame(maxWidth: .infinity, minHeight: 46)
-                        .background(LRTheme.signalYellow)
-                        .clipShape(RoundedRectangle(cornerRadius: 9))
                     }
                 }
-                .padding(.horizontal, 14)
-                .padding(.bottom, 14)
+                LRPillButton(
+                    title: actionTitle,
+                    systemImage: store.selectedLearningStage == .crate ? "checkmark" : "arrow.right",
+                    style: .primary
+                ) {
+                    completeCurrentStage()
+                }
             }
-        }
-        .background(selected ? stageColor(stage).opacity(0.12) : .white.opacity(0.62))
-        .clipShape(RoundedRectangle(cornerRadius: 10))
-        .overlay { RoundedRectangle(cornerRadius: 10).stroke(selected ? stageColor(stage) : LRTheme.concrete, lineWidth: selected ? 2 : 1) }
-    }
-
-    private func stageBody(_ stage: LearningStage) -> String {
-        guard let lesson else { return "This learning stage is not available for the selected track." }
-        return switch stage {
-        case .read: lesson.read
-        case .listen: "Play the selection together when your caregiver has previewed the exact recording. The lesson remains useful without audio."
-        case .notice: lesson.notice
-        case .talk: lesson.talk
-        case .crate: "Save one observation, question, or connection you want your family to revisit later."
+            .padding(.horizontal, LRTheme.mainGutter)
+            .padding(.top, 8)
+            .padding(.bottom, 10)
+            .background(isDarkStage ? LRTheme.asphalt : LRTheme.activityPaper)
         }
     }
 
-    private func stageColor(_ stage: LearningStage) -> Color {
-        switch stage {
-        case .read: LRTheme.signalYellow
-        case .listen: LRTheme.informationBlue
-        case .notice: LRTheme.warningOrange
-        case .talk: LRTheme.roadGreen
-        case .crate: LRTheme.stopRed
+    private var actionTitle: String {
+        switch store.selectedLearningStage {
+        case .read: "Continue"
+        case .listen: "Mark listen complete"
+        case .notice, .talk: "Next"
+        case .crate: "Finish session"
+        }
+    }
+
+    private func completeCurrentStage() {
+        let stage = store.selectedLearningStage
+        store.complete(stage)
+        if stage == .crate {
+            dismiss()
         }
     }
 }

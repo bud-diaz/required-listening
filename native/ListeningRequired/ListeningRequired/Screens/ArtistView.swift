@@ -5,6 +5,7 @@ import ListeningRequiredCore
 
 struct ArtistView: View {
     @EnvironmentObject private var store: AppStore
+    @Environment(\.dismiss) private var dismiss
     let artist: Artist
 
     private var tracks: [Track] {
@@ -12,111 +13,112 @@ struct ArtistView: View {
             .filter { store.lane.allows($0.minimumLane) }
     }
 
+    private var mappedLesson: (Lesson, Track)? {
+        guard
+            let lesson = store.catalog.lessons.first(where: { $0.artistID == artist.id }),
+            let track = store.catalog.track(id: lesson.trackID),
+            store.lane.allows(track.minimumLane)
+        else { return nil }
+        return (lesson, track)
+    }
+
     var body: some View {
-        ScrollView {
-            LazyVStack(alignment: .leading, spacing: 20) {
-                ZStack(alignment: .bottomLeading) {
-                    AbstractArtwork(monogram: artist.monogram, variant: artist.id.hashValue)
-                        .frame(maxWidth: .infinity)
-                    LinearGradient(colors: [.clear, LRTheme.asphalt.opacity(0.96)], startPoint: .center, endPoint: .bottom)
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text(artist.name.uppercased())
-                            .font(.system(size: 42, weight: .black, design: .rounded))
-                            .fontWidth(.condensed)
-                            .minimumScaleFactor(0.7)
-                        Text(artist.genre)
-                            .font(.headline.bold())
-                    }
-                    .foregroundStyle(LRTheme.warmPaper)
-                    .padding(16)
+        VStack(spacing: 0) {
+            LRDetailHeader(backLabel: "Browse", onBack: { dismiss() })
+            ScrollView {
+                LazyVStack(spacing: 0) {
+                    SleeveArtwork(identity: artist.id, mode: .banner)
+                    titleBlock
+                    content
                 }
-                .clipShape(RoundedRectangle(cornerRadius: 14))
+            }
+        }
+        .background(LRTheme.asphalt.ignoresSafeArea())
+        .navigationBarHidden(true)
+    }
 
-                HStack(spacing: 12) {
-                    Button {
-                        if let first = tracks.first { store.openPlayer(for: first) }
-                    } label: {
-                        Label("Play", systemImage: "play.fill")
-                            .font(.headline.bold())
-                            .frame(maxWidth: .infinity, minHeight: 48)
-                            .foregroundStyle(LRTheme.ink)
-                            .background(LRTheme.signalYellow)
-                            .clipShape(RoundedRectangle(cornerRadius: 10))
-                    }
-                    Button {
-                        store.toggleSavedArtist(artist)
-                    } label: {
-                        Label(
-                            store.savedArtistIDs.contains(artist.id) ? "In Crate" : "Add to Crate",
-                            systemImage: store.savedArtistIDs.contains(artist.id) ? "checkmark" : "plus"
-                        )
-                        .font(.headline.bold())
-                        .frame(maxWidth: .infinity, minHeight: 48)
-                        .foregroundStyle(LRTheme.warmPaper)
-                        .background(LRTheme.asphalt)
-                        .clipShape(RoundedRectangle(cornerRadius: 10))
-                    }
+    private var titleBlock: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(artist.name.uppercased())
+                .lrDisplay(size: 42, relativeTo: .largeTitle, color: LRTheme.lightInk, tracking: -0.7)
+                .lineSpacing(-7)
+                .accessibilityAddTraits(.isHeader)
+            Text(artist.genre)
+                .font(.headline)
+                .foregroundStyle(LRTheme.inverseMuted)
+            HStack(spacing: 10) {
+                LRPillButton(title: "Playback options", systemImage: "arrow.up.right.square") {
+                    if let first = tracks.first { store.openPlayer(for: first) }
                 }
-                .buttonStyle(.plain)
-
-                VStack(alignment: .leading, spacing: 9) {
-                    Label("CULTURAL CONTEXT", systemImage: "info.circle.fill")
-                        .font(.headline.bold())
-                        .foregroundStyle(.white)
-                        .padding(.horizontal, 12)
-                        .frame(maxWidth: .infinity, minHeight: 36, alignment: .leading)
-                        .background(LRTheme.informationBlue)
-                    Text(artist.culturalContext)
-                        .font(.body)
-                        .padding(.horizontal, 12)
-                        .padding(.bottom, 12)
+                LRPillButton(
+                    title: store.savedArtistIDs.contains(artist.id) ? "In crate" : "Add to crate",
+                    systemImage: store.savedArtistIDs.contains(artist.id) ? "checkmark" : "plus",
+                    style: .dark
+                ) {
+                    store.toggleSavedArtist(artist)
                 }
-                .background(.white.opacity(0.65))
-                .clipShape(RoundedRectangle(cornerRadius: 10))
-                .overlay { RoundedRectangle(cornerRadius: 10).stroke(LRTheme.informationBlue) }
+            }
+        }
+        .padding(LRTheme.mainGutter)
+        .background(LRTheme.asphalt)
+    }
 
-                if let lesson = store.catalog.lessons.first(where: { $0.artistID == artist.id }),
-                   let lessonTrack = store.catalog.track(id: lesson.trackID) {
+    private var content: some View {
+        VStack(alignment: .leading, spacing: 18) {
+            VStack(alignment: .leading, spacing: 8) {
+                SectionHeading(title: "Cultural Context")
+                Text(artist.culturalContext)
+                    .font(.system(size: 15))
+                    .lineSpacing(5)
+                    .foregroundStyle(LRTheme.secondaryInk)
+            }
+
+            if let (lesson, track) = mappedLesson {
+                VStack(alignment: .leading, spacing: 6) {
+                    SectionHeading(title: "Required Listening")
                     Button {
-                        store.openLearning(for: lessonTrack)
+                        store.openLearning(for: track)
                     } label: {
                         HStack(spacing: 12) {
-                            Image(systemName: "book.fill")
-                                .font(.title2)
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text("REQUIRED LISTENING")
-                                    .font(.caption.bold())
+                            SleeveArtwork(identity: lesson.id, motif: .flow, mode: .thumbnail)
+                                .frame(width: 64, height: 64)
+                            VStack(alignment: .leading, spacing: 3) {
                                 Text(lesson.title)
-                                    .font(.headline.bold())
+                                    .font(.system(size: 15, weight: .bold))
+                                Text("Five-stage guided listening session")
+                                    .font(.caption)
+                                    .foregroundStyle(LRTheme.secondaryInk)
                             }
                             Spacer()
-                            Image(systemName: "arrow.right")
+                            Image(systemName: "chevron.right")
+                                .font(.headline.bold())
+                                .frame(width: LRTheme.minimumTarget, height: LRTheme.minimumTarget)
                         }
                         .foregroundStyle(LRTheme.ink)
-                        .padding(14)
-                        .background(LRTheme.signalYellow)
-                        .clipShape(RoundedRectangle(cornerRadius: 10))
+                        .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
                 }
+            }
 
-                VStack(alignment: .leading, spacing: 14) {
-                    SectionHeading(title: "Essential Tracks")
-                    if tracks.isEmpty {
-                        Text("No tracks are eligible for the selected listening lane.")
-                            .foregroundStyle(.secondary)
-                    } else {
-                        ForEach(Array(tracks.enumerated()), id: \.element.id) { index, track in
-                            TrackRow(track: track, index: index)
-                            if index < tracks.count - 1 { Divider() }
-                        }
+            VStack(alignment: .leading, spacing: 0) {
+                SectionHeading(title: "Essential Tracks")
+                    .padding(.bottom, 4)
+                if tracks.isEmpty {
+                    LREmptyState(
+                        title: "No eligible tracks",
+                        explanation: "No tracks for this artist are available in the selected listening lane."
+                    )
+                } else {
+                    ForEach(tracks) { track in
+                        TrackRow(track: track)
+                        Divider().overlay(LRTheme.divider).padding(.leading, 70)
                     }
                 }
             }
-            .padding(LRTheme.horizontalPadding)
         }
+        .padding(LRTheme.mainGutter)
         .background(LRTheme.warmPaper)
-        .navigationTitle(artist.name)
-        .navigationBarTitleDisplayMode(.inline)
+        .clipShape(UnevenRoundedRectangle(topLeadingRadius: 14, topTrailingRadius: 14))
     }
 }

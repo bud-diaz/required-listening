@@ -7,19 +7,15 @@ struct RootView: View {
         TabView(selection: $store.selectedTab) {
             tabNavigation { ListenView() }
                 .tag(AppStore.Tab.listen)
-                .tabItem { Label("Listen", systemImage: "headphones") }
+                .tabItem { Label("Home", systemImage: store.selectedTab == .listen ? "house.fill" : "house") }
 
             tabNavigation { ExploreView() }
                 .tag(AppStore.Tab.explore)
-                .tabItem { Label("Explore", systemImage: "magnifyingglass") }
+                .tabItem { Label("Browse", systemImage: "magnifyingglass") }
 
             tabNavigation { CrateView() }
                 .tag(AppStore.Tab.crate)
-                .tabItem { Label("Crate", systemImage: "shippingbox") }
-
-            tabNavigation { ProfileView() }
-                .tag(AppStore.Tab.profile)
-                .tabItem { Label("Profile", systemImage: "person.crop.circle") }
+                .tabItem { Label("My Crate", systemImage: store.selectedTab == .crate ? "shippingbox.fill" : "shippingbox") }
         }
         .tint(LRTheme.signalYellow)
         .toolbarBackground(LRTheme.asphalt, for: .tabBar)
@@ -29,10 +25,11 @@ struct RootView: View {
             NowPlayingView()
                 .environmentObject(store)
         }
-        .sheet(isPresented: $store.isLearningPresented) {
+        .fullScreenCover(isPresented: $store.isLearningPresented) {
             LearningView()
                 .environmentObject(store)
         }
+        .preferredColorScheme(.light)
     }
 
     @ViewBuilder

@@ -34,8 +34,8 @@ final class AppStore: ObservableObject {
     }
 
     var activeLesson: Lesson? {
-        guard let currentTrack else { return catalog.lessons.first }
-        return catalog.lesson(forTrackID: currentTrack.id) ?? catalog.lessons.first
+        guard let currentTrack else { return nil }
+        return catalog.lesson(forTrackID: currentTrack.id)
     }
 
     var playerIsActive: Bool {
@@ -87,9 +87,25 @@ final class AppStore: ObservableObject {
     }
 
     func openLearning(for track: Track? = nil) {
-        if let track { currentTrack = track }
+        let candidate = track ?? currentTrack ?? catalog.lessons.first.flatMap { catalog.track(id: $0.trackID) }
+        guard
+            let candidate,
+            lane.allows(candidate.minimumLane),
+            catalog.lesson(forTrackID: candidate.id) != nil
+        else { return }
+        currentTrack = candidate
         selectedLearningStage = completedStages.contains(.read) ? .listen : .read
         isLearningPresented = true
+    }
+
+    func canOpenLearning(for track: Track) -> Bool {
+        lane.allows(track.minimumLane) && catalog.lesson(forTrackID: track.id) != nil
+    }
+
+    func canSelectLearningStage(_ stage: LearningStage) -> Bool {
+        guard let requested = LearningStage.allCases.firstIndex(of: stage) else { return false }
+        let furthestCompleted = completedStages.compactMap { LearningStage.allCases.firstIndex(of: $0) }.max() ?? -1
+        return requested <= furthestCompleted + 1
     }
 
     func toggleLike(_ track: Track) {

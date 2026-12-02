@@ -1,20 +1,42 @@
 import SwiftUI
 
 enum LRTheme {
-    static let signalYellow = Color(hex: 0xFFD21F)
-    static let asphalt = Color(hex: 0x141414)
-    static let warmPaper = Color(hex: 0xF5F1E7)
-    static let carbon = Color(hex: 0x222222)
-    static let roadGreen = Color(hex: 0x146B43)
-    static let informationBlue = Color(hex: 0x0965A8)
-    static let warningOrange = Color(hex: 0xE98A26)
-    static let stopRed = Color(hex: 0xB92D32)
-    static let concrete = Color(hex: 0xD8D4C9)
-    static let ink = Color.black
+    static let signalYellow = Color(hex: 0xFFD000)
+    static let yellowPressed = Color(hex: 0xE9B900)
+    static let asphalt = Color(hex: 0x141310)
+    static let deepBlack = Color(hex: 0x0B0B09)
+    static let carbon = Color(hex: 0x262420)
+    static let warmPaper = Color(hex: 0xF7EED5)
+    static let activityPaper = Color(hex: 0xFAF2E3)
+    static let lightInk = Color(hex: 0xFFF5DD)
+    static let secondaryInk = Color(hex: 0x534B40)
+    static let inverseMuted = Color(hex: 0xC8C1AF)
+    static let divider = Color(hex: 0xCFC4AA)
+    static let darkDivider = Color(hex: 0x4B4740)
+    static let progressTrack = Color(hex: 0xD1C6AA)
+    static let darkProgressTrack = Color(hex: 0x655F53)
+    static let selectedTint = Color(hex: 0xFFEBAD)
+    static let warningInk = Color(hex: 0x71370D)
+    static let successInk = Color(hex: 0x245D40)
+    static let errorInk = Color(hex: 0x9A2926)
+    static let ink = deepBlack
 
-    static let horizontalPadding: CGFloat = 16
-    static let sectionSpacing: CGFloat = 24
-    static let cardRadius: CGFloat = 12
+    // Artwork-only inks.
+    static let burntOrange = Color(hex: 0xE95C24)
+    static let amber = Color(hex: 0xF3A12C)
+    static let ochre = Color(hex: 0xC58D36)
+    static let plum = Color(hex: 0x613D64)
+    static let dustyPink = Color(hex: 0xC6878E)
+    static let dustyBlue = Color(hex: 0x6E9DB7)
+    static let sleeveCream = Color(hex: 0xE9D5AD)
+    static let sleeveBlack = Color(hex: 0x171512)
+
+    static let mainGutter: CGFloat = 20
+    static let denseGutter: CGFloat = 14
+    static let sectionSpacing: CGFloat = 20
+    static let cardRadius: CGFloat = 11
+    static let paperRadius: CGFloat = 14
+    static let minimumTarget: CGFloat = 44
 }
 
 extension Color {
@@ -29,16 +51,45 @@ extension Color {
     }
 }
 
-extension View {
-    func screenTitleStyle(inverse: Bool = false) -> some View {
-        font(.system(.largeTitle, design: .rounded, weight: .black))
-            .fontWidth(.condensed)
-            .foregroundStyle(inverse ? LRTheme.warmPaper : LRTheme.ink)
+private struct LRDisplayModifier: ViewModifier {
+    @ScaledMetric private var scaledSize: CGFloat
+    let color: Color
+    let tracking: CGFloat
+
+    init(size: CGFloat, relativeTo textStyle: Font.TextStyle, color: Color, tracking: CGFloat) {
+        _scaledSize = ScaledMetric(wrappedValue: size, relativeTo: textStyle)
+        self.color = color
+        self.tracking = tracking
     }
 
-    func sectionTitleStyle(inverse: Bool = false) -> some View {
-        font(.system(.title3, design: .rounded, weight: .black))
+    func body(content: Content) -> some View {
+        content
+            .font(.system(size: scaledSize, weight: .black))
             .fontWidth(.condensed)
-            .foregroundStyle(inverse ? LRTheme.warmPaper : LRTheme.ink)
+            .tracking(tracking)
+            .foregroundStyle(color)
+    }
+}
+
+extension View {
+    func lrDisplay(
+        size: CGFloat,
+        relativeTo textStyle: Font.TextStyle = .title,
+        color: Color = LRTheme.ink,
+        tracking: CGFloat = -0.4
+    ) -> some View {
+        modifier(LRDisplayModifier(size: size, relativeTo: textStyle, color: color, tracking: tracking))
+    }
+
+    func lrScreenTitle(color: Color = LRTheme.ink) -> some View {
+        lrDisplay(size: 36, relativeTo: .largeTitle, color: color, tracking: -0.5)
+    }
+
+    func lrSectionTitle(color: Color = LRTheme.ink) -> some View {
+        lrDisplay(size: 19, relativeTo: .title3, color: color, tracking: 0)
+    }
+
+    func lrButtonLabel(color: Color = LRTheme.ink) -> some View {
+        lrDisplay(size: 16, relativeTo: .headline, color: color, tracking: 0.1)
     }
 }

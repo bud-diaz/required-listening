@@ -4,54 +4,76 @@ import ListeningRequiredCore
 #endif
 
 struct ExploreView: View {
-    @EnvironmentObject private var store: AppStore
+    enum BrowseFilter: String, CaseIterable, Identifiable {
+        case all = "All"
+        case collections = "Collections"
+        case artists = "Artists"
+        var id: String { rawValue }
+    }
 
-    private let eras = [
-        ("’70s", "The Roots", "record.circle"),
-        ("’80s", "The Build", "radio"),
-        ("’90s", "The Golden Era", "opticaldisc"),
-        ("’00s", "The Expansion", "mic.fill"),
-        ("’10s", "The New Wave", "laptopcomputer"),
-        ("’20s", "What’s Next", "headphones"),
-    ]
+    @EnvironmentObject private var store: AppStore
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @State private var filter: BrowseFilter = .all
 
     private var searchResults: [Track] {
-        guard !store.searchQuery.trimmingCharacters(in: .whitespaces).isEmpty else { return [] }
-        let query = store.searchQuery.localizedLowercase
+        let query = store.searchQuery.trimmingCharacters(in: .whitespacesAndNewlines).localizedLowercase
+        guard !query.isEmpty else { return [] }
         return store.visibleTracks.filter {
             $0.title.localizedLowercase.contains(query) || $0.artistName.localizedLowercase.contains(query)
         }
     }
 
+    private var columns: [GridItem] {
+        dynamicTypeSize.isAccessibilitySize
+            ? [GridItem(.flexible())]
+            : [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)]
+    }
+
     var body: some View {
-        ScrollView {
-            LazyVStack(alignment: .leading, spacing: LRTheme.sectionSpacing) {
-                Text("Explore")
-                    .screenTitleStyle()
-                    .accessibilityAddTraits(.isHeader)
+        VStack(spacing: 0) {
+            LRMasthead(
+                descriptor: "Curated listening\nsessions that teach\nthrough music",
+                title: "Browse"
+            )
 
-                searchField
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: 16) {
+                    filterStrip
+                    searchField
+                    if store.searchQuery.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                        catalogGrid
+                    } else {
+                        results
+                    }
+                }
+                .padding(.horizontal, LRTheme.denseGutter)
+                .padding(.top, 8)
+                .padding(.bottom, 28)
+            }
+            .background(LRTheme.warmPaper)
+            .clipShape(UnevenRoundedRectangle(topLeadingRadius: 14, topTrailingRadius: 14))
+        }
+        .background(LRTheme.signalYellow.ignoresSafeArea())
+        .navigationBarHidden(true)
+    }
 
-                if store.searchQuery.isEmpty {
-                    curriculumCard
-                    eraGrid
-                    genreCards
-                    artistSection
-                } else {
-                    results
+    private var filterStrip: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                ForEach(BrowseFilter.allCases) { item in
+                    FilterChip(label: item.rawValue, selected: filter == item) {
+                        filter = item
+                    }
                 }
             }
-            .padding(.horizontal, LRTheme.horizontalPadding)
-            .padding(.top, 14)
-            .padding(.bottom, 24)
         }
-        .background(LRTheme.warmPaper)
-        .navigationBarHidden(true)
+        .accessibilityLabel("Browse filters")
     }
 
     private var searchField: some View {
         HStack(spacing: 10) {
             Image(systemName: "magnifyingglass")
+                .foregroundStyle(LRTheme.secondaryInk)
             TextField("Search approved artists and tracks", text: $store.searchQuery)
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
@@ -60,129 +82,98 @@ struct ExploreView: View {
                     store.searchQuery = ""
                 } label: {
                     Image(systemName: "xmark.circle.fill")
+                        .frame(width: LRTheme.minimumTarget, height: LRTheme.minimumTarget)
                 }
+                .buttonStyle(.plain)
                 .accessibilityLabel("Clear search")
             }
         }
-        .padding(.horizontal, 14)
+        .padding(.leading, 14)
         .frame(minHeight: 48)
-        .background(.white)
-        .clipShape(RoundedRectangle(cornerRadius: 12))
-        .overlay { RoundedRectangle(cornerRadius: 12).stroke(LRTheme.concrete) }
+        .background(LRTheme.activityPaper)
+        .clipShape(RoundedRectangle(cornerRadius: 11, style: .continuous))
+        .overlay { RoundedRectangle(cornerRadius: 11).stroke(LRTheme.divider, lineWidth: 1) }
     }
 
-    private var curriculumCard: some View {
-        Button {
-            if let track = store.visibleTracks.first {
-                store.openLearning(for: track)
-            }
-        } label: {
-            HStack(spacing: 14) {
-                Image(systemName: "book.fill")
-                    .font(.largeTitle.bold())
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("CURRICULUM")
-                        .font(.system(.title2, design: .rounded, weight: .black))
-                        .fontWidth(.condensed)
-                    Text("Guided listening by theme")
-                        .font(.subheadline.bold())
-                }
-                Spacer()
-                Image(systemName: "arrow.right")
-                    .font(.title2.bold())
-            }
-            .foregroundStyle(LRTheme.warmPaper)
-            .padding(16)
-            .frame(maxWidth: .infinity, minHeight: 96)
-            .background(LRTheme.informationBlue)
-            .clipShape(RoundedRectangle(cornerRadius: LRTheme.cardRadius))
-        }
-        .buttonStyle(.plain)
-    }
-
-    private var eraGrid: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            SectionHeading(title: "Browse by Era")
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 3), spacing: 16) {
-                ForEach(eras, id: \.0) { era in
-                    EraSign(decade: era.0, title: era.1, symbol: era.2)
-                }
-            }
-        }
-    }
-
-    private var genreCards: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            SectionHeading(title: "Browse by Genre")
-            HStack(spacing: 12) {
-                genreCard("Hip-Hop", symbol: "music.mic", color: LRTheme.roadGreen)
-                genreCard("R&B + Soul", symbol: "record.circle", color: LRTheme.roadGreen)
-            }
-        }
-    }
-
-    private func genreCard(_ title: String, symbol: String, color: Color) -> some View {
-        Label(title, systemImage: symbol)
-            .font(.headline.bold())
-            .foregroundStyle(.white)
-            .frame(maxWidth: .infinity, minHeight: 58)
-            .background(color)
-            .clipShape(RoundedRectangle(cornerRadius: 10))
-    }
-
-    private var artistSection: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            SectionHeading(title: "Approved Artists")
-            ForEach(Array(store.catalog.artists.enumerated()), id: \.element.id) { index, artist in
-                NavigationLink {
-                    ArtistView(artist: artist)
-                } label: {
-                    HStack(spacing: 14) {
-                        AbstractArtwork(monogram: artist.monogram, variant: index)
-                            .frame(width: 72, height: 72)
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(artist.name)
-                                .font(.headline.bold())
-                            Text(artist.genre)
-                                .font(.subheadline)
-                                .foregroundStyle(.secondary)
-                            Label("Cultural context available", systemImage: "book.closed")
-                                .font(.caption.bold())
-                                .foregroundStyle(LRTheme.informationBlue)
+    @ViewBuilder
+    private var catalogGrid: some View {
+        if filter == .all || filter == .collections {
+            VStack(alignment: .leading, spacing: 10) {
+                SectionHeading(title: "Listening Collections")
+                LazyVGrid(columns: columns, alignment: .leading, spacing: 20) {
+                    ForEach(store.catalog.collections) { collection in
+                        NavigationLink {
+                            CollectionView(collection: collection)
+                        } label: {
+                            EditorialCollectionCard(collection: collection)
                         }
-                        Spacer()
-                        Image(systemName: "chevron.right")
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("\(collection.title), \(collection.subtitle), \(collection.trackIDs.count) tracks")
                     }
-                    .foregroundStyle(LRTheme.ink)
-                    .padding(10)
-                    .background(.white.opacity(0.55))
-                    .clipShape(RoundedRectangle(cornerRadius: 12))
                 }
-                .buttonStyle(.plain)
+            }
+        }
+
+        if filter == .all || filter == .artists {
+            VStack(alignment: .leading, spacing: 10) {
+                SectionHeading(title: "Curriculum Artists")
+                LazyVGrid(columns: columns, alignment: .leading, spacing: 20) {
+                    ForEach(store.catalog.artists) { artist in
+                        NavigationLink {
+                            ArtistView(artist: artist)
+                        } label: {
+                            VStack(alignment: .leading, spacing: 7) {
+                                ZStack(alignment: .bottomLeading) {
+                                    SleeveArtwork(identity: artist.id, mode: .wideHero)
+                                    LinearGradient(colors: [.clear, LRTheme.asphalt.opacity(0.9)], startPoint: .center, endPoint: .bottom)
+                                    Text(artist.name.uppercased())
+                                        .lrDisplay(size: 24, relativeTo: .title2, color: LRTheme.lightInk, tracking: -0.3)
+                                        .lineSpacing(-5)
+                                        .padding(10)
+                                }
+                                .aspectRatio(1.22, contentMode: .fit)
+                                Text(artist.genre)
+                                    .font(.system(size: 13))
+                                    .foregroundStyle(LRTheme.secondaryInk)
+                                    .lineLimit(2)
+                                Label("Cultural context", systemImage: "book.closed")
+                                    .font(.caption.bold())
+                                    .foregroundStyle(LRTheme.ink)
+                            }
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
             }
         }
     }
 
     private var results: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: 8) {
             SectionHeading(title: "Approved Catalog")
             if searchResults.isEmpty {
-                ContentUnavailableView.search(text: store.searchQuery)
+                LREmptyState(
+                    title: "No matches in your listening catalog",
+                    explanation: "Try another artist or track title.",
+                    actionTitle: "Clear search",
+                    action: { store.searchQuery = "" }
+                )
             } else {
-                ForEach(Array(searchResults.enumerated()), id: \.element.id) { index, track in
-                    TrackRow(track: track, index: index)
+                ForEach(searchResults) { track in
+                    TrackRow(track: track)
+                    Divider().overlay(LRTheme.divider)
                 }
             }
-            VStack(alignment: .leading, spacing: 8) {
-                Label("External provider search", systemImage: "arrow.up.right.square")
-                    .font(.headline.bold())
-                Text("Search outside Listening Required only after a caregiver previews the exact recording. External results are not treated as approved catalog matches.")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
+            VStack(alignment: .leading, spacing: 5) {
+                Label("EXTERNAL PROVIDER SEARCH", systemImage: "arrow.up.right.square")
+                    .font(.caption.bold())
+                Text("External results still require a caregiver to preview the exact recording and never become an approved catalog match.")
+                    .font(.system(size: 13))
+                    .foregroundStyle(LRTheme.secondaryInk)
             }
-            .padding(14)
-            .background(LRTheme.concrete.opacity(0.45))
-            .clipShape(RoundedRectangle(cornerRadius: 12))
+            .padding(12)
+            .background(LRTheme.selectedTint)
+            .clipShape(RoundedRectangle(cornerRadius: 9))
         }
     }
 }

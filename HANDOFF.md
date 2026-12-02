@@ -14,20 +14,24 @@ Plan of record: [`docs/APP_PLAN.md`](docs/APP_PLAN.md) · Connected Families:
 
 **Standalone native SwiftUI showcase (2026-12-01):** branch
 `feat/native-ios-streaming-redesign` adds `native/ListeningRequired`, a separate iOS 17 SwiftUI
-target that interprets `docs/Listening Required App Showcase.png` without modifying Expo's generated
-native directories or existing TypeScript application. It includes the four-tab shell, education-first
-Listen/Explore hierarchy, persistent mini-player, capability-aware Now Playing, artist and collection
-details, Crate/Profile, and all five Listen & Learn stages. Its small catalog is derived from approved
-Al Green pack and Chief Keef core records; all art is procedural, playback remains an honest external
-handoff in Release, and the deterministic transport state is compiled only for Debug. A Linux-buildable
-Swift package covers the catalog/lane/stage/playback invariants (5 tests passing); the same sources now
-also match xtool's SwiftPM app layout, while the checked-in Xcode project/shared scheme remain available
-for macOS. xtool 1.22.2 compiled the full arm64 iOS target against its iPhoneOS 27 SDK, provisioned and
-signed `com.requiredlistening.app`, and produced a 2.7 MB Debug IPA at
-`native/ListeningRequired/xtool/ListeningRequired.ipa` (ignored build output). xtool then installed
-and device-verified that IPA successfully on "CJ’s iPhone (2)" over USB. Two automatic launch attempts
-reached `Launching ListeningRequired...` but returned `DebugserverClient.Error.unknown`; manual icon
-launch and the physical-device visual/accessibility review remain open.
+target that now follows `docs/listening-required-native-design-spec.md` and the supplied six-screen
+yellow/cream/asphalt reference without modifying Expo, Supabase, generated native directories, or the
+existing TypeScript application. The visible shell is Home/Browse/My Crate, with Profile retained via
+labeled account paths; Collection, Artist, Playback Options, the mini-player, and all five focused
+Listen & Learn stages remain. Shared Canvas primitives generate six stable ID-derived record-sleeve
+motifs and a sleeve/vinyl session composition; the old road-sign cards, rounded display face,
+illustrative era/genre filters, and no-op playback chrome are gone. Runtime copy/counts remain derived
+from the small approved Al Green/Chief Keef fixture. Release never fabricates transport or provider
+progress; the deterministic no-audio transport remains Debug-only. The unrelated-lesson fallback was
+also removed: an unmatched track cannot open the first sample lesson. xtool compiles, provisions, and
+signs both Debug and Release arm64 iOS builds against iPhoneOS 27. The exact core sources pass 6 tests
+in a temporary core-only Linux harness; the checked-in package's literal `swift test` still fails
+before execution because its pre-existing manifest also compiles the SwiftUI target on Linux, where
+`Combine` is unavailable. Evidence and deviations are in
+`docs/native-redesign-evidence/IMPLEMENTATION_REPORT.md`. The signed Debug IPA is installed on
+"CJ’s iPhone (2)" over USB and now packages the same verified 1024×1024 yellow hand-and-cassette icon
+as the Expo app. Native screenshot/accessibility acceptance is still open; no capture has been
+substituted for an actual on-device review.
 
 **Showcase visual correction (2026-12-01):** the first streaming implementation had retained the
 legacy yellow Sound Traffic shell and layered new catalog sections into it, so the installed app did
@@ -527,14 +531,17 @@ approval separately from their overall unit review; their app-specific Notice/Ta
 
 ## Next step
 
-**Native SwiftUI showcase:** the signed IPA is installed on "CJ’s iPhone (2)". Launch Listening
-Required from its Home Screen icon (xtool's debugserver launch handshake failed after installation),
-then inspect Dynamic Type, VoiceOver, reduced motion, the caregiver-preview transition, debug
-mini-player, and all five learning stages.
-Also run the shared Xcode scheme on small/large iPhone simulators when the Mac is available. The
-target deliberately does not connect to the Expo stores, SQLite, Supabase, provider URLs, or
-Connected Families authority; integrating those production systems would require a separately
-approved migration architecture rather than silently duplicating the existing app state.
+**Native SwiftUI showcase:** use the now-connected registered iPhone, then capture the matrix listed in
+`docs/native-redesign-evidence/IMPLEMENTATION_REPORT.md`: the six 390×844 reference states plus
+320/375/430 widths, iPad, largest Dynamic Type, dark appearance, Reduce Motion, warning/unavailable/
+empty states, Profile, and Release/Debug Playback Options. Compare those ordinary native captures
+side-by-side with `docs/design/listening-required-reference.png`; refine layout/art/type until every
+visual rubric category passes. Run the shared Xcode scheme and VoiceOver/Voice Control checks. Do not
+call the redesign visually accepted from the successful xtool builds alone. Also decide whether to
+repair the pre-existing Package.swift Linux topology so literal `swift test` excludes the SwiftUI app
+target without breaking xtool's cross-compile discovery. The target deliberately does not connect to
+Expo stores, SQLite, Supabase, provider URLs, or Connected Families authority; that would require a
+separately approved migration architecture.
 
 **Streaming Redesign:** continue Phase 10 from
 `docs/streaming-redesign/PHASE_10_RELEASE_AUDIT.md`. Intentionally align the six Expo SDK 58 patch
@@ -637,6 +644,22 @@ next Connected Families work is physical/policy pilot acceptance, not further im
 ## Log
 
 Newest first. One line per commit: date, short hash once known, what changed.
+
+- 2026-12-02: Added xtool's `iconPath` for the standalone native target, pointing to the existing
+  1024×1024 yellow hand-and-cassette launcher artwork. Rebuilt and signed the Debug IPA, verified the
+  packaged `icon.png` is byte-identical to `assets/icon.png` and selected by `CFBundleIconFile`, then
+  installed it successfully over USB on "CJ’s iPhone (2)".
+
+- 2026-12-01: Rebuilt the standalone native SwiftUI showcase against the supplied six-screen design
+  specification/reference: three-tab Home/Browse/My Crate shell, full yellow mastheads, cream liner-
+  note surfaces, asphalt session/player surfaces, compressed type, six stable Canvas sleeve motifs,
+  vinyl session art, focused five-stage learning, semantic Crate rows, and matching adjacent Artist/
+  Profile/Playback Options surfaces. Preserved actual catalog/safety state and removed the unrelated-
+  lesson fallback, fake category chrome, no-op queue, and Release transport. Debug and Release signed
+  xtool builds pass; exact core sources pass 6 tests in a core-only harness. Literal repository
+  `swift test` retains its pre-existing Linux SwiftUI/Combine failure. Native before/after captures
+  remain blocked because the Mac is unreachable and no iPhone is connected; the evidence report
+  explicitly leaves visual acceptance open.
 
 - 2026-12-01: Installed and device-verified the signed native SwiftUI Debug IPA successfully on
   "CJ’s iPhone (2)" via xtool/USB. Automatic launching reached the app but xtool reported

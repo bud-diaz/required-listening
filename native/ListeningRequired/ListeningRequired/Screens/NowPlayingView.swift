@@ -8,183 +8,153 @@ struct NowPlayingView: View {
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        NavigationStack {
-            ZStack {
-                LRTheme.asphalt.ignoresSafeArea()
-                if let track = store.currentTrack {
-                    ScrollView {
-                        VStack(spacing: 22) {
-                            AbstractArtwork(monogram: track.monogram, variant: 2, cornerRadius: 14)
-                                .frame(maxWidth: 420)
-
-                            HStack(alignment: .top) {
-                                VStack(alignment: .leading, spacing: 5) {
-                                    Text(track.title)
-                                        .font(.system(.title2, design: .rounded, weight: .black))
-                                        .fontWidth(.condensed)
-                                    Text(track.artistName)
-                                        .font(.headline)
-                                        .foregroundStyle(LRTheme.concrete)
-                                }
-                                Spacer()
-                                Button {
-                                    store.toggleLike(track)
-                                } label: {
-                                    Image(systemName: store.likedTrackIDs.contains(track.id) ? "heart.fill" : "heart")
-                                        .font(.title2)
-                                        .frame(width: 44, height: 44)
-                                }
-                                .foregroundStyle(store.likedTrackIDs.contains(track.id) ? LRTheme.signalYellow : LRTheme.warmPaper)
-                                .accessibilityLabel(store.likedTrackIDs.contains(track.id) ? "Remove from liked songs" : "Add to liked songs")
-                            }
-
-                            statusPanel(track)
-                            controls
-
-                            HStack(spacing: 12) {
-                                Button { } label: {
-                                    Label("Queue", systemImage: "list.bullet")
-                                        .font(.subheadline.bold())
-                                        .frame(maxWidth: .infinity, minHeight: 48)
-                                        .background(LRTheme.carbon)
-                                        .clipShape(RoundedRectangle(cornerRadius: 10))
-                                }
-                                Button {
-                                    store.openLearning(for: track)
-                                } label: {
-                                    Label("Listen & Learn", systemImage: "book.fill")
-                                        .font(.subheadline.bold())
-                                        .foregroundStyle(LRTheme.ink)
-                                        .frame(maxWidth: .infinity, minHeight: 48)
-                                        .background(LRTheme.signalYellow)
-                                        .clipShape(RoundedRectangle(cornerRadius: 10))
-                                }
-                            }
-                            .buttonStyle(.plain)
-                        }
-                        .foregroundStyle(LRTheme.warmPaper)
-                        .padding(.horizontal, 20)
-                        .padding(.bottom, 32)
+        VStack(spacing: 0) {
+            LRDetailHeader(backLabel: "Close", onBack: { dismiss() })
+            if let track = store.currentTrack {
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 18) {
+                        RecordSleeveHero(identity: track.id)
+                        titleBlock(track)
+                        statusPanel(track)
+#if DEBUG
+                        debugTransport
+#endif
+                        actions(track)
                     }
-                } else {
-                    ContentUnavailableView(
-                        "Nothing selected",
-                        systemImage: "headphones",
-                        description: Text("Choose an eligible track from Listen or Explore.")
-                    )
-                    .foregroundStyle(LRTheme.warmPaper)
+                    .padding(.horizontal, LRTheme.mainGutter)
+                    .padding(.top, 16)
+                    .padding(.bottom, 28)
                 }
+            } else {
+                LREmptyState(
+                    title: "Nothing selected",
+                    explanation: "Choose an eligible track from Home or Browse.",
+                    actionTitle: "Close",
+                    action: { dismiss() }
+                )
+                .foregroundStyle(LRTheme.lightInk)
+                .frame(maxHeight: .infinity)
             }
-            .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    Button {
-                        dismiss()
-                    } label: {
-                        Image(systemName: "chevron.down")
-                    }
-                    .accessibilityLabel("Close Now Playing")
-                }
-                ToolbarItem(placement: .principal) {
-                    VStack(spacing: 0) {
-                        Text("PLAYBACK")
-                            .font(.caption2.bold())
-                            .foregroundStyle(LRTheme.signalYellow)
-                        Text("The Crate")
-                            .font(.caption.bold())
-                    }
-                }
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button { } label: { Image(systemName: "ellipsis") }
-                        .accessibilityLabel("More playback options")
-                }
+        }
+        .background(LRTheme.asphalt.ignoresSafeArea())
+        .preferredColorScheme(.light)
+    }
+
+    private func titleBlock(_ track: Track) -> some View {
+        HStack(alignment: .top, spacing: 12) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text("PLAYBACK OPTIONS")
+                    .font(.caption.bold())
+                    .foregroundStyle(LRTheme.signalYellow)
+                Text(track.title.uppercased())
+                    .lrDisplay(size: 36, relativeTo: .largeTitle, color: LRTheme.lightInk, tracking: -0.6)
+                    .lineSpacing(-7)
+                    .accessibilityAddTraits(.isHeader)
+                Text(track.artistName)
+                    .font(.headline)
+                    .foregroundStyle(LRTheme.inverseMuted)
             }
-            .toolbarColorScheme(.dark, for: .navigationBar)
-            .toolbarBackground(LRTheme.asphalt, for: .navigationBar)
-            .toolbarBackground(.visible, for: .navigationBar)
+            Spacer(minLength: 4)
+            Button {
+                store.toggleLike(track)
+            } label: {
+                Image(systemName: store.likedTrackIDs.contains(track.id) ? "heart.fill" : "heart")
+                    .font(.title2)
+                    .foregroundStyle(store.likedTrackIDs.contains(track.id) ? LRTheme.signalYellow : LRTheme.lightInk)
+                    .frame(width: LRTheme.minimumTarget, height: LRTheme.minimumTarget)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(store.likedTrackIDs.contains(track.id) ? "Remove from liked tracks" : "Like this track")
         }
     }
 
     @ViewBuilder
     private func statusPanel(_ track: Track) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 10) {
             Label(store.playbackStatus.statusLabel, systemImage: statusSymbol)
                 .font(.headline.bold())
                 .foregroundStyle(statusColor)
-            if let note = track.caregiverNote,
-               store.playbackStatus == .caregiverPreviewRequired {
-                Text(note)
-                    .font(.subheadline)
-                Button("I reviewed this result") {
+            switch store.playbackStatus {
+            case .caregiverPreviewRequired:
+                ProviderWarning(track: track)
+                LRPillButton(title: "I reviewed this result", systemImage: "checkmark", style: .primary) {
                     store.approvePreview()
                 }
-                .font(.headline.bold())
-                .foregroundStyle(LRTheme.ink)
-                .frame(maxWidth: .infinity, minHeight: 46)
-                .background(LRTheme.signalYellow)
-                .clipShape(RoundedRectangle(cornerRadius: 9))
-            } else if store.playbackStatus == .externalHandoff {
-                Text("Transport and listening progress stay with your selected music service. This app will not invent either one.")
-                    .font(.subheadline)
-                Button("Choose music service") {
+            case .externalHandoff:
+                Text("No exact provider destination is configured in this native showcase. Transport and listening progress stay with the family's music service; this app does not invent either one.")
+                    .font(.system(size: 14))
+                    .foregroundStyle(LRTheme.inverseMuted)
 #if DEBUG
+                LRPillButton(title: "Start debug preview", systemImage: "play.fill", style: .light) {
                     store.togglePlayback()
-#endif
                 }
-                .font(.headline.bold())
-                .foregroundStyle(LRTheme.ink)
-                .frame(maxWidth: .infinity, minHeight: 46)
-                .background(LRTheme.signalYellow)
-                .clipShape(RoundedRectangle(cornerRadius: 9))
-            } else if store.playbackStatus.isObservablePlayback {
-                Text("Deterministic debug preview — no audio or provider progress is claimed.")
-                    .font(.caption)
-                    .foregroundStyle(LRTheme.concrete)
-                ProgressView(value: 0.38)
-                    .tint(LRTheme.signalYellow)
-                    .accessibilityLabel("Simulated debug progress")
+#endif
+            case .demoPlaying, .demoPaused:
+                Text("DEBUG PREVIEW — NO AUDIO")
+                    .font(.caption.bold())
+                    .foregroundStyle(LRTheme.signalYellow)
+                Text("This deterministic state exists only to test transport continuity. It is not a listening event.")
+                    .font(.system(size: 13))
+                    .foregroundStyle(LRTheme.inverseMuted)
+            case let .unavailable(message):
+                Text(message)
+                    .font(.system(size: 14))
+                    .foregroundStyle(LRTheme.inverseMuted)
+            case .idle, .resolving:
+                Text("Choose a track from the eligible catalog to continue.")
+                    .font(.system(size: 14))
+                    .foregroundStyle(LRTheme.inverseMuted)
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .background(LRTheme.carbon)
-        .clipShape(RoundedRectangle(cornerRadius: 10))
+        .clipShape(RoundedRectangle(cornerRadius: 11, style: .continuous))
     }
 
-    private var controls: some View {
-        HStack {
-            control("shuffle", label: "Shuffle", enabled: false) { }
-            Spacer()
-            control("backward.end.fill", label: "Previous", enabled: store.playbackStatus.isObservablePlayback) { }
-            Spacer()
-            Button {
-                store.togglePlayback()
-            } label: {
-                Image(systemName: store.playbackStatus == .demoPlaying ? "pause.fill" : "play.fill")
-                    .font(.title.bold())
-                    .foregroundStyle(LRTheme.asphalt)
-                    .frame(width: 64, height: 64)
-                    .background(LRTheme.warmPaper)
-                    .clipShape(Circle())
+#if DEBUG
+    private var debugTransport: some View {
+        Group {
+            if store.playbackStatus.isObservablePlayback {
+                HStack(spacing: 24) {
+                    Spacer()
+                    Button {
+                        store.togglePlayback()
+                    } label: {
+                        Image(systemName: store.playbackStatus == .demoPlaying ? "pause.fill" : "play.fill")
+                            .font(.title.bold())
+                            .foregroundStyle(LRTheme.asphalt)
+                            .frame(width: 64, height: 64)
+                            .background(LRTheme.activityPaper)
+                            .clipShape(Circle())
+                    }
+                    .buttonStyle(LRPressedButtonStyle())
+                    .accessibilityLabel(store.playbackStatus == .demoPlaying ? "Pause debug preview" : "Resume debug preview")
+                    Spacer()
+                }
             }
-            .disabled(store.playbackStatus == .caregiverPreviewRequired || store.playbackStatus == .externalHandoff)
-            .accessibilityLabel(store.playbackStatus == .demoPlaying ? "Pause" : "Play")
-            Spacer()
-            control("forward.end.fill", label: "Next", enabled: store.playbackStatus.isObservablePlayback) { }
-            Spacer()
-            control("repeat", label: "Repeat", enabled: false) { }
         }
     }
+#endif
 
-    private func control(_ symbol: String, label: String, enabled: Bool, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Image(systemName: symbol)
-                .font(.title3.bold())
-                .frame(width: 44, height: 44)
+    private func actions(_ track: Track) -> some View {
+        VStack(spacing: 10) {
+            if store.canOpenLearning(for: track) {
+                LRPillButton(title: "Listen & Learn", systemImage: "book.fill", style: .primary) {
+                    dismiss()
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+                        store.openLearning(for: track)
+                    }
+                }
+            }
+            LRPillButton(
+                title: store.likedTrackIDs.contains(track.id) ? "Remove from liked tracks" : "Add to liked tracks",
+                systemImage: store.likedTrackIDs.contains(track.id) ? "heart.slash" : "heart",
+                style: .dark
+            ) {
+                store.toggleLike(track)
+            }
         }
-        .disabled(!enabled)
-        .opacity(enabled ? 1 : 0.35)
-        .accessibilityLabel(label)
-        .accessibilityHint(enabled ? "" : "Unavailable for external handoff playback")
     }
 
     private var statusSymbol: String {
@@ -201,8 +171,8 @@ struct NowPlayingView: View {
     private var statusColor: Color {
         switch store.playbackStatus {
         case .caregiverPreviewRequired: LRTheme.signalYellow
-        case .unavailable: LRTheme.warningOrange
-        default: LRTheme.warmPaper
+        case .unavailable: LRTheme.burntOrange
+        default: LRTheme.lightInk
         }
     }
 }
