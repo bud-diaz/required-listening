@@ -76,7 +76,7 @@ struct PassedDownTrackCard: View {
                     Text(unit.passedDownBlurb)
                         .font(.system(size: 14, weight: .bold))
                         .foregroundStyle(LRTheme.inverseMuted)
-                        .lineLimit(2)
+                        .lineLimit(4)
                         .fixedSize(horizontal: false, vertical: true)
                     transport(track: track)
                         .frame(maxWidth: .infinity, alignment: .center)
