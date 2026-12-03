@@ -575,10 +575,11 @@ struct EditorialCollectionCard: View {
 /// Browse's "Packs" carousel card. Metadata-only — no navigation destination in this lightweight
 /// pass (there's no ported lesson/track content behind a pack yet); only the install pill is
 /// interactive.
+/// Browse's "Packs" carousel card — purely informational; tapping it (wired by the caller via
+/// `NavigationLink`) opens `PackDetailView` where units are browsed/installed individually.
 struct LessonPackCard: View {
     let pack: LessonPack
-    let isInstalled: Bool
-    let onToggleInstalled: () -> Void
+    let installedCount: Int
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -592,23 +593,21 @@ struct LessonPackCard: View {
                 .font(.system(size: 12))
                 .foregroundStyle(LRTheme.secondaryInk)
                 .lineLimit(3)
-            Label("\(pack.publisher) · \(pack.lessonCount) lessons", systemImage: "square.stack.3d.up.fill")
+            Label("\(pack.publisher) · \(pack.unitCount) units", systemImage: "square.stack.3d.up.fill")
                 .font(.caption.bold())
                 .foregroundStyle(LRTheme.ink)
-            Button(action: onToggleInstalled) {
-                Text(isInstalled ? "Installed" : "Install")
-                    .font(.system(size: 12, weight: .bold))
-                    .frame(maxWidth: .infinity, minHeight: 36)
-            }
-            .buttonStyle(LRPressedButtonStyle())
-            .background(isInstalled ? LRTheme.activityPaper : LRTheme.signalYellow)
-            .foregroundStyle(LRTheme.ink)
-            .clipShape(Capsule())
-            .overlay {
-                if isInstalled {
-                    Capsule().stroke(LRTheme.divider, lineWidth: 1)
+            Text(installedCount > 0 ? "\(installedCount) of \(pack.unitCount) installed" : "Tap to browse units")
+                .font(.system(size: 12, weight: .semibold))
+                .foregroundStyle(installedCount > 0 ? LRTheme.ink : LRTheme.secondaryInk)
+                .padding(.horizontal, 10)
+                .frame(minHeight: 30)
+                .background(installedCount > 0 ? LRTheme.signalYellow : Color.clear)
+                .clipShape(Capsule())
+                .overlay {
+                    if installedCount == 0 {
+                        Capsule().stroke(LRTheme.divider, lineWidth: 1)
+                    }
                 }
-            }
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)

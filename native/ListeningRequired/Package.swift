@@ -18,7 +18,11 @@ let package = Package(
             dependencies: ["ListeningRequiredCore"],
             path: "ListeningRequired",
             exclude: ["Core"],
-            resources: [.copy("Resources/catalog.v1.json")]
+            resources: [
+                .copy("Resources/catalog.v1.json"),
+                .copy("Resources/pack-01-soul-foundation.json"),
+                .copy("Resources/pack-02-the-new-wave.json"),
+            ]
         ),
         .testTarget(
             name: "ListeningRequiredCoreTests",

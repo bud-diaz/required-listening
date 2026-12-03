@@ -1,4 +1,5 @@
 import SwiftUI
+import SwiftData
 #if canImport(ListeningRequiredCore)
 import ListeningRequiredCore
 #endif
@@ -12,7 +13,13 @@ struct ExploreView: View {
     }
 
     @EnvironmentObject private var store: AppStore
+    @Query private var installedUnits: [SDUnit]
     @State private var filter: BrowseFilter = .all
+
+    private func installedCount(for pack: LessonPack) -> Int {
+        let installedIDs = Set(installedUnits.map(\.id))
+        return PackCatalog.unitSummaries(for: pack.id).filter { installedIDs.contains($0.id) }.count
+    }
 
     private var searchResults: [Track] {
         let query = store.searchQuery.trimmingCharacters(in: .whitespacesAndNewlines).localizedLowercase
@@ -102,13 +109,15 @@ struct ExploreView: View {
                                 VStack(alignment: .leading, spacing: 7) {
                                     ZStack(alignment: .bottomLeading) {
                                         SleeveArtwork(identity: artist.id, mode: .wideHero)
+                                            .frame(width: 260, height: 213)
                                         LinearGradient(colors: [.clear, LRTheme.asphalt.opacity(0.9)], startPoint: .center, endPoint: .bottom)
                                         Text(artist.name.uppercased())
                                             .lrDisplay(size: 24, relativeTo: .title2, color: LRTheme.lightInk, tracking: -0.3)
                                             .lineSpacing(-5)
                                             .padding(10)
                                     }
-                                    .aspectRatio(1.22, contentMode: .fit)
+                                    .frame(width: 260, height: 213)
+                                    .clipShape(RoundedRectangle(cornerRadius: 9, style: .continuous))
                                     Text(artist.genre)
                                         .font(.system(size: 13))
                                         .foregroundStyle(LRTheme.secondaryInk)
@@ -117,7 +126,7 @@ struct ExploreView: View {
                                         .font(.caption.bold())
                                         .foregroundStyle(LRTheme.ink)
                                 }
-                                .frame(width: 260)
+                                .frame(width: 260, alignment: .leading)
                             }
                             .buttonStyle(.plain)
                         }
@@ -134,9 +143,12 @@ struct ExploreView: View {
                 ScrollView(.horizontal, showsIndicators: false) {
                     LazyHStack(spacing: 12) {
                         ForEach(store.lessonPacks) { pack in
-                            LessonPackCard(pack: pack, isInstalled: store.installedPackIDs.contains(pack.id)) {
-                                store.toggleInstalled(pack)
+                            NavigationLink {
+                                PackDetailView(pack: pack)
+                            } label: {
+                                LessonPackCard(pack: pack, installedCount: installedCount(for: pack))
                             }
+                            .buttonStyle(.plain)
                             .frame(width: 260)
                         }
                     }

@@ -26,7 +26,6 @@ final class AppStore: ObservableObject {
     @Published private(set) var catalog = Catalog(artists: [], tracks: [], collections: [])
     @Published var providerSettings: ProviderSettings = .default
     @Published private(set) var lessonPacks: [LessonPack] = LessonPack.bundled
-    @Published var installedPackIDs: Set<String> = []
     @Published private(set) var passedDownIndex: Int = 0
 
     private var passedDownTimer: Timer?
@@ -116,14 +115,6 @@ final class AppStore: ObservableObject {
                 trackIDs: []
             )
         )
-    }
-
-    func toggleInstalled(_ pack: LessonPack) {
-        if installedPackIDs.contains(pack.id) {
-            installedPackIDs.remove(pack.id)
-        } else {
-            installedPackIDs.insert(pack.id)
-        }
     }
 
     @discardableResult
