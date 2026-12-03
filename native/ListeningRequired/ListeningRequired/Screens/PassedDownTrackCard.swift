@@ -74,15 +74,16 @@ struct PassedDownTrackCard: View {
                     Text(track.artistName)
                         .font(.system(size: 15, weight: .semibold))
                     Text(unit.passedDownBlurb)
-                        .font(.system(size: 12))
+                        .font(.system(size: 14, weight: .bold))
                         .foregroundStyle(LRTheme.inverseMuted)
                         .lineLimit(2)
                         .fixedSize(horizontal: false, vertical: true)
                     transport(track: track)
+                        .frame(maxWidth: .infinity, alignment: .center)
                 }
                 .frame(width: proxy.size.width, alignment: .leading)
                 .foregroundStyle(LRTheme.lightInk)
-                .padding(20)
+                .padding(24)
             }
             .frame(width: proxy.size.width, height: proxy.size.height)
             .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))

@@ -17,7 +17,7 @@ struct ListenView: View {
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: LRTheme.sectionSpacing) {
                     PassedDownTrackCard()
-                        .padding(.horizontal, 6)
+                        .padding(.horizontal, LRTheme.denseGutter)
                     CurriculumSection()
                 }
                 .padding(.top, 6)
