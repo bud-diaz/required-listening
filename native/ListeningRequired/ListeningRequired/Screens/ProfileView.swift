@@ -9,6 +9,14 @@ struct ProfileView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var showingConnectChoice = false
 
+    private var laneDescription: String {
+        switch store.lane {
+        case .younger: "Only pre-cleared, caregiver-approved tracks and age-appropriate context."
+        case .guided: "Adds cultural-context material that still expects a caregiver preview before playback."
+        case .full: "Opens the complete curriculum, including mature or explicit source material."
+        }
+    }
+
     private var modeLabel: String {
         switch accountStore.mode {
         case .unconfigured: "Not connected"
@@ -45,6 +53,9 @@ struct ProfileView: View {
                             }
                         }
                         .pickerStyle(.segmented)
+                        Text(laneDescription)
+                            .font(.caption)
+                            .foregroundStyle(LRTheme.secondaryInk)
                         Text("Lane checks apply to discovery, collections, and every playback entry.")
                             .font(.caption)
                             .foregroundStyle(LRTheme.secondaryInk)
@@ -80,7 +91,42 @@ struct ProfileView: View {
                     }
 
                     settingsSection("Music Services") {
-                        profileRow("Preferred provider", value: "Ask each time", symbol: "music.note.list")
+                        Text("Turned on").font(.caption.bold()).foregroundStyle(LRTheme.secondaryInk)
+                        ScrollView(.horizontal, showsIndicators: false) {
+                            HStack(spacing: 8) {
+                                ForEach(MusicProvider.allCases, id: \.self) { provider in
+                                    FilterChip(
+                                        label: provider.label,
+                                        selected: store.providerSettings.enabledProviders.contains(provider)
+                                    ) {
+                                        store.setProviderEnabled(!store.providerSettings.enabledProviders.contains(provider), for: provider)
+                                    }
+                                }
+                            }
+                        }
+                        Text("Searches open outside the app. Keep at least one turned on.")
+                            .font(.caption)
+                            .foregroundStyle(LRTheme.secondaryInk)
+
+                        Divider().overlay(LRTheme.divider)
+
+                        Text("Preferred provider").font(.caption.bold()).foregroundStyle(LRTheme.secondaryInk)
+                        ScrollView(.horizontal, showsIndicators: false) {
+                            HStack(spacing: 8) {
+                                FilterChip(label: "Ask each time", selected: store.providerSettings.preferredProvider == nil) {
+                                    store.providerSettings.preferredProvider = nil
+                                }
+                                ForEach(MusicProvider.allCases.filter { store.providerSettings.enabledProviders.contains($0) }, id: \.self) { provider in
+                                    FilterChip(
+                                        label: provider.label,
+                                        selected: store.providerSettings.preferredProvider == provider
+                                    ) {
+                                        store.providerSettings.preferredProvider = provider
+                                    }
+                                }
+                            }
+                        }
+
                         Divider().overlay(LRTheme.divider)
                         profileRow("Playback", value: "External handoff only", symbol: "arrow.up.right.square")
                     }
@@ -100,10 +146,6 @@ struct ProfileView: View {
                         .clipShape(Capsule())
                     }
                     .buttonStyle(LRPressedButtonStyle())
-
-                    Text("Connected-family accounts sync against the same backend the Expo application uses.")
-                        .font(.caption)
-                        .foregroundStyle(LRTheme.secondaryInk)
                 }
                 .padding(LRTheme.mainGutter)
             }
@@ -147,6 +189,8 @@ struct ProfileView: View {
 }
 
 struct SettingsView: View {
+    @EnvironmentObject private var store: AppStore
+
     var body: some View {
         List {
             Section("Family access") {
@@ -154,7 +198,7 @@ struct SettingsView: View {
                 LabeledContent("Connection", value: "Local only")
             }
             Section("Playback") {
-                LabeledContent("Provider", value: "Ask each time")
+                LabeledContent("Provider", value: store.providerSettings.effectivePreferredProvider?.label ?? "Ask each time")
                 LabeledContent("Capability", value: "External handoff")
                 Text("Listening Required does not host, download, or claim progress for external audio.")
                     .font(.footnote)

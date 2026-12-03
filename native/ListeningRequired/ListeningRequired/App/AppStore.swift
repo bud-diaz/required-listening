@@ -24,6 +24,12 @@ final class AppStore: ObservableObject {
     @Published var searchQuery = ""
     @Published var customCollections: [MusicCollection] = []
     @Published private(set) var catalog = Catalog(artists: [], tracks: [], collections: [])
+    @Published var providerSettings: ProviderSettings = .default
+    @Published private(set) var lessonPacks: [LessonPack] = LessonPack.bundled
+    @Published var installedPackIDs: Set<String> = []
+    @Published private(set) var passedDownIndex: Int = 0
+
+    private var passedDownTimer: Timer?
 
     var visibleTracks: [Track] {
         catalog.eligibleTracks(for: lane)
@@ -110,5 +116,71 @@ final class AppStore: ObservableObject {
                 trackIDs: []
             )
         )
+    }
+
+    func toggleInstalled(_ pack: LessonPack) {
+        if installedPackIDs.contains(pack.id) {
+            installedPackIDs.remove(pack.id)
+        } else {
+            installedPackIDs.insert(pack.id)
+        }
+    }
+
+    @discardableResult
+    func setProviderEnabled(_ enabled: Bool, for provider: MusicProvider) -> Bool {
+        providerSettings.setEnabled(enabled, for: provider)
+    }
+
+    /// Starts (or restarts) a repeating ~6s rotation through the "Passed Down" track pool on
+    /// Home. The Home card is responsible for calling this when it appears and whenever
+    /// `selectedTab` becomes `.listen`, and `stopPassedDownRotation()` otherwise — tab visibility,
+    /// not this view's own lifecycle inside a `LazyVStack`, is the authoritative "Home is active"
+    /// signal.
+    func startPassedDownRotation(poolCount: Int) {
+        passedDownTimer?.invalidate()
+        guard poolCount > 1 else { return }
+        passedDownTimer = Timer.scheduledTimer(withTimeInterval: 6, repeats: true) { [weak self] _ in
+            Task { @MainActor in
+                self?.advancePassedDownTrack(poolCount: poolCount)
+            }
+        }
+    }
+
+    func stopPassedDownRotation() {
+        passedDownTimer?.invalidate()
+        passedDownTimer = nil
+    }
+
+    private func advancePassedDownTrack(poolCount: Int) {
+        guard poolCount > 0 else { return }
+        passedDownIndex = (passedDownIndex + 1) % poolCount
+    }
+
+    /// Manual rewind/fast-forward — also restarts the timer so a manual tap doesn't fight the
+    /// next auto-tick.
+    func stepPassedDownTrack(by delta: Int, poolCount: Int) {
+        guard poolCount > 0 else { return }
+        passedDownIndex = ((passedDownIndex + delta) % poolCount + poolCount) % poolCount
+        startPassedDownRotation(poolCount: poolCount)
+    }
+
+    enum ProviderOpenAction {
+        case direct(URL)
+        case chooseAmong([MusicProvider], query: String)
+        case noProvidersEnabled
+    }
+
+    /// Pure decision logic for the Red Track card's play button — the view owns
+    /// `@Environment(\.openURL)` and a `.confirmationDialog` for the `chooseAmong` case, keeping
+    /// this store free of UIKit/openURL usage like the rest of its surface.
+    func openPlayPreferredProvider(for track: Track) -> ProviderOpenAction {
+        let query = providerSearchQuery(for: track)
+        if let provider = providerSettings.effectivePreferredProvider {
+            guard let url = buildSearchURL(provider: provider, query: query) else { return .noProvidersEnabled }
+            return .direct(url)
+        }
+        let enabled = MusicProvider.allCases.filter { providerSettings.enabledProviders.contains($0) }
+        guard !enabled.isEmpty else { return .noProvidersEnabled }
+        return .chooseAmong(enabled, query: query)
     }
 }

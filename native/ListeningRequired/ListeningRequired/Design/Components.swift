@@ -176,6 +176,55 @@ struct LRPillButton: View {
     }
 }
 
+/// Same label styling as `LRPillButton`, but wraps a `NavigationLink(destination:)` instead of a
+/// `Button(action:)` — used where the CTA pushes a new screen rather than running a closure.
+struct LRPillNavigationLink<Destination: View>: View {
+    let title: String
+    var systemImage: String?
+    var style: LRPillStyle = .primary
+    var enabled = true
+    @ViewBuilder let destination: () -> Destination
+
+    private var foreground: Color {
+        style == .dark ? LRTheme.lightInk : LRTheme.ink
+    }
+
+    private var background: Color {
+        switch style {
+        case .primary: LRTheme.signalYellow
+        case .light: LRTheme.activityPaper
+        case .outline: .clear
+        case .dark: LRTheme.carbon
+        }
+    }
+
+    var body: some View {
+        NavigationLink {
+            destination()
+        } label: {
+            Group {
+                if let systemImage {
+                    Label(title.uppercased(), systemImage: systemImage)
+                } else {
+                    Text(title.uppercased())
+                }
+            }
+            .lrButtonLabel(color: foreground)
+            .frame(maxWidth: .infinity, minHeight: 52)
+            .padding(.horizontal, 16)
+            .background(background)
+            .clipShape(Capsule())
+            .overlay {
+                if style == .outline {
+                    Capsule().stroke(LRTheme.ink, lineWidth: 1.25)
+                }
+            }
+        }
+        .disabled(!enabled)
+        .opacity(enabled ? 1 : 0.45)
+    }
+}
+
 struct FilterChip: View {
     let label: String
     let selected: Bool
@@ -519,6 +568,53 @@ struct EditorialCollectionCard: View {
                 .font(.caption.bold())
                 .foregroundStyle(LRTheme.ink)
         }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Browse's "Packs" carousel card. Metadata-only — no navigation destination in this lightweight
+/// pass (there's no ported lesson/track content behind a pack yet); only the install pill is
+/// interactive.
+struct LessonPackCard: View {
+    let pack: LessonPack
+    let isInstalled: Bool
+    let onToggleInstalled: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(pack.title.uppercased())
+                .lrDisplay(size: 20, relativeTo: .title3, color: LRTheme.ink, tracking: -0.3)
+                .lineLimit(2)
+            Text(pack.theme)
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(LRTheme.secondaryInk)
+            Text(pack.summary)
+                .font(.system(size: 12))
+                .foregroundStyle(LRTheme.secondaryInk)
+                .lineLimit(3)
+            Label("\(pack.publisher) · \(pack.lessonCount) lessons", systemImage: "square.stack.3d.up.fill")
+                .font(.caption.bold())
+                .foregroundStyle(LRTheme.ink)
+            Button(action: onToggleInstalled) {
+                Text(isInstalled ? "Installed" : "Install")
+                    .font(.system(size: 12, weight: .bold))
+                    .frame(maxWidth: .infinity, minHeight: 36)
+            }
+            .buttonStyle(LRPressedButtonStyle())
+            .background(isInstalled ? LRTheme.activityPaper : LRTheme.signalYellow)
+            .foregroundStyle(LRTheme.ink)
+            .clipShape(Capsule())
+            .overlay {
+                if isInstalled {
+                    Capsule().stroke(LRTheme.divider, lineWidth: 1)
+                }
+            }
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(LRTheme.activityPaper)
+        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .overlay { RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(LRTheme.divider, lineWidth: 1) }
         .accessibilityElement(children: .combine)
     }
 }

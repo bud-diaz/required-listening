@@ -6,13 +6,12 @@ import ListeningRequiredCore
 struct ExploreView: View {
     enum BrowseFilter: String, CaseIterable, Identifiable {
         case all = "All"
-        case collections = "Collections"
-        case artists = "Artists"
+        case units = "Foundational Units"
+        case packs = "Packs"
         var id: String { rawValue }
     }
 
     @EnvironmentObject private var store: AppStore
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var filter: BrowseFilter = .all
 
     private var searchResults: [Track] {
@@ -21,12 +20,6 @@ struct ExploreView: View {
         return store.visibleTracks.filter {
             $0.title.localizedLowercase.contains(query) || $0.artistName.localizedLowercase.contains(query)
         }
-    }
-
-    private var columns: [GridItem] {
-        dynamicTypeSize.isAccessibilitySize
-            ? [GridItem(.flexible())]
-            : [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)]
     }
 
     var body: some View {
@@ -97,55 +90,81 @@ struct ExploreView: View {
 
     @ViewBuilder
     private var catalogGrid: some View {
-        if filter == .all || filter == .collections {
+        if filter == .all || filter == .units {
             VStack(alignment: .leading, spacing: 10) {
-                SectionHeading(title: "Listening Collections")
-                LazyVGrid(columns: columns, alignment: .leading, spacing: 20) {
-                    ForEach(store.catalog.collections) { collection in
-                        NavigationLink {
-                            CollectionView(collection: collection)
-                        } label: {
-                            EditorialCollectionCard(collection: collection)
+                SectionHeading(title: "Foundational Units")
+                ScrollView(.horizontal, showsIndicators: false) {
+                    LazyHStack(spacing: 12) {
+                        ForEach(store.catalog.artists) { artist in
+                            NavigationLink {
+                                ArtistView(artist: artist)
+                            } label: {
+                                VStack(alignment: .leading, spacing: 7) {
+                                    ZStack(alignment: .bottomLeading) {
+                                        SleeveArtwork(identity: artist.id, mode: .wideHero)
+                                        LinearGradient(colors: [.clear, LRTheme.asphalt.opacity(0.9)], startPoint: .center, endPoint: .bottom)
+                                        Text(artist.name.uppercased())
+                                            .lrDisplay(size: 24, relativeTo: .title2, color: LRTheme.lightInk, tracking: -0.3)
+                                            .lineSpacing(-5)
+                                            .padding(10)
+                                    }
+                                    .aspectRatio(1.22, contentMode: .fit)
+                                    Text(artist.genre)
+                                        .font(.system(size: 13))
+                                        .foregroundStyle(LRTheme.secondaryInk)
+                                        .lineLimit(2)
+                                    Label("Cultural context", systemImage: "book.closed")
+                                        .font(.caption.bold())
+                                        .foregroundStyle(LRTheme.ink)
+                                }
+                                .frame(width: 260)
+                            }
+                            .buttonStyle(.plain)
                         }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel("\(collection.title), \(collection.subtitle), \(collection.trackIDs.count) tracks")
                     }
+                    .scrollTargetLayout()
                 }
+                .scrollTargetBehavior(.viewAligned)
             }
         }
 
-        if filter == .all || filter == .artists {
+        if filter == .all || filter == .packs {
             VStack(alignment: .leading, spacing: 10) {
-                SectionHeading(title: "Curriculum Artists")
-                LazyVGrid(columns: columns, alignment: .leading, spacing: 20) {
-                    ForEach(store.catalog.artists) { artist in
-                        NavigationLink {
-                            ArtistView(artist: artist)
-                        } label: {
-                            VStack(alignment: .leading, spacing: 7) {
-                                ZStack(alignment: .bottomLeading) {
-                                    SleeveArtwork(identity: artist.id, mode: .wideHero)
-                                    LinearGradient(colors: [.clear, LRTheme.asphalt.opacity(0.9)], startPoint: .center, endPoint: .bottom)
-                                    Text(artist.name.uppercased())
-                                        .lrDisplay(size: 24, relativeTo: .title2, color: LRTheme.lightInk, tracking: -0.3)
-                                        .lineSpacing(-5)
-                                        .padding(10)
-                                }
-                                .aspectRatio(1.22, contentMode: .fit)
-                                Text(artist.genre)
-                                    .font(.system(size: 13))
-                                    .foregroundStyle(LRTheme.secondaryInk)
-                                    .lineLimit(2)
-                                Label("Cultural context", systemImage: "book.closed")
-                                    .font(.caption.bold())
-                                    .foregroundStyle(LRTheme.ink)
+                SectionHeading(title: "Packs")
+                ScrollView(.horizontal, showsIndicators: false) {
+                    LazyHStack(spacing: 12) {
+                        ForEach(store.lessonPacks) { pack in
+                            LessonPackCard(pack: pack, isInstalled: store.installedPackIDs.contains(pack.id)) {
+                                store.toggleInstalled(pack)
                             }
+                            .frame(width: 260)
                         }
-                        .buttonStyle(.plain)
                     }
+                    .scrollTargetLayout()
                 }
+                .scrollTargetBehavior(.viewAligned)
             }
         }
+
+        NavigationLink {
+            RequestUnitView()
+        } label: {
+            VStack(alignment: .leading, spacing: 6) {
+                Text("SUGGEST AN ARTIST OR UNIT")
+                    .font(.caption.bold())
+                    .foregroundStyle(LRTheme.ink)
+                Text("Who should the next unit be about? Tell the Required Listening team.")
+                    .font(.system(size: 13))
+                    .foregroundStyle(LRTheme.secondaryInk)
+                    .multilineTextAlignment(.leading)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(14)
+            .background(LRTheme.activityPaper)
+            .clipShape(RoundedRectangle(cornerRadius: 11, style: .continuous))
+            .overlay { RoundedRectangle(cornerRadius: 11).stroke(LRTheme.divider, lineWidth: 1) }
+        }
+        .buttonStyle(.plain)
     }
 
     private var results: some View {

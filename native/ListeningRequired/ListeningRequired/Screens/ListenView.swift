@@ -7,10 +7,6 @@ struct ListenView: View {
     @EnvironmentObject private var store: AppStore
     @State private var showingProfile = false
 
-    private var featuredTrack: Track? {
-        store.visibleTracks.first
-    }
-
     var body: some View {
         VStack(spacing: 0) {
             LRMasthead(
@@ -21,8 +17,9 @@ struct ListenView: View {
 
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: LRTheme.sectionSpacing) {
+                    PassedDownTrackCard()
+                        .padding(.horizontal, 6)
                     CurriculumSection()
-                    feature
                     collectionRail
                 }
                 .padding(.top, 6)
@@ -35,22 +32,6 @@ struct ListenView: View {
         .navigationBarHidden(true)
         .navigationDestination(isPresented: $showingProfile) {
             ProfileView()
-        }
-    }
-
-    @ViewBuilder
-    private var feature: some View {
-        if let featuredTrack {
-            FeaturedSessionCard(track: featuredTrack) {
-                store.openPlayer(for: featuredTrack)
-            }
-            .padding(.horizontal, 6)
-        } else {
-            LREmptyState(
-                title: "No track is available",
-                explanation: "Choose another listening lane in the grown-up profile."
-            )
-            .foregroundStyle(LRTheme.lightInk)
         }
     }
 

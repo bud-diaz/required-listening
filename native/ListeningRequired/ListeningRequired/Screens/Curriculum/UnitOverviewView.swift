@@ -9,10 +9,8 @@ import ListeningRequiredCore
 struct UnitOverviewView: View {
     let unit: SDUnit
     let lane: ListeningLane
-    let onBack: () -> Void
-    let onOpenLesson: (SDLesson) -> Void
-    let onOpenFinalProject: () -> Void
 
+    @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
     @Query private var allAcknowledgements: [SDUnitOverviewAcknowledgement]
     @Query private var allExplored: [SDExploredLesson]
@@ -46,7 +44,7 @@ struct UnitOverviewView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            LRDetailHeader(backLabel: "Units", onBack: onBack)
+            LRDetailHeader(backLabel: "Units", onBack: { dismiss() })
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
                     Text(unit.displayName.uppercased()).lrScreenTitle()
@@ -148,8 +146,8 @@ struct UnitOverviewView: View {
         VStack(alignment: .leading, spacing: 10) {
             ForEach(sortedLessons, id: \.id) { lesson in
                 if let minLane = ListeningLane(rawValue: lesson.minLane), lane.allows(minLane) {
-                    Button {
-                        onOpenLesson(lesson)
+                    NavigationLink {
+                        LessonDetailView(unit: unit, lesson: lesson, lane: lane)
                     } label: {
                         HStack {
                             Text("\(lesson.number). \(lesson.title)")
@@ -168,8 +166,8 @@ struct UnitOverviewView: View {
             if isRouteComplete {
                 Divider().overlay(LRTheme.divider)
                 Text("Route explored ✓").font(.headline)
-                LRPillButton(title: "Start optional Final Project →", style: .light) {
-                    onOpenFinalProject()
+                LRPillNavigationLink(title: "Start optional Final Project →", style: .light) {
+                    FinalProjectView(unit: unit, lane: lane)
                 }
             }
         }

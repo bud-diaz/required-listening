@@ -13,9 +13,8 @@ struct LessonDetailView: View {
     let unit: SDUnit
     let lesson: SDLesson
     let lane: ListeningLane
-    let onBack: () -> Void
-    let onNextLesson: (SDLesson) -> Void
 
+    @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
     @Query private var allExplored: [SDExploredLesson]
     @Query private var allAcknowledgements: [SDUnitOverviewAcknowledgement]
@@ -55,7 +54,7 @@ struct LessonDetailView: View {
                     title: "Finish the unit overview first",
                     explanation: "Acknowledge each section of this unit before opening its lessons.",
                     actionTitle: "Back to unit",
-                    action: onBack
+                    action: { dismiss() }
                 )
                 .frame(maxHeight: .infinity)
                 .background(LRTheme.warmPaper)
@@ -67,7 +66,7 @@ struct LessonDetailView: View {
 
     private var content: some View {
         VStack(spacing: 0) {
-            LRDetailHeader(backLabel: "Unit", onBack: onBack)
+            LRDetailHeader(backLabel: "Unit", onBack: { dismiss() })
             ScrollView {
                 stepContent.padding(LRTheme.mainGutter)
             }
@@ -152,8 +151,8 @@ struct LessonDetailView: View {
         VStack(spacing: 9) {
             Divider().overlay(LRTheme.divider)
             if step == .crate, isExplored, let nextLessonModel {
-                LRPillButton(title: "Proceed to next lesson →", systemImage: "arrow.right") {
-                    onNextLesson(nextLessonModel)
+                LRPillNavigationLink(title: "Proceed to next lesson →", systemImage: "arrow.right") {
+                    LessonDetailView(unit: unit, lesson: nextLessonModel, lane: lane)
                 }
             }
             LRPillButton(
@@ -176,7 +175,7 @@ struct LessonDetailView: View {
         if nextIndex < Step.allCases.endIndex {
             step = Step.allCases[nextIndex]
         } else {
-            onBack()
+            dismiss()
         }
     }
 

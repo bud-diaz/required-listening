@@ -9,8 +9,8 @@ import ListeningRequiredCore
 struct FinalProjectView: View {
     let unit: SDUnit
     let lane: ListeningLane
-    let onBack: () -> Void
 
+    @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
     @Query private var allExplored: [SDExploredLesson]
     @Query private var allResponses: [SDFinalProjectResponse]
@@ -36,7 +36,7 @@ struct FinalProjectView: View {
                     title: "Not unlocked yet",
                     explanation: "Explore every visible lesson in this unit first — the final project is always optional.",
                     actionTitle: "Back to unit",
-                    action: onBack
+                    action: { dismiss() }
                 )
                 .frame(maxHeight: .infinity)
                 .background(LRTheme.warmPaper)
@@ -49,7 +49,7 @@ struct FinalProjectView: View {
 
     private var content: some View {
         VStack(spacing: 0) {
-            LRDetailHeader(backLabel: "Unit", onBack: onBack)
+            LRDetailHeader(backLabel: "Unit", onBack: { dismiss() })
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
                     Text("FINAL PROJECT").lrScreenTitle()
