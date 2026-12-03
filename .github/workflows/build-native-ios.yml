@@ -90,6 +90,11 @@ jobs:
           set -euo pipefail
           P12_PATH="$RUNNER_TEMP/cached-signing.p12"
           echo "$CI_SIGNING_P12_BASE64" | base64 --decode > "$P12_PATH"
+          echo "Decoded p12 size: $(wc -c < "$P12_PATH") bytes"
+          echo "Decoded p12 sha256: $(shasum -a 256 "$P12_PATH")"
+          openssl pkcs12 -info -in "$P12_PATH" -passin "pass:$CI_SIGNING_P12_PASSWORD" -noout \
+            && echo "openssl: p12 decrypts OK" \
+            || echo "openssl: p12 FAILED to decrypt (exit $?)"
           security import "$P12_PATH" -k "$KEYCHAIN_PATH" -P "$CI_SIGNING_P12_PASSWORD" \
             -T /usr/bin/codesign -T /usr/bin/security
           security set-key-partition-list -S apple-tool:,apple: -s -k "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
