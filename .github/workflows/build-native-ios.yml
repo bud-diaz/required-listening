@@ -148,6 +148,11 @@ jobs:
         if: ${{ env.HAS_CACHED_SIGNING_IDENTITY != 'true' }}
         run: |
           set -euo pipefail
+          # Grants codesign/security tool access to the identity Archive just minted -- without
+          # this, `security export` below blocks on an interactive "allow access" prompt that
+          # never resolves on a headless runner. (The cached-identity path grants this at import
+          # time instead, in the step above; this is the equivalent for a freshly created key.)
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
           EXPORT_PASSWORD=$(openssl rand -base64 24)
           security export -k "$KEYCHAIN_PATH" -t identities -f pkcs12 -P "$EXPORT_PASSWORD" \
             -o "$RUNNER_TEMP/signing-identity.p12"
