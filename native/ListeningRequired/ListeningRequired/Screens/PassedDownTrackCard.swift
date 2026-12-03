@@ -52,39 +52,42 @@ struct PassedDownTrackCard: View {
     }
 
     private func card(unit: SDUnit, track: Track) -> some View {
-        ZStack(alignment: .leading) {
-            SleeveArtwork(identity: track.id, mode: .wideHero)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-            LinearGradient(
-                colors: [LRTheme.asphalt.opacity(0.98), LRTheme.asphalt.opacity(0.82), .clear],
-                startPoint: .leading,
-                endPoint: .trailing
-            )
-            VStack(alignment: .leading, spacing: 10) {
-                Text("PASSED DOWN")
-                    .font(.system(size: 12, weight: .black))
-                    .fontWidth(.condensed)
-                Text(track.title.uppercased())
-                    .lrDisplay(size: 33, relativeTo: .title, color: LRTheme.lightInk, tracking: -0.6)
-                    .lineSpacing(-6)
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.6)
-                    .fixedSize(horizontal: false, vertical: true)
-                Text(track.artistName)
-                    .font(.system(size: 15, weight: .semibold))
-                Text(unit.passedDownBlurb)
-                    .font(.system(size: 12))
-                    .foregroundStyle(LRTheme.inverseMuted)
-                    .lineLimit(2)
-                    .fixedSize(horizontal: false, vertical: true)
-                transport(track: track)
+        GeometryReader { proxy in
+            ZStack(alignment: .leading) {
+                SleeveArtwork(identity: track.id, mode: .wideHero)
+                    .frame(width: proxy.size.width, height: proxy.size.height)
+                LinearGradient(
+                    colors: [LRTheme.asphalt.opacity(0.98), LRTheme.asphalt.opacity(0.82), .clear],
+                    startPoint: .leading,
+                    endPoint: .trailing
+                )
+                VStack(alignment: .leading, spacing: 10) {
+                    Text("PASSED DOWN")
+                        .font(.system(size: 12, weight: .black))
+                        .fontWidth(.condensed)
+                    Text(track.title.uppercased())
+                        .lrDisplay(size: 33, relativeTo: .title, color: LRTheme.lightInk, tracking: -0.6)
+                        .lineSpacing(-6)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.6)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Text(track.artistName)
+                        .font(.system(size: 15, weight: .semibold))
+                    Text(unit.passedDownBlurb)
+                        .font(.system(size: 12))
+                        .foregroundStyle(LRTheme.inverseMuted)
+                        .lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
+                    transport(track: track)
+                }
+                .frame(width: proxy.size.width, alignment: .leading)
+                .foregroundStyle(LRTheme.lightInk)
+                .padding(20)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .foregroundStyle(LRTheme.lightInk)
-            .padding(20)
+            .frame(width: proxy.size.width, height: proxy.size.height)
+            .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
         }
         .frame(maxWidth: .infinity, minHeight: 310)
-        .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
         .accessibilityElement(children: .contain)
     }
 
