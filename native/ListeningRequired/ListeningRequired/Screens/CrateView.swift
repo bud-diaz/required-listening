@@ -159,7 +159,7 @@ struct CrateView: View {
             SectionHeading(title: "Curriculum")
                 .padding(.bottom, 4)
             Button {
-                store.selectedTab = .units
+                store.selectedTab = .listen
             } label: {
                 HStack(spacing: 12) {
                     Image(systemName: "book.closed.fill")

@@ -469,7 +469,8 @@ struct FeaturedSessionCard: View {
                     .lrDisplay(size: 39, relativeTo: .largeTitle, color: LRTheme.lightInk, tracking: -0.7)
                     .lineSpacing(-7)
                     .lineLimit(3)
-                    .frame(maxWidth: 225, alignment: .leading)
+                    .minimumScaleFactor(0.6)
+                    .frame(maxWidth: 230, alignment: .leading)
                 Text(track.artistName)
                     .font(.system(size: 15, weight: .semibold))
                 Button(action: action) {

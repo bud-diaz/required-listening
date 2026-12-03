@@ -67,7 +67,7 @@ struct ArtistView: View {
             VStack(alignment: .leading, spacing: 6) {
                 SectionHeading(title: "Required Listening")
                 Button {
-                    store.selectedTab = .units
+                    store.selectedTab = .listen
                 } label: {
                     HStack(spacing: 12) {
                         SleeveArtwork(identity: artist.id, motif: .flow, mode: .thumbnail)
@@ -75,7 +75,7 @@ struct ArtistView: View {
                         VStack(alignment: .leading, spacing: 3) {
                             Text("Explore this unit's curriculum")
                                 .font(.system(size: 15, weight: .bold))
-                            Text("Open in the Units tab")
+                            Text("Open from Home")
                                 .font(.caption)
                                 .foregroundStyle(LRTheme.secondaryInk)
                         }

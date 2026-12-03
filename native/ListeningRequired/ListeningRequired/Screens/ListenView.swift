@@ -21,6 +21,7 @@ struct ListenView: View {
 
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: LRTheme.sectionSpacing) {
+                    CurriculumSection()
                     feature
                     collectionRail
                 }

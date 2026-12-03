@@ -11,7 +11,6 @@ final class AppStore: ObservableObject {
         case listen
         case explore
         case crate
-        case units
         case profile
     }
 

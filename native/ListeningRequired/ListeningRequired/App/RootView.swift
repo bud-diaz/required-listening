@@ -16,10 +16,6 @@ struct RootView: View {
             tabNavigation { CrateView() }
                 .tag(AppStore.Tab.crate)
                 .tabItem { Label("My Crate", systemImage: store.selectedTab == .crate ? "shippingbox.fill" : "shippingbox") }
-
-            UnitsListView()
-                .tag(AppStore.Tab.units)
-                .tabItem { Label("Units", systemImage: store.selectedTab == .units ? "book.closed.fill" : "book.closed") }
         }
         .tint(LRTheme.signalYellow)
         .toolbarBackground(LRTheme.asphalt, for: .tabBar)
@@ -30,6 +26,12 @@ struct RootView: View {
                 .environmentObject(store)
         }
         .preferredColorScheme(.light)
+        // This app has no localization (English-only, hardcoded strings), but a device set to a
+        // right-to-left system language/accessibility mirroring still flips SwiftUI's "leading"
+        // alignment to the visual right — which, combined with this app's narrow fixed-width text
+        // frames, clips English text from its start rather than wrapping it. Force LTR so layout
+        // is correct regardless of the device's language/region settings.
+        .environment(\.layoutDirection, .leftToRight)
     }
 
     @ViewBuilder
