@@ -50,6 +50,12 @@
 		AF0000000000000000000028 /* ConnectChoiceView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF0000000000000000000028 /* ConnectChoiceView.swift */; };
 		AF0000000000000000000029 /* CurriculumSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF0000000000000000000029 /* CurriculumSection.swift */; };
 		AF0000000000000000000030 /* CatalogMapper.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF0000000000000000000030 /* CatalogMapper.swift */; };
+		EF0000000000000000000001 /* MusicProviders.swift in Sources */ = {isa = PBXBuildFile; fileRef = DF0000000000000000000001 /* MusicProviders.swift */; };
+		EF0000000000000000000002 /* LessonPack.swift in Sources */ = {isa = PBXBuildFile; fileRef = DF0000000000000000000002 /* LessonPack.swift */; };
+		EF0000000000000000000003 /* UnitRequest.swift in Sources */ = {isa = PBXBuildFile; fileRef = DF0000000000000000000003 /* UnitRequest.swift */; };
+		EF0000000000000000000004 /* UnitRequestService.swift in Sources */ = {isa = PBXBuildFile; fileRef = DF0000000000000000000004 /* UnitRequestService.swift */; };
+		EF0000000000000000000005 /* PassedDownTrackCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = DF0000000000000000000005 /* PassedDownTrackCard.swift */; };
+		EF0000000000000000000006 /* RequestUnitView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DF0000000000000000000006 /* RequestUnitView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -98,6 +104,12 @@
 		BF0000000000000000000028 /* ConnectChoiceView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnectChoiceView.swift; sourceTree = "<group>"; };
 		BF0000000000000000000029 /* CurriculumSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CurriculumSection.swift; sourceTree = "<group>"; };
 		BF0000000000000000000030 /* CatalogMapper.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CatalogMapper.swift; sourceTree = "<group>"; };
+		DF0000000000000000000001 /* MusicProviders.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MusicProviders.swift; sourceTree = "<group>"; };
+		DF0000000000000000000002 /* LessonPack.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LessonPack.swift; sourceTree = "<group>"; };
+		DF0000000000000000000003 /* UnitRequest.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UnitRequest.swift; sourceTree = "<group>"; };
+		DF0000000000000000000004 /* UnitRequestService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UnitRequestService.swift; sourceTree = "<group>"; };
+		DF0000000000000000000005 /* PassedDownTrackCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PassedDownTrackCard.swift; sourceTree = "<group>"; };
+		DF0000000000000000000006 /* RequestUnitView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RequestUnitView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -145,6 +157,9 @@
 			isa = PBXGroup;
 			children = (
 				200000000000000000000004 /* Models.swift */,
+				DF0000000000000000000001 /* MusicProviders.swift */,
+				DF0000000000000000000002 /* LessonPack.swift */,
+				DF0000000000000000000003 /* UnitRequest.swift */,
 				CF0000000000000000000001 /* Networking */,
 				CF0000000000000000000002 /* Persistence */,
 				CF0000000000000000000003 /* Account */,
@@ -172,6 +187,8 @@
 				200000000000000000000009 /* CrateView.swift */,
 				200000000000000000000008 /* CollectionView.swift */,
 				20000000000000000000000E /* ProfileView.swift */,
+				DF0000000000000000000005 /* PassedDownTrackCard.swift */,
+				DF0000000000000000000006 /* RequestUnitView.swift */,
 				CF0000000000000000000005 /* Account */,
 				CF0000000000000000000008 /* Curriculum */,
 			);
@@ -218,6 +235,7 @@
 				BF0000000000000000000013 /* FamilyService.swift */,
 				BF0000000000000000000014 /* ConnectedChildService.swift */,
 				BF0000000000000000000015 /* SyncEngine.swift */,
+				DF0000000000000000000004 /* UnitRequestService.swift */,
 				CF0000000000000000000004 /* Pairing */,
 			);
 			path = Account;
@@ -374,6 +392,12 @@
 				AF0000000000000000000028 /* ConnectChoiceView.swift in Sources */,
 				AF0000000000000000000029 /* CurriculumSection.swift in Sources */,
 				AF0000000000000000000030 /* CatalogMapper.swift in Sources */,
+				EF0000000000000000000001 /* MusicProviders.swift in Sources */,
+				EF0000000000000000000002 /* LessonPack.swift in Sources */,
+				EF0000000000000000000003 /* UnitRequest.swift in Sources */,
+				EF0000000000000000000004 /* UnitRequestService.swift in Sources */,
+				EF0000000000000000000005 /* PassedDownTrackCard.swift in Sources */,
+				EF0000000000000000000006 /* RequestUnitView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
