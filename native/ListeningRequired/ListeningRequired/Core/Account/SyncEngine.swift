@@ -74,7 +74,10 @@ public final class SyncEngine: ObservableObject {
         }
     }
 
-    private func decodePayload(_ data: Data) -> [String: Any] {
+    // nonisolated: a pure function of its argument, touching no instance state. Marking it
+    // nonisolated (rather than inheriting SyncEngine's @MainActor) keeps its result from being
+    // treated as "derived from main-actor-isolated state" when sent across the actor boundary.
+    private nonisolated func decodePayload(_ data: Data) -> [String: Any] {
         (try? JSONSerialization.jsonObject(with: data) as? [String: Any]) ?? [:]
     }
 
