@@ -104,6 +104,7 @@ jobs:
 
       - name: Import cached distribution identity
         if: ${{ env.HAS_CACHED_DISTRIBUTION_IDENTITY == 'true' }}
+        timeout-minutes: 3
         env:
           CI_DISTRIBUTION_P12_BASE64: ${{ secrets.CI_DISTRIBUTION_P12_BASE64 }}
           CI_DISTRIBUTION_P12_PASSWORD: ${{ secrets.CI_DISTRIBUTION_P12_PASSWORD }}
@@ -146,6 +147,7 @@ jobs:
 
       - name: Archive (Release configuration)
         working-directory: native/ListeningRequired
+        timeout-minutes: 15
         run: |
           set -o pipefail
           xcodebuild archive \
@@ -168,14 +170,27 @@ jobs:
         # a no-op forever (the import step above reuses the cached identity instead). Only the
         # very first run after enabling this workflow -- or after the cached cert is revoked/
         # expires -- mints a fresh certificate and needs its output captured here.
+        #
+        # build-native-ios.yml hit this exact "security export blocks forever on an invisible
+        # allow-access prompt" hang for a freshly-minted *development* identity, fixed by running
+        # set-key-partition-list first (also done below). The same fix alone was NOT enough for a
+        # freshly-minted *distribution* identity -- it still hung indefinitely on a real run
+        # (2026-12-04, run 47262542734, canceled after ~28 stuck minutes on this exact step) even
+        # with that grant in place. Root cause wasn't confirmed (no live log access while a job is
+        # still running). GitHub's macOS runners don't ship GNU coreutils, so there's no `timeout`
+        # command to wrap individual commands with (confirmed -- it's not preinstalled); the
+        # step-level `timeout-minutes` below is the portable equivalent, needs no extra tooling,
+        # and turns a repeat hang into a clear "step exceeded the maximum execution time" failure
+        # in a few minutes instead of silently consuming the job's full 60-minute budget.
+        # Re-unlocking the keychain and broadening the partition-list grant to include codesign:
+        # are cheap, commonly-cited defensive additions for this class of bug, applied
+        # speculatively alongside the timeout since this hasn't been confirmed to fix it yet.
         if: ${{ env.HAS_CACHED_DISTRIBUTION_IDENTITY != 'true' }}
+        timeout-minutes: 3
         run: |
           set -euo pipefail
-          # Grants codesign/security tool access to the identity Archive just minted -- without
-          # this, `security export` below blocks on an interactive "allow access" prompt that
-          # never resolves on a headless runner. (The cached-identity path grants this at import
-          # time instead, in the step above; this is the equivalent for a freshly created key.)
-          security set-key-partition-list -S apple-tool:,apple: -s -k "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
+          security unlock-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
           EXPORT_PASSWORD=$(openssl rand -base64 24)
           security export -k "$KEYCHAIN_PATH" -t identities -f pkcs12 -P "$EXPORT_PASSWORD" \
             -o "$RUNNER_TEMP/distribution-identity.p12"
@@ -219,6 +234,7 @@ jobs:
 
       - name: Export and upload to App Store Connect
         working-directory: native/ListeningRequired
+        timeout-minutes: 25
         run: |
           set -o pipefail
           xcodebuild -exportArchive \
