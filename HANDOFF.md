@@ -12,44 +12,49 @@ Plan of record: [`docs/APP_PLAN.md`](docs/APP_PLAN.md) · Connected Families:
 
 ## Current state
 
-**Native iOS App Store release workflow: first real build uploaded successfully (2026-12-04):**
+**Native iOS App Store release workflow is working end to end (2026-12-04):**
 `.github/workflows/release-native-ios.yml` archives the native target in Release configuration and
 uploads it straight to App Store Connect (`xcodebuild -exportArchive` with `method:
-app-store-connect` + `destination: upload`, Xcode 13+'s one-step export+upload). All three
-prerequisites from this paragraph's prior version are resolved: (1) the App Store Connect app
-record for `com.requiredlistening.app` under team `6PA43G2WVX` exists (owner-created); (2)
-`SUPABASE_URL` now points at `https://potna.tail88a859.ts.net:8443` — an already-configured
-Tailscale Funnel on this machine, proxying to the same self-hosted Supabase gateway
-(`http://127.0.0.1:8000`) the old private-LAN address pointed at, verified to return identical
-responses — so it's a real public HTTPS endpoint, not a new backend; (3) Build 4 uploaded and
-**Apple confirmed delivery succeeded** (App Store Connect email: "Listening Required!", App Apple
-ID 6837415902, Version 1.0, Build 4 — only a non-blocking iOS 26.5→27 SDK deprecation warning
-effective April 2027).
+app-store-connect` + `destination: upload`, Xcode 13+'s one-step export+upload). All original
+prerequisites are resolved: the App Store Connect app record for `com.requiredlistening.app` under
+team `6PA43G2WVX` exists (owner-created); `SUPABASE_URL` now points at
+`https://potna.tail88a859.ts.net:8443` — an already-configured Tailscale Funnel on this machine,
+proxying to the same self-hosted Supabase gateway (`http://127.0.0.1:8000`) the old private-LAN
+address pointed at, verified to return identical responses, so it's a real public HTTPS endpoint,
+not a new backend. **Builds 4 and 6 both uploaded and fully processed** (Apple's own emails
+confirmed delivery, and Build 6's "completed processing... use this build for TestFlight testing or
+submit it for distribution") — only a non-blocking iOS 26.5→27 SDK deprecation warning effective
+April 2027.
 
-Getting there took three iterations against real CI runs, each informed by the previous one's
-actual log output (not guessed blindly):
-1. First run hung ~28 minutes (canceled before the 60-minute job timeout) trying to export/cache a
-   "distribution identity" for future runs, immediately after Archive. Added per-step
-   `timeout-minutes` everywhere (GitHub's macOS runners don't ship GNU coreutils, so there's no
-   `timeout` command to wrap individual commands with instead) so a repeat hang fails in minutes,
-   not 28+.
-2. Second run (now failing fast) revealed the real design error via a diagnostic step:
-   `xcodebuild archive` signs the archive itself with a **development** identity regardless of
-   `-configuration Release` — the actual "Apple Distribution" certificate only gets minted later,
-   during `-exportArchive`'s own automatic signing. The workflow was trying to cache a distribution
-   identity that didn't exist yet. Reordered export before the identity-caching step.
-3. Third run: export + upload to App Store Connect **succeeded** (confirmed independently by
-   Apple's own email). The identity-caching step still hung, now on a different, reproducible
-   cause: a local, non-certificate keychain artifact from the ASC-API-key signing flow itself
-   (labeled `"Apple Development: Authentication Key User (...)"`) that an unscoped
-   `set-key-partition-list` over the whole keychain gets stuck on before ever reaching the real
-   distribution cert. Scoped the grant to `-l "Apple Distribution"` to skip it. Not yet confirmed
-   this specific fix works — see Next step.
-
-`CI_DISTRIBUTION_P12_BASE64`/`CI_DISTRIBUTION_P12_PASSWORD` repo secrets still don't exist (the
-distribution identity isn't cached yet), so every run so far has minted a fresh one — fine for a
-handful of manual runs, but worth fixing before this becomes routine (Apple caps distribution certs
-lower than development ones).
+Getting there (and then simplifying it) took six iterations against real CI runs, each informed by
+the previous one's actual log output, not guessed blindly:
+1. First run hung ~28 minutes trying to export/cache a "distribution identity" immediately after
+   Archive. Added per-step `timeout-minutes` everywhere (no GNU coreutils on GitHub's macOS
+   runners, so no `timeout` command to wrap individual commands with instead) so a repeat hang
+   fails in minutes, not 28+.
+2. A diagnostic step revealed the real design error: `xcodebuild archive` always signs with a
+   **development** identity regardless of `-configuration Release` — the actual distribution
+   signing only happens later, during `-exportArchive`. Reordered export before the
+   identity-caching attempt.
+3. Export then succeeded, but a different hang appeared: an unscoped `set-key-partition-list`
+   across the whole keychain got stuck on an unrelated, non-certificate artifact of the
+   ASC-API-key signing flow itself (`"Apple Development: Authentication Key User (...)"`).
+4. The next run hit a *different* real blocker entirely: "Your account has reached the maximum
+   number of certificates" — three prior runs had each minted their own fresh development identity
+   for Archive (this workflow never imported the one `build-native-ios.yml` already caches). Fixed
+   by importing `CI_SIGNING_P12_BASE64`/`CI_SIGNING_P12_PASSWORD` here too.
+5. With Archive unblocked, the identity-caching step still failed — first on a guessed label
+   ("Apple Distribution" alone isn't the real, full label), then on a silent `set -e` abort inside
+   its own lookup pipeline (a filtered `-p codesigning` query plus `grep` returning "no match"
+   aborted before the script's own error handling could report it clearly).
+6. With a clean diagnostic finally in hand, the real answer came out: **there is no local "Apple
+   Distribution" identity to cache at all.** `security find-identity` immediately after several
+   successful uploads showed only the development identity — `-exportArchive`'s API-key-based
+   distribution signing apparently never materializes a persistent local distribution certificate
+   the way `xcodebuild archive`'s automatic signing does for development. The entire
+   identity-caching mechanism (and the `CI_DISTRIBUTION_P12_BASE64`/`CI_DISTRIBUTION_P12_PASSWORD`
+   secrets it would have needed) was removed as based on a false premise — there was never
+   anything it needed to cache, and every run had already been uploading successfully regardless.
 
 **Native Home/Browse/My Crate redesign + lesson-pack unit installs (2026-12-04):** still on
 `feat/native-ios-streaming-redesign`. Home: a new rotating "Passed Down" transport card (one
@@ -612,16 +617,12 @@ approval separately from their overall unit review; their app-specific Notice/Ta
 
 ## Next step
 
-**Native iOS App Store release:** dispatch `release-native-ios.yml` once more and confirm the
-`-l "Apple Distribution"` scoping fix actually gets the identity-caching step past the hang (it
-hasn't been confirmed yet — see Current state). If it works, download the
-`distribution-identity-bootstrap` artifact and set `CI_DISTRIBUTION_P12_BASE64`/
-`CI_DISTRIBUTION_P12_PASSWORD` as repo secrets so future runs reuse one certificate instead of
-minting a fresh one each time (Apple caps distribution certs lower than development ones). One real
-build has uploaded successfully to App Store Connect so far (Build 4, confirmed via Apple's own
-email) — actually submitting it for App Review is a separate, not-yet-started step: needs App
-Store listing metadata, screenshots, an app privacy questionnaire, and an export-compliance answer,
-none of which exist yet.
+**Native iOS App Store release:** the workflow itself is done and working (see Current state) —
+multiple builds have uploaded and fully processed. What's left is entirely outside this workflow:
+actually submitting a build for App Review needs App Store listing metadata (description,
+keywords, support URL), screenshots for each required device size, an app privacy questionnaire,
+and an export-compliance answer, none of which exist yet. None of that is blocked by anything
+technical at this point — it's just not started.
 
 **Native SwiftUI showcase:** use the now-connected registered iPhone, then capture the matrix listed in
 `docs/native-redesign-evidence/IMPLEMENTATION_REPORT.md`: the six 390×844 reference states plus
