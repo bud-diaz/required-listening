@@ -128,7 +128,7 @@ struct PassedDownTrackCard: View {
 
     private func transport(unit: SDUnit, track: Track) -> some View {
         let opensUnit = unit.id == mostRecentlyExploredUnitID
-        HStack(spacing: 20) {
+        return HStack(spacing: 20) {
             transportButton("backward.fill", label: "Previous passed-down track") {
                 store.stepPassedDownTrack(by: -1, poolCount: pool.count)
             }
