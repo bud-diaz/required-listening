@@ -258,7 +258,17 @@ jobs:
         run: |
           set -euo pipefail
           security unlock-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
-          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -l "Apple Distribution" -k "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
+          # -l needs the *exact* label ("Apple Distribution: <company> (<team>)"), not just the
+          # "Apple Distribution" prefix -- 2026-12-04 run 47272373803 failed fast with "SecItem
+          # CopyMatching: the specified item could not be found" using the prefix alone. Look up
+          # the real label instead of guessing it.
+          DISTRIBUTION_LABEL=$(security find-identity -v -p codesigning "$KEYCHAIN_PATH" | grep -o '"Apple Distribution:[^"]*"' | tr -d '"' | head -1)
+          if [ -z "$DISTRIBUTION_LABEL" ]; then
+            echo "::error::No Apple Distribution identity found in the keychain after export." >&2
+            security find-identity -v "$KEYCHAIN_PATH" >&2
+            exit 1
+          fi
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -l "$DISTRIBUTION_LABEL" -k "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
           EXPORT_PASSWORD=$(openssl rand -base64 24)
           security export -k "$KEYCHAIN_PATH" -t identities -f pkcs12 -P "$EXPORT_PASSWORD" \
             -o "$RUNNER_TEMP/distribution-identity.p12"
