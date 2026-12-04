@@ -223,12 +223,20 @@ jobs:
         # expires -- mints a fresh certificate (during the export step above) and needs its
         # output captured here. Runs *after* export, not before -- see the step-order note at the
         # top of this file for why.
+        #
+        # 2026-12-04: even after export (so a real "Apple Distribution: ..." identity now exists),
+        # an unscoped set-key-partition-list over the whole keychain still hung its full 3-minute
+        # budget twice in a row, both times stuck on the exact same non-certificate item --
+        # "Apple Development: Authentication Key User (...)", a local artifact of the ASC-API-key
+        # signing flow, not a code-signing identity at all. Scoping with -l to just the
+        # distribution cert's label skips that item entirely instead of trying to fix whatever
+        # makes it hang.
         if: ${{ env.HAS_CACHED_DISTRIBUTION_IDENTITY != 'true' }}
         timeout-minutes: 3
         run: |
           set -euo pipefail
           security unlock-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
-          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -l "Apple Distribution" -k "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
           EXPORT_PASSWORD=$(openssl rand -base64 24)
           security export -k "$KEYCHAIN_PATH" -t identities -f pkcs12 -P "$EXPORT_PASSWORD" \
             -o "$RUNNER_TEMP/distribution-identity.p12"
