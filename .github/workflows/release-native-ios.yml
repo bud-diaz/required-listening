@@ -21,12 +21,20 @@ name: Release Native iOS to App Store
 #      secrets (CI_DISTRIBUTION_P12_BASE64/CI_DISTRIBUTION_P12_PASSWORD), not
 #      a reuse of CI_SIGNING_P12_BASE64.
 #   3. SUPABASE_URL actually resolves for whoever installs the shipped app.
-#      As of this writing that secret is a private LAN/Tailscale address
-#      (http://100.x.x.x:8000) -- fine for a development build installed
-#      over USB on a registered device, but unreachable (and not HTTPS) for
-#      any real App Store install. Point it at a publicly reachable,
-#      HTTPS Supabase project before actually submitting a build meant for
-#      real users.
+#
+# Step order note (2026-12-04): `xcodebuild archive` with automatic signing
+# always signs the archive itself with a *development* identity, regardless
+# of -configuration Release -- confirmed via a diagnostic run (`security
+# find-identity` right after Archive showed only "Apple Development:
+# Created via API", no distribution identity at all). The real "Apple
+# Distribution" certificate only gets minted during `-exportArchive` with
+# method: app-store-connect, as a side effect of *that* step's automatic
+# signing. An earlier version of this workflow tried to export/cache "the
+# distribution identity" between Archive and Export, before any distribution
+# identity existed -- it hung indefinitely (twice) on an orphaned, cert-less
+# private key left over from that premature attempt. The export/upload step
+# now runs first; the identity is cached only after a successful export,
+# once a real distribution identity actually exists in the keychain.
 on:
   workflow_dispatch: {}
 
@@ -165,62 +173,6 @@ jobs:
             CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" \
             2>&1 | tee "$RUNNER_TEMP/xcodebuild-archive.log"
 
-      - name: List keychain identities (diagnostic)
-        # 2026-12-04 run 47266775777: the next step hung for its full 3-minute budget while
-        # processing an item labeled "Apple Development: Authentication Key User (...)" -- not an
-        # obviously-named code-signing certificate, and not something the dev workflow's identical
-        # blanket set-key-partition-list call ever seemed to hang on. List what's actually in the
-        # keychain before touching it again, so the next fix targets the real cause instead of
-        # guessing a third time.
-        if: ${{ env.HAS_CACHED_DISTRIBUTION_IDENTITY != 'true' }}
-        timeout-minutes: 2
-        run: |
-          set -x
-          security find-identity -v "$KEYCHAIN_PATH" || true
-          security dump-keychain "$KEYCHAIN_PATH" | grep -E '"labl"|"desc"|class:' || true
-
-      - name: Export signing identity for future caching (first run only)
-        # Once CI_DISTRIBUTION_P12_BASE64/CI_DISTRIBUTION_P12_PASSWORD secrets exist, this step is
-        # a no-op forever (the import step above reuses the cached identity instead). Only the
-        # very first run after enabling this workflow -- or after the cached cert is revoked/
-        # expires -- mints a fresh certificate and needs its output captured here.
-        #
-        # build-native-ios.yml hit this exact "security export blocks forever on an invisible
-        # allow-access prompt" hang for a freshly-minted *development* identity, fixed by running
-        # set-key-partition-list first (also done below). The same fix alone was NOT enough for a
-        # freshly-minted *distribution* identity -- it still hung indefinitely on a real run
-        # (2026-12-04, run 47262542734, canceled after ~28 stuck minutes on this exact step) even
-        # with that grant in place. Root cause wasn't confirmed (no live log access while a job is
-        # still running). GitHub's macOS runners don't ship GNU coreutils, so there's no `timeout`
-        # command to wrap individual commands with (confirmed -- it's not preinstalled); the
-        # step-level `timeout-minutes` below is the portable equivalent, needs no extra tooling,
-        # and turns a repeat hang into a clear "step exceeded the maximum execution time" failure
-        # in a few minutes instead of silently consuming the job's full 60-minute budget.
-        # Re-unlocking the keychain and broadening the partition-list grant to include codesign:
-        # are cheap, commonly-cited defensive additions for this class of bug, applied
-        # speculatively alongside the timeout since this hasn't been confirmed to fix it yet.
-        if: ${{ env.HAS_CACHED_DISTRIBUTION_IDENTITY != 'true' }}
-        timeout-minutes: 3
-        run: |
-          set -euo pipefail
-          security unlock-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
-          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
-          EXPORT_PASSWORD=$(openssl rand -base64 24)
-          security export -k "$KEYCHAIN_PATH" -t identities -f pkcs12 -P "$EXPORT_PASSWORD" \
-            -o "$RUNNER_TEMP/distribution-identity.p12"
-          base64 < "$RUNNER_TEMP/distribution-identity.p12" > "$RUNNER_TEMP/distribution-identity.p12.base64"
-          printf '%s' "$EXPORT_PASSWORD" > "$RUNNER_TEMP/distribution-identity.p12.password"
-
-      - name: Upload signing identity for caching (first run only)
-        if: ${{ env.HAS_CACHED_DISTRIBUTION_IDENTITY != 'true' }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: distribution-identity-bootstrap
-          path: |
-            ${{ runner.temp }}/distribution-identity.p12.base64
-            ${{ runner.temp }}/distribution-identity.p12.password
-          retention-days: 3
-
       - name: Write export options plist
         # method: app-store-connect + destination: upload makes -exportArchive validate and
         # upload directly to App Store Connect in one step (Xcode 13+) -- no separate
@@ -247,6 +199,9 @@ jobs:
           EOF
 
       - name: Export and upload to App Store Connect
+        # This is where a fresh "Apple Distribution" identity actually gets minted (via automatic
+        # signing + the API key) if one doesn't already exist in this keychain -- Archive above
+        # only ever signs with a development identity, regardless of -configuration Release.
         working-directory: native/ListeningRequired
         timeout-minutes: 25
         run: |
@@ -260,6 +215,35 @@ jobs:
             -authenticationKeyID "$ASC_API_KEY_ID" \
             -authenticationKeyIssuerID "$ASC_API_ISSUER_ID" \
             2>&1 | tee "$RUNNER_TEMP/xcodebuild-export-upload.log"
+
+      - name: Export signing identity for future caching (first run only)
+        # Once CI_DISTRIBUTION_P12_BASE64/CI_DISTRIBUTION_P12_PASSWORD secrets exist, this step is
+        # a no-op forever (the import step above reuses the cached identity instead). Only the
+        # very first run after enabling this workflow -- or after the cached cert is revoked/
+        # expires -- mints a fresh certificate (during the export step above) and needs its
+        # output captured here. Runs *after* export, not before -- see the step-order note at the
+        # top of this file for why.
+        if: ${{ env.HAS_CACHED_DISTRIBUTION_IDENTITY != 'true' }}
+        timeout-minutes: 3
+        run: |
+          set -euo pipefail
+          security unlock-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
+          EXPORT_PASSWORD=$(openssl rand -base64 24)
+          security export -k "$KEYCHAIN_PATH" -t identities -f pkcs12 -P "$EXPORT_PASSWORD" \
+            -o "$RUNNER_TEMP/distribution-identity.p12"
+          base64 < "$RUNNER_TEMP/distribution-identity.p12" > "$RUNNER_TEMP/distribution-identity.p12.base64"
+          printf '%s' "$EXPORT_PASSWORD" > "$RUNNER_TEMP/distribution-identity.p12.password"
+
+      - name: Upload signing identity for caching (first run only)
+        if: ${{ env.HAS_CACHED_DISTRIBUTION_IDENTITY != 'true' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: distribution-identity-bootstrap
+          path: |
+            ${{ runner.temp }}/distribution-identity.p12.base64
+            ${{ runner.temp }}/distribution-identity.p12.password
+          retention-days: 3
 
       - name: Remove API key from disk
         if: always()
