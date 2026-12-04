@@ -262,7 +262,7 @@ jobs:
           # "Apple Distribution" prefix -- 2026-12-04 run 47272373803 failed fast with "SecItem
           # CopyMatching: the specified item could not be found" using the prefix alone. Look up
           # the real label instead of guessing it.
-          DISTRIBUTION_LABEL=$(security find-identity -v -p codesigning "$KEYCHAIN_PATH" | grep -o '"Apple Distribution:[^"]*"' | tr -d '"' | head -1)
+          DISTRIBUTION_LABEL=$(security find-identity -v "$KEYCHAIN_PATH" | grep -o '"Apple Distribution:[^"]*"' | tr -d '"' | head -1 || true)
           if [ -z "$DISTRIBUTION_LABEL" ]; then
             echo "::error::No Apple Distribution identity found in the keychain after export." >&2
             security find-identity -v "$KEYCHAIN_PATH" >&2
