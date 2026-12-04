@@ -1,0 +1,175 @@
+import SwiftUI
+import SwiftData
+#if canImport(ListeningRequiredCore)
+import ListeningRequiredCore
+#endif
+
+/// Sequential why → music → briefing acknowledgement gate, then numbered lesson checkpoints.
+/// Mirrors `src/app/unit/[id].tsx`.
+struct UnitOverviewView: View {
+    let unit: SDUnit
+    let lane: ListeningLane
+
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.modelContext) private var modelContext
+    @Query private var allAcknowledgements: [SDUnitOverviewAcknowledgement]
+    @Query private var allExplored: [SDExploredLesson]
+
+    @State private var viewingSection: OverviewSection?
+
+    private var acks: [UnitOverviewAck] {
+        allAcknowledgements
+            .filter { $0.unitID == unit.id }
+            .compactMap { ack in OverviewSection(rawValue: ack.section).map { UnitOverviewAck(unitID: ack.unitID, section: $0) } }
+    }
+
+    private var exploredRefs: [ExploredRef] {
+        allExplored.map { ExploredRef(collectionID: $0.collectionID, lessonID: $0.lessonID) }
+    }
+
+    private var sortedLessons: [SDLesson] { unit.lessons.sorted { $0.number < $1.number } }
+
+    private var lessonSummaries: [LessonSummary] {
+        sortedLessons.compactMap { lesson in
+            ListeningLane(rawValue: lesson.minLane).map { LessonSummary(id: lesson.id, minLane: $0) }
+        }
+    }
+
+    private var isOverviewComplete: Bool { Progress.isUnitOverviewComplete(acks, unitID: unit.id) }
+    private var isRouteComplete: Bool { Progress.isRouteComplete(lessonSummaries, lane: lane, explored: exploredRefs) }
+
+    private var currentSection: OverviewSection {
+        viewingSection ?? Progress.firstIncompleteUnitOverviewSection(acks, unitID: unit.id) ?? .why
+    }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            LRDetailHeader(backLabel: "Units", onBack: { dismiss() })
+            ScrollView {
+                VStack(alignment: .leading, spacing: 20) {
+                    Text(unit.displayName.uppercased()).lrScreenTitle()
+                    if !isOverviewComplete {
+                        overviewSections
+                    } else {
+                        checkpointList
+                    }
+                }
+                .padding(LRTheme.mainGutter)
+            }
+        }
+        .background(LRTheme.warmPaper)
+    }
+
+    private var overviewSections: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            stepProgress
+            sectionContent(currentSection)
+            acknowledgeRow(currentSection)
+        }
+    }
+
+    private var stepProgress: some View {
+        HStack(spacing: 6) {
+            ForEach(OverviewSection.allCases, id: \.self) { section in
+                Capsule()
+                    .fill(
+                        Progress.hasAcknowledgedUnitOverviewSection(acks, unitID: unit.id, section: section)
+                            ? LRTheme.signalYellow
+                            : LRTheme.divider
+                    )
+                    .frame(height: 4)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func sectionContent(_ section: OverviewSection) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            switch section {
+            case .why:
+                Text("WHY IT MATTERS").font(.caption.bold()).foregroundStyle(LRTheme.secondaryInk)
+                Text(unit.whyItMatters).font(.body)
+            case .music:
+                Text("THE MUSIC").font(.caption.bold()).foregroundStyle(LRTheme.secondaryInk)
+                Text(unit.passedDownBlurb).font(.body)
+                Text(unit.youngerListenerNote).font(.footnote).foregroundStyle(LRTheme.secondaryInk)
+            case .briefing:
+                Text("BRIEFING").font(.caption.bold()).foregroundStyle(LRTheme.secondaryInk)
+                ForEach(unit.overviewSummary, id: \.self) { line in
+                    Text("•  \(line)").font(.body)
+                }
+                Text(unit.overviewClosing).font(.body).italic()
+            }
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .topLeading)
+        .background(LRTheme.activityPaper)
+        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+    }
+
+    private func acknowledgeRow(_ section: OverviewSection) -> some View {
+        let acknowledged = Progress.hasAcknowledgedUnitOverviewSection(acks, unitID: unit.id, section: section)
+        return VStack(alignment: .leading, spacing: 10) {
+            Button {
+                acknowledge(section)
+            } label: {
+                HStack(spacing: 8) {
+                    Image(systemName: acknowledged ? "checkmark.circle.fill" : "circle")
+                    Text("I viewed this section")
+                }
+                .frame(minHeight: LRTheme.minimumTarget)
+            }
+            .disabled(acknowledged)
+
+            LRPillButton(
+                title: section == .briefing ? "Unlock checkpoints →" : "Continue →",
+                enabled: acknowledged
+            ) {
+                advance(from: section)
+            }
+        }
+    }
+
+    private func acknowledge(_ section: OverviewSection) {
+        guard !Progress.hasAcknowledgedUnitOverviewSection(acks, unitID: unit.id, section: section) else { return }
+        modelContext.insert(SDUnitOverviewAcknowledgement(unitID: unit.id, section: section.rawValue, acknowledgedAt: Date()))
+        try? modelContext.save()
+    }
+
+    private func advance(from section: OverviewSection) {
+        guard let index = OverviewSection.allCases.firstIndex(of: section) else { return }
+        let nextIndex = OverviewSection.allCases.index(after: index)
+        viewingSection = nextIndex < OverviewSection.allCases.endIndex ? OverviewSection.allCases[nextIndex] : nil
+    }
+
+    private var checkpointList: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            ForEach(sortedLessons, id: \.id) { lesson in
+                if let minLane = ListeningLane(rawValue: lesson.minLane), lane.allows(minLane) {
+                    NavigationLink {
+                        LessonDetailView(unit: unit, lesson: lesson, lane: lane)
+                    } label: {
+                        HStack {
+                            Text("\(lesson.number). \(lesson.title)")
+                                .font(.subheadline)
+                                .foregroundStyle(LRTheme.ink)
+                            Spacer()
+                            if Progress.isContentExplored(exploredRefs, collectionID: coreCollectionID, lessonID: lesson.id) {
+                                Image(systemName: "checkmark.circle.fill").foregroundStyle(LRTheme.signalYellow)
+                            }
+                        }
+                        .frame(minHeight: LRTheme.minimumTarget)
+                    }
+                }
+            }
+
+            if isRouteComplete {
+                Divider().overlay(LRTheme.divider)
+                Text("Route explored ✓").font(.headline)
+                LRPillNavigationLink(title: "Start optional Final Project →", style: .light) {
+                    FinalProjectView(unit: unit, lane: lane)
+                }
+            }
+        }
+    }
+}

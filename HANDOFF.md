@@ -12,6 +12,69 @@ Plan of record: [`docs/APP_PLAN.md`](docs/APP_PLAN.md) · Connected Families:
 
 ## Current state
 
+**Native Home/Browse/My Crate redesign + lesson-pack unit installs (2026-12-04):** still on
+`feat/native-ios-streaming-redesign`. Home: a new rotating "Passed Down" transport card (one
+canonical track per curriculum unit, auto-advancing ~6s while Home is the active tab, with working
+rewind/fast-forward and a play button that opens the caregiver's preferred music-service search)
+replaces the old static featured-track card and now sits above "Your Curriculum", which is
+collapsible (5 shown, "Show all (N)"). Fixed a real bug: tapping a unit previously did nothing — the
+row was appending to an orphaned, unbound `@State` navigation path instead of pushing onto the
+ancestor `NavigationStack`; the whole curriculum nav flow now uses plain `NavigationLink`s +
+`@Environment(\.dismiss)`, same pattern as `ArtistView`/`CollectionView`. Browse: the artist section
+is renamed "Foundational Units", reordered above a new "Packs" section (replacing "Listening
+Collections" there), both laid out as snapping horizontal carousels; a "Suggest an artist/unit" CTA
+opens a full form wired to the real `submit_unit_request` RPC. My Crate: added short per-lane
+descriptions, and fixed a second real bug — "Preferred provider" was a 100%-hardcoded "Ask each
+time" string with no model behind it at all; it's now a real `ProviderSettings` model (per-service
+enable/disable + a preferred pick, falling back to "Ask each time" if the preferred service gets
+disabled). Packs are a lightweight port of Expo's `src/content/packs/*.v1.json` (bundled as app
+resources, no remote-catalog refresh/signed-manifest/byte-tracked download) — tapping one opens a
+detail screen listing its individual units, and installing a unit inserts it as a real
+`SDUnit`/`SDLesson`/`SDTrack` via `PackCatalog.installUnit` (`Core/Persistence/PackMapper.swift`),
+so it shows up in "Your Curriculum" immediately through the same `@Query` the 10 built-in units use.
+Pack manifests don't carry the narrative fields built-in units have (`whyItMatters`,
+`passedDownBlurb`, a final-project prompt with real early/later track options) — those are filled in
+from the pack's own existing editorial copy (`section.summary`, the first lesson's `notice`,
+`pack.centralLesson`) rather than invented per-unit, and the final-project option lists are left
+empty (`FinalProjectView` already hides those rows when empty) — a deliberate simplification worth
+a content-polish pass later, not a bug. Removed the one user-facing sentence naming the Expo app.
+The hand-maintained `project.pbxproj` needed its own commit to register the new Swift
+files/resources (it lists every source file explicitly; new files are invisible to `xcodebuild`
+until added there, unlike the SwiftPM `Package.swift` targets which glob their directories) — this
+is the one recurring trap for any future native file additions. Built and signed via the existing
+`.github/workflows/build-native-ios.yml` on a macOS runner (triggered manually each round with `gh
+workflow run`/`gh run watch`), downloaded the IPA artifact, and installed on "CJ's iPhone (2)" with
+`xtool install` — this Linux sandbox can't compile the SwiftUI/SwiftData layer at all (stock Linux
+Swift lacks both modules, and xtool's `actool`/`ibtool` are macOS Mach-O binaries with no emulation
+layer installed here), so CI + on-device install was the only real compile/run signal available,
+and several rounds of visual feedback (a `GeometryReader`-based layout bug in the new transport
+card, carousel padding, blurb truncation) were only caught this way, not by any local build. The new
+pure-logic types (`MusicProviders.swift`, `LessonPack.swift`, `UnitRequest.swift`,
+`UnitRequestService.swift`) were verified via a scratch SwiftPM package plus seven new
+`Tests/ListeningRequiredCoreTests/` cases before ever reaching CI. No VoiceOver/Dynamic Type pass or
+design-rubric screenshot capture has been done on any of this.
+
+**Standalone native SwiftUI showcase (2026-12-01):** branch
+`feat/native-ios-streaming-redesign` adds `native/ListeningRequired`, a separate iOS 17 SwiftUI
+target that now follows `docs/listening-required-native-design-spec.md` and the supplied six-screen
+yellow/cream/asphalt reference without modifying Expo, Supabase, generated native directories, or the
+existing TypeScript application. The visible shell is Home/Browse/My Crate, with Profile retained via
+labeled account paths; Collection, Artist, Playback Options, the mini-player, and all five focused
+Listen & Learn stages remain. Shared Canvas primitives generate six stable ID-derived record-sleeve
+motifs and a sleeve/vinyl session composition; the old road-sign cards, rounded display face,
+illustrative era/genre filters, and no-op playback chrome are gone. Runtime copy/counts remain derived
+from the small approved Al Green/Chief Keef fixture. Release never fabricates transport or provider
+progress; the deterministic no-audio transport remains Debug-only. The unrelated-lesson fallback was
+also removed: an unmatched track cannot open the first sample lesson. xtool compiles, provisions, and
+signs both Debug and Release arm64 iOS builds against iPhoneOS 27. The exact core sources pass 6 tests
+in a temporary core-only Linux harness; the checked-in package's literal `swift test` still fails
+before execution because its pre-existing manifest also compiles the SwiftUI target on Linux, where
+`Combine` is unavailable. Evidence and deviations are in
+`docs/native-redesign-evidence/IMPLEMENTATION_REPORT.md`. The signed Debug IPA is installed on
+"CJ’s iPhone (2)" over USB and now packages the same verified 1024×1024 yellow hand-and-cassette icon
+as the Expo app. Native screenshot/accessibility acceptance is still open; no capture has been
+substituted for an actual on-device review.
+
 **Showcase visual correction (2026-12-01):** the first streaming implementation had retained the
 legacy yellow Sound Traffic shell and layered new catalog sections into it, so the installed app did
 not resemble `docs/Listening Required App Showcase.png`. The principal showcase surfaces now use a
@@ -510,6 +573,24 @@ approval separately from their overall unit review; their app-specific Notice/Ta
 
 ## Next step
 
+**Native SwiftUI showcase:** use the now-connected registered iPhone, then capture the matrix listed in
+`docs/native-redesign-evidence/IMPLEMENTATION_REPORT.md`: the six 390×844 reference states plus
+320/375/430 widths, iPad, largest Dynamic Type, dark appearance, Reduce Motion, warning/unavailable/
+empty states, Profile, and Release/Debug Playback Options. Compare those ordinary native captures
+side-by-side with `docs/design/listening-required-reference.png`; refine layout/art/type until every
+visual rubric category passes. Run the shared Xcode scheme and VoiceOver/Voice Control checks. Do not
+call the redesign visually accepted from the successful xtool builds alone. Also decide whether to
+repair the pre-existing Package.swift Linux topology so literal `swift test` excludes the SwiftUI app
+target without breaking xtool's cross-compile discovery. The target deliberately does not connect to
+Expo stores, SQLite, Supabase, provider URLs, or Connected Families authority; that would require a
+separately approved migration architecture. Since the 2026-12-04 Home/Browse/My Crate redesign,
+also: run VoiceOver/Dynamic Type specifically over the new Passed Down transport card, the
+Foundational Units/Packs carousels, and the pack unit-install flow; give the pack-installed units a
+real `whyItMatters`/`passedDownBlurb`/final-project-options content pass instead of the current
+mechanical derivation from the pack's own editorial copy (see Current state); and if more native
+Swift files get added later, remember `project.pbxproj` is hand-maintained and won't pick up new
+files automatically the way `Package.swift`'s targets do.
+
 **Streaming Redesign:** continue Phase 10 from
 `docs/streaming-redesign/PHASE_10_RELEASE_AUDIT.md`. Intentionally align the six Expo SDK 58 patch
 dependencies, create fresh EAS development/preview builds, and run the
@@ -611,6 +692,62 @@ next Connected Families work is physical/policy pilot acceptance, not further im
 ## Log
 
 Newest first. One line per commit: date, short hash once known, what changed.
+
+- 2026-12-04 (`2c1c4a2`..`5080e47`): Redesigned native Home/Browse/My Crate per owner feedback: a
+  rotating Passed Down transport card above a collapsible Your Curriculum; fixed the unit-tap
+  navigation no-op (orphaned unbound path → plain `NavigationLink`s); Browse's artist section
+  renamed/reordered/carouselled as "Foundational Units", with a new "Packs" section replacing
+  "Listening Collections" and a Supabase-backed "Suggest an artist/unit" form; fixed the
+  non-functional preferred-provider setting with a real `ProviderSettings` model; removed the one
+  user-facing Expo-app mention. Added `PackCatalog` (`Core/Persistence/PackMapper.swift`) to browse
+  and install individual pack units directly into SwiftData, bundling Expo's two pack manifests as
+  app resources. `2c7d19d` separately registers all new Swift files/resources in the
+  hand-maintained `project.pbxproj` (first CI run failed with "cannot find type in scope" for every
+  new symbol — SwiftPM's `Package.swift` targets glob their directories but the Xcode project lists
+  files explicitly). `2967457`/`90a3b92`/`5080e47` are on-device-feedback follow-up fixes to the new
+  transport card (a `GeometryReader`-based layout bug where a Canvas-backed `SleeveArtwork` given a
+  flexible `maxWidth: .infinity` frame rendered wider than the screen; then padding/centering/line-
+  limit polish). Added 7 new `Tests/ListeningRequiredCoreTests` cases for the new pure-logic types.
+  Built/signed via `.github/workflows/build-native-ios.yml` on a macOS runner each round and
+  installed on "CJ's iPhone (2)" via `xtool install`; this sandbox can't compile the SwiftUI/SwiftData
+  layer at all (no SwiftData on stock Linux Swift, and xtool's `actool`/`ibtool` are macOS Mach-O
+  binaries with no emulation here), so CI + on-device install was the only real verification loop —
+  several issues (the layout bug above, carousel alignment, blurb truncation) were only caught that
+  way. No VoiceOver/Dynamic Type pass or design-rubric screenshot capture done yet.
+
+- 2026-12-02: Added xtool's `iconPath` for the standalone native target, pointing to the existing
+  1024×1024 yellow hand-and-cassette launcher artwork. Rebuilt and signed the Debug IPA, verified the
+  packaged `icon.png` is byte-identical to `assets/icon.png` and selected by `CFBundleIconFile`, then
+  installed it successfully over USB on "CJ’s iPhone (2)".
+
+- 2026-12-01: Rebuilt the standalone native SwiftUI showcase against the supplied six-screen design
+  specification/reference: three-tab Home/Browse/My Crate shell, full yellow mastheads, cream liner-
+  note surfaces, asphalt session/player surfaces, compressed type, six stable Canvas sleeve motifs,
+  vinyl session art, focused five-stage learning, semantic Crate rows, and matching adjacent Artist/
+  Profile/Playback Options surfaces. Preserved actual catalog/safety state and removed the unrelated-
+  lesson fallback, fake category chrome, no-op queue, and Release transport. Debug and Release signed
+  xtool builds pass; exact core sources pass 6 tests in a core-only harness. Literal repository
+  `swift test` retains its pre-existing Linux SwiftUI/Combine failure. Native before/after captures
+  remain blocked because the Mac is unreachable and no iPhone is connected; the evidence report
+  explicitly leaves visual acceptance open.
+
+- 2026-12-01: Installed and device-verified the signed native SwiftUI Debug IPA successfully on
+  "CJ’s iPhone (2)" via xtool/USB. Automatic launching reached the app but xtool reported
+  `DebugserverClient.Error.unknown` twice; manual Home Screen launch and visual/accessibility review
+  remain open.
+
+- 2026-12-01: Converted the native SwiftUI showcase package to xtool's supported SwiftPM app layout,
+  aligned its bundle identifier with `com.requiredlistening.app`, fixed two full-iOS-compiler findings,
+  and built/provisioned/signed a 2.7 MB arm64 Debug IPA with xtool 1.22.2. Installation is waiting on
+  the registered iPhone to be connected over USB; xtool found no device during the initial wait.
+
+- 2026-12-01: Added a separate iOS 17 SwiftUI showcase under `native/ListeningRequired` on branch
+  `feat/native-ios-streaming-redesign`: four tabs, education-first Listen and Explore, persistent
+  mini-player, honest external-handoff player, artist/collection details, Crate, Profile, and the
+  complete five-stage lesson flow. Reused approved catalog facts, generated all artwork in SwiftUI,
+  gated deterministic transport to Debug, and added a hand-authored Xcode project/shared scheme plus
+  five platform-independent Swift tests. Swift tests, compiler parsing, and pbxproj validation pass;
+  macOS Xcode/simulator/device verification remains open.
 
 - 2026-12-01: Corrected the streaming redesign's visual implementation after the on-device build
   exposed that new Phase 4–6 features had merely been inserted into the legacy Sound Traffic home.

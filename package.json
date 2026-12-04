@@ -15,6 +15,7 @@
     "pack:build:01": "node scripts/build-pack-01.mjs",
     "pack:build:02": "node scripts/build-pack-02.mjs",
     "extract:draft": "node scripts/extract-pdf.mjs",
+    "export:native-catalog": "tsx scripts/export-native-catalog.mjs",
     "lint": "expo lint"
   },
   "dependencies": {
@@ -48,6 +49,7 @@
     "@types/react": "~19.3.0",
     "eslint": "^9.0.0",
     "eslint-config-expo": "~58.0.4",
+    "tsx": "^4.23.15",
     "typescript": "~6.0.3",
     "vitest": "^5.1.0"
   }

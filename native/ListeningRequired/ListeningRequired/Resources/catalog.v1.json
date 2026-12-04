@@ -1,0 +1,5354 @@
+[
+  {
+    "id": "chief-keef",
+    "number": 1,
+    "displayName": "Chief Keef",
+    "monogram": "CK",
+    "whyItMatters": "Chief Keef still matters because he broke the rules and everybody kept the pieces. His sound wasn't polished, his lyrics weren't polite, and the industry didn't know what to do with him, but the kids did. He helped drag hip-hop into the internet age where raw emotion, regional slang, and DIY visuals mattered more than radio approval. You can draw a straight line from his music to today's rap flows, aesthetics, and attitudes. Even if he ain't chart-chasing anymore, the culture still talking in his accent.",
+    "passedDownTrackId": "love-sosa",
+    "passedDownBlurb": "This is the ignition switch. Raw, loud, unpolished, and impossible to ignore. Even if a kid don't understand the words yet, they feel the energy. This record didn't just make noise, it rewired the sound of rap.",
+    "youngerListenerTrackIds": [
+      "love-sosa-instrumental",
+      "citgo-instrumental"
+    ],
+    "youngerListenerNote": "Instrumentals only in this unit — no words at all. Check the version before you press play.",
+    "overviewSummary": [
+      "the drill originator",
+      "the Gen Z influence blueprint",
+      "the kid who turned his block into international culture",
+      "the dude who rewired rap's sound, flows, attitude, and visual language before he could even drink"
+    ],
+    "overviewClosing": "Sosa is a cultural earthquake, not just music.",
+    "learnOutcomes": [
+      "what drill is (musically + socially)",
+      "how environment shapes art",
+      "how youth culture reshapes the industry",
+      "minimalism, chanting, and melody in rap",
+      "the Chicago sound ecosystem",
+      "what \"impact beyond charts\" actually looks like"
+    ],
+    "estimatedMinutesPerLesson": 10,
+    "contentFlags": [
+      "explicit-language",
+      "violence",
+      "weapons",
+      "substances",
+      "mature-themes"
+    ],
+    "finalProjectPrompt": "Explain how Chief Keef helped create drill music through raw storytelling, hypnotic delivery, and internet-driven youth culture. Compare ONE early track ('I Don't Like' or 'Love Sosa') with ONE later melodic track ('Kobe' or 'Thot Breaker'). Identify TWO modern rappers whose style clearly traces back to Chief Keef.",
+    "finalProjectEarlyOptionIds": [
+      "i-dont-like",
+      "love-sosa"
+    ],
+    "finalProjectLaterOptionIds": [
+      "kobe",
+      "thot-breaker"
+    ],
+    "finalProjectInfluencedCount": 2,
+    "tracks": [
+      {
+        "id": "love-sosa",
+        "title": "Love Sosa",
+        "artist": "Chief Keef",
+        "type": "song",
+        "minLane": "guided",
+        "youngerListener": false,
+        "cleanVersionStatus": "explicit",
+        "contentFlags": [
+          "explicit-language",
+          "violence",
+          "weapons"
+        ],
+        "caregiverNote": "The album version is explicit. Younger listeners get the instrumental.",
+        "requiresCaregiverPreview": false
+      },
+      {
+        "id": "love-sosa-instrumental",
+        "title": "Love Sosa (Instrumental)",
+        "artist": "Chief Keef",
+        "type": "instrumental",
+        "minLane": "younger",
+        "youngerListener": true,
+        "cleanVersionStatus": "instrumental",
+        "contentFlags": [],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": false
+      },
+      {
+        "id": "earned-it",
+        "title": "Earned It",
+        "artist": "Chief Keef",
+        "type": "song",
+        "minLane": "guided",
+        "youngerListener": false,
+        "cleanVersionStatus": "explicit",
+        "contentFlags": [
+          "explicit-language"
+        ],
+        "caregiverNote": "No clean edit has been confirmed on any service. Treated as explicit; guided lane only.",
+        "requiresCaregiverPreview": false
+      },
+      {
+        "id": "everyday",
+        "title": "Everyday",
+        "artist": "Chief Keef",
+        "type": "song",
+        "minLane": "guided",
+        "youngerListener": false,
+        "cleanVersionStatus": "explicit",
+        "contentFlags": [
+          "explicit-language"
+        ],
+        "caregiverNote": "No clean edit has been confirmed on any service. Treated as explicit; guided lane only.",
+        "requiresCaregiverPreview": false
+      },
+      {
+        "id": "citgo-instrumental",
+        "title": "Citgo (Instrumental)",
+        "artist": "Chief Keef",
+        "type": "instrumental",
+        "minLane": "younger",
+        "youngerListener": true,
+        "cleanVersionStatus": "instrumental",
+        "contentFlags": [],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": false
+      },
+      {
+        "id": "john-madden",
+        "title": "John Madden",
+        "artist": "Chief Keef",
+        "type": "song",
+        "minLane": "guided",
+        "youngerListener": false,
+        "cleanVersionStatus": "explicit",
+        "contentFlags": [
+          "explicit-language",
+          "violence"
+        ],
+        "caregiverNote": "No clean edit has been confirmed on any service. Treated as explicit; preview before playing.",
+        "requiresCaregiverPreview": false
+      },
+      {
+        "id": "i-dont-like",
+        "title": "I Don't Like",
+        "artist": "Chief Keef",
+        "type": "song",
+        "minLane": "guided",
+        "youngerListener": false,
+        "cleanVersionStatus": "explicit",
+        "contentFlags": [
+          "explicit-language",
+          "violence"
+        ],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": false
+      },
+      {
+        "id": "hate-bein-sober",
+        "title": "Hate Bein' Sober",
+        "artist": "Chief Keef",
+        "type": "song",
+        "minLane": "full",
+        "youngerListener": false,
+        "cleanVersionStatus": "explicit",
+        "contentFlags": [
+          "explicit-language",
+          "substances"
+        ],
+        "caregiverNote": "The song is about substance use. Pair it with the Lesson 4 themes (pressure, numbness).",
+        "requiresCaregiverPreview": false
+      },
+      {
+        "id": "kay-kay",
+        "title": "Kay Kay",
+        "artist": "Chief Keef",
+        "type": "song",
+        "minLane": "guided",
+        "youngerListener": false,
+        "cleanVersionStatus": "explicit",
+        "contentFlags": [
+          "explicit-language"
+        ],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": false
+      },
+      {
+        "id": "kobe",
+        "title": "Kobe",
+        "artist": "Chief Keef",
+        "type": "song",
+        "minLane": "guided",
+        "youngerListener": false,
+        "cleanVersionStatus": "explicit",
+        "contentFlags": [
+          "explicit-language"
+        ],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": false
+      },
+      {
+        "id": "kobe-instrumental",
+        "title": "Kobe (Instrumental)",
+        "artist": "Chief Keef",
+        "type": "instrumental",
+        "minLane": "younger",
+        "youngerListener": false,
+        "cleanVersionStatus": "instrumental",
+        "contentFlags": [],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": false
+      },
+      {
+        "id": "finally-rich",
+        "title": "Finally Rich",
+        "artist": "Chief Keef",
+        "type": "album",
+        "minLane": "guided",
+        "youngerListener": false,
+        "cleanVersionStatus": "explicit",
+        "contentFlags": [
+          "explicit-language",
+          "violence",
+          "substances"
+        ],
+        "caregiverNote": "A clean edition may exist on some services. Pick tracks rather than playing the album straight through.",
+        "requiresCaregiverPreview": false
+      },
+      {
+        "id": "bang-2",
+        "title": "Bang 2",
+        "artist": "Chief Keef",
+        "type": "mixtape",
+        "minLane": "full",
+        "youngerListener": false,
+        "cleanVersionStatus": "explicit",
+        "contentFlags": [
+          "explicit-language",
+          "violence"
+        ],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": false
+      },
+      {
+        "id": "almighty-so",
+        "title": "Almighty So",
+        "artist": "Chief Keef",
+        "type": "mixtape",
+        "minLane": "full",
+        "youngerListener": false,
+        "cleanVersionStatus": "explicit",
+        "contentFlags": [
+          "explicit-language",
+          "violence"
+        ],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": false
+      },
+      {
+        "id": "thot-breaker",
+        "title": "Thot Breaker",
+        "artist": "Chief Keef",
+        "type": "album",
+        "minLane": "full",
+        "youngerListener": false,
+        "cleanVersionStatus": "explicit",
+        "contentFlags": [
+          "explicit-language",
+          "sexual-content"
+        ],
+        "caregiverNote": "The guide's \"melodic pivot\". The title and lyrics are adult; the Final Project also offers \"Kobe\" as the later track.",
+        "requiresCaregiverPreview": false
+      },
+      {
+        "id": "dedication",
+        "title": "Dedication",
+        "artist": "Chief Keef",
+        "type": "mixtape",
+        "minLane": "full",
+        "youngerListener": false,
+        "cleanVersionStatus": "explicit",
+        "contentFlags": [
+          "explicit-language"
+        ],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": false
+      }
+    ],
+    "lessons": [
+      {
+        "id": "ck-01-chicago",
+        "number": 1,
+        "title": "Chicago, 2011–2013, Survival Music",
+        "body": [
+          {
+            "type": "callout",
+            "text": "Don't sanitize it; teach the truth gently."
+          },
+          {
+            "type": "list",
+            "label": "Chicago conditions (then):",
+            "items": [
+              "hyper-policing",
+              "systemic neglect",
+              "gang fragmentation",
+              "digital-age street culture",
+              "kids raising kids",
+              "poverty + lack of resources"
+            ]
+          },
+          {
+            "type": "text",
+            "text": "Explain to your kid: Drill ain't about \"glorifying violence.\" It's documenting an environment adults ignored."
+          }
+        ],
+        "listenTrackIds": [
+          "john-madden",
+          "everyday"
+        ],
+        "notice": "Listen past the volume. Is the voice angry, scared, tired, proud, or something else?",
+        "talk": "What emotions do you hear behind the aggression?",
+        "activity": null,
+        "minLane": "guided",
+        "requiresCaregiverContext": true,
+        "caregiverNote": "This lesson names violence and poverty directly. Read it yourself first and decide how much your kid is ready for.",
+        "contentFlags": [
+          "violence",
+          "mature-themes"
+        ]
+      },
+      {
+        "id": "ck-02-the-sound",
+        "number": 2,
+        "title": "The Sound: What Makes Drill Drill",
+        "body": [
+          {
+            "type": "list",
+            "label": "Drill =",
+            "items": [
+              "dark, minor-key synths",
+              "heavy 808 slides",
+              "triplet hi-hats",
+              "aggressive ad-libs",
+              "simple repetitive hooks",
+              "chant-style delivery",
+              "emphasis on energy > bars"
+            ]
+          },
+          {
+            "type": "callout",
+            "text": "Sosa literally INVENTED the \"menacing lullaby\" aesthetic."
+          }
+        ],
+        "listenTrackIds": [
+          "love-sosa",
+          "i-dont-like"
+        ],
+        "notice": "Find the 808: the deep bass note that slides up or down. Hum it when you hear it.",
+        "talk": "Sometimes innovation is about FEEL, not complexity. What does this beat make you feel before anybody starts rapping?",
+        "activity": null,
+        "minLane": "guided",
+        "requiresCaregiverContext": false,
+        "caregiverNote": null,
+        "contentFlags": [
+          "explicit-language"
+        ]
+      },
+      {
+        "id": "ck-03-breakout",
+        "number": 3,
+        "title": "The Breakout: \"I Don't Like\" & Viral Power",
+        "body": [
+          {
+            "type": "text",
+            "text": "This is where TikTok got its entire blueprint."
+          },
+          {
+            "type": "list",
+            "label": "Key notes:",
+            "items": [
+              "one of the first true viral rap explosions",
+              "Kanye remix → national spotlight",
+              "YouTube → distribution",
+              "teens → cultural engine",
+              "authenticity → brand"
+            ]
+          },
+          {
+            "type": "callout",
+            "text": "This was the beginning of youth-led online rap culture."
+          }
+        ],
+        "listenTrackIds": [
+          "i-dont-like"
+        ],
+        "notice": "Count how many times the hook repeats. Simple and repeatable is what spreads.",
+        "talk": "Why do you think kids, not radio, made this song blow up?",
+        "activity": null,
+        "minLane": "guided",
+        "requiresCaregiverContext": false,
+        "caregiverNote": null,
+        "contentFlags": [
+          "explicit-language"
+        ]
+      },
+      {
+        "id": "ck-04-finally-rich",
+        "number": 4,
+        "title": "Finally Rich (The Blueprint Album)",
+        "body": [
+          {
+            "type": "callout",
+            "text": "A REQUIRED album for modern rap literacy."
+          },
+          {
+            "type": "list",
+            "label": "Themes:",
+            "items": [
+              "survival",
+              "loyalty",
+              "trauma",
+              "pressure",
+              "rebellion",
+              "celebration",
+              "neighborhood pride",
+              "numbness"
+            ]
+          },
+          {
+            "type": "text",
+            "text": "This album influenced every rapper of the next decade."
+          }
+        ],
+        "listenTrackIds": [
+          "finally-rich",
+          "hate-bein-sober",
+          "love-sosa",
+          "i-dont-like",
+          "kay-kay"
+        ],
+        "notice": "Pick one theme from the list and listen for it. Did you find it in the words, the beat, or the voice?",
+        "talk": "Celebration and numbness are both on this list. How can one album feel both?",
+        "activity": null,
+        "minLane": "guided",
+        "requiresCaregiverContext": true,
+        "caregiverNote": "Themes include trauma and numbness, and \"Hate Bein' Sober\" is about substance use (shown in the Full Guide lane only).",
+        "contentFlags": [
+          "trauma",
+          "substances",
+          "explicit-language"
+        ]
+      },
+      {
+        "id": "ck-05-the-flow",
+        "number": 5,
+        "title": "The Flow: Melodic Chanting + Controlled Chaos",
+        "body": [
+          {
+            "type": "list",
+            "label": "Sosa's flow innovations:",
+            "items": [
+              "monotone chanting",
+              "dragging syllables",
+              "yelling as rhythm",
+              "ad-lib conversation",
+              "short phrases",
+              "hypnotic repetition"
+            ]
+          },
+          {
+            "type": "callout",
+            "text": "Modern rap literally talks like him."
+          }
+        ],
+        "listenTrackIds": [
+          "love-sosa"
+        ],
+        "notice": "Listen for lines that stick in your head even though they're barely sung.",
+        "talk": "Which line was the catchiest? Why do you think it stuck?",
+        "activity": "Play \"Love Sosa\" and have your kid identify which lines feel \"catchy\" even WITHOUT melody.",
+        "minLane": "guided",
+        "requiresCaregiverContext": false,
+        "caregiverNote": null,
+        "contentFlags": [
+          "explicit-language"
+        ]
+      },
+      {
+        "id": "ck-06-aesthetic",
+        "number": 6,
+        "title": "The Drill Aesthetic: Videos, Fashion, Energy",
+        "body": [
+          {
+            "type": "list",
+            "label": "Chief Keef invented:",
+            "items": [
+              "shirt-off-in-the-living-room rap videos",
+              "gang-in-the-background energy",
+              "camera shaking as style",
+              "performance as raw vibe",
+              "suburban teens cosplaying Chicago",
+              "drill fashion (True Religion jeans, designer belts, dreads era)"
+            ]
+          }
+        ],
+        "listenTrackIds": [],
+        "notice": "If you watch a video together, look at the setting: where is it filmed, and who's in the frame?",
+        "talk": "Image shapes genre almost as much as music. What does the look tell you before the song even starts?",
+        "activity": null,
+        "minLane": "guided",
+        "requiresCaregiverContext": true,
+        "caregiverNote": "The guide doesn't name specific videos. Many from this era show weapons; pick one yourself before watching together.",
+        "contentFlags": [
+          "violence",
+          "weapons"
+        ]
+      },
+      {
+        "id": "ck-07-production",
+        "number": 7,
+        "title": "Production Revolution: Young Chop & the Chicago Sound",
+        "body": [
+          {
+            "type": "list",
+            "label": "Young Chop:",
+            "items": [
+              "built the sonic language",
+              "sliding 808s",
+              "frantic hats",
+              "airy synth pads",
+              "big-room drums"
+            ]
+          },
+          {
+            "type": "text",
+            "text": "Explain: Drill started as a SOUND before it became a subculture."
+          }
+        ],
+        "listenTrackIds": [
+          "love-sosa-instrumental",
+          "kobe-instrumental"
+        ],
+        "notice": "With no words in the way, name every sound you hear: bass, drums, the high ticking hats, the floaty synths.",
+        "talk": "If this beat were a movie scene, what would be happening?",
+        "activity": null,
+        "minLane": "younger",
+        "requiresCaregiverContext": false,
+        "caregiverNote": null,
+        "contentFlags": []
+      },
+      {
+        "id": "ck-08-independence",
+        "number": 8,
+        "title": "Independence & Influence: Sosa After the Labels",
+        "body": [
+          {
+            "type": "list",
+            "label": "Teach the truth:",
+            "items": [
+              "left Interscope young",
+              "built GBE's independent model",
+              "moved to LA",
+              "dropped tons of mixtapes",
+              "produced his own music",
+              "became a recluse but cult-legend"
+            ]
+          },
+          {
+            "type": "callout",
+            "text": "He influenced rap WHILE being anti-industry."
+          }
+        ],
+        "listenTrackIds": [
+          "bang-2",
+          "almighty-so",
+          "thot-breaker",
+          "dedication"
+        ],
+        "notice": "Compare the start of an early tape to a later one. Is he rapping, singing, or something in between?",
+        "talk": "Can you still be important if you stop doing what the big companies want?",
+        "activity": null,
+        "minLane": "full",
+        "requiresCaregiverContext": true,
+        "caregiverNote": "All four projects are explicit. Pick one track to sample rather than playing a whole tape.",
+        "contentFlags": [
+          "explicit-language"
+        ]
+      },
+      {
+        "id": "ck-09-influence-tree",
+        "number": 9,
+        "title": "The Influence Tree: Sosa is the Father of a Generation",
+        "body": [
+          {
+            "type": "callout",
+            "text": "Chief Keef didn't become the future. He MADE it."
+          }
+        ],
+        "listenTrackIds": [],
+        "notice": "Pick one name from the tree and listen for something they borrowed: a chant, a slide, a mood.",
+        "talk": "Which of these artists do you already know? Can you hear Sosa in them now?",
+        "activity": null,
+        "minLane": "guided",
+        "requiresCaregiverContext": false,
+        "caregiverNote": null,
+        "contentFlags": []
+      },
+      {
+        "id": "ck-10-legacy",
+        "number": 10,
+        "title": "Legacy: Youth Culture as Cultural Power",
+        "body": [
+          {
+            "type": "list",
+            "label": "Chief Keef represents:",
+            "items": [
+              "youth ownership of sound",
+              "rejecting polish",
+              "DIY ethos",
+              "authenticity",
+              "culture shaping the industry, not the other way around",
+              "the internet as music infrastructure"
+            ]
+          }
+        ],
+        "listenTrackIds": [
+          "love-sosa"
+        ],
+        "notice": "Listen once more to the passed-down track. What do you hear now that you didn't on day one?",
+        "talk": "Adults didn't understand Sosa. But the youth did, and that's why he changed everything. What music do you love that grown-ups don't get?",
+        "activity": null,
+        "minLane": "guided",
+        "requiresCaregiverContext": false,
+        "caregiverNote": null,
+        "contentFlags": []
+      }
+    ]
+  },
+  {
+    "id": "rihanna",
+    "number": 2,
+    "displayName": "Rihanna",
+    "monogram": "RI",
+    "whyItMatters": "Rihanna still matters because she made versatility look effortless. She floated between pop, R&B, dancehall, and hip-hop without losing her identity, teaching a whole generation that reinvention is power. Her songs still hit because they are built on feeling first, not trends.",
+    "passedDownTrackId": "umbrella",
+    "passedDownBlurb": "This is when Rihanna became unavoidable: simple, sticky, emotional, and still effective. This song taught pop music how to be timeless without trying too hard.",
+    "youngerListenerTrackIds": [
+      "diamonds",
+      "work",
+      "love-on-the-brain",
+      "we-found-love"
+    ],
+    "youngerListenerNote": "The guide calls these energetic, bright options. Preview the exact provider version before playing.",
+    "overviewSummary": [
+      "one of the most influential pop stars of the 21st century",
+      "a master of reinvention",
+      "a Caribbean diaspora ambassador",
+      "a fashion-forward cultural force and Fenty empire builder"
+    ],
+    "overviewClosing": "Rihanna is a music lesson, a culture lesson, and an invitation to listen closer.",
+    "learnOutcomes": [
+      "Caribbean rhythms",
+      "pop structure",
+      "sonic evolution",
+      "self-expression and confidence",
+      "entrepreneurship",
+      "how culture moves through the diaspora"
+    ],
+    "estimatedMinutesPerLesson": 10,
+    "contentFlags": [
+      "sexual-content",
+      "trauma",
+      "mature-themes",
+      "explicit-language"
+    ],
+    "finalProjectPrompt": "Explain how Rihanna blended Caribbean roots, genre reinvention, and emotional authenticity to become a global icon. Compare “Pon de Replay” with “Work” and name two artists influenced by her sound.",
+    "finalProjectEarlyOptionIds": [
+      "pon-de-replay"
+    ],
+    "finalProjectLaterOptionIds": [
+      "work"
+    ],
+    "finalProjectInfluencedCount": 2,
+    "tracks": [
+      {
+        "id": "umbrella",
+        "title": "Umbrella",
+        "artist": "Rihanna",
+        "type": "song",
+        "minLane": "guided",
+        "youngerListener": false,
+        "cleanVersionStatus": "unverified",
+        "contentFlags": [],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": true
+      },
+      {
+        "id": "diamonds",
+        "title": "Diamonds",
+        "artist": "Rihanna",
+        "type": "song",
+        "minLane": "younger",
+        "youngerListener": true,
+        "cleanVersionStatus": "unverified",
+        "contentFlags": [],
+        "caregiverNote": "The guide recommends this for younger listeners. A grown-up must preview the exact provider result before playing.",
+        "requiresCaregiverPreview": true
+      },
+      {
+        "id": "work",
+        "title": "Work",
+        "artist": "Rihanna",
+        "type": "song",
+        "minLane": "younger",
+        "youngerListener": true,
+        "cleanVersionStatus": "unverified",
+        "contentFlags": [],
+        "caregiverNote": "The guide recommends this for younger listeners. A grown-up must preview the exact provider result before playing.",
+        "requiresCaregiverPreview": true
+      },
+      {
+        "id": "love-on-the-brain",
+        "title": "Love on the Brain",
+        "artist": "Rihanna",
+        "type": "song",
+        "minLane": "younger",
+        "youngerListener": true,
+        "cleanVersionStatus": "unverified",
+        "contentFlags": [],
+        "caregiverNote": "The guide recommends this for younger listeners. A grown-up must preview the exact provider result before playing.",
+        "requiresCaregiverPreview": true
+      },
+      {
+        "id": "we-found-love",
+        "title": "We Found Love",
+        "artist": "Rihanna",
+        "type": "song",
+        "minLane": "younger",
+        "youngerListener": true,
+        "cleanVersionStatus": "unverified",
+        "contentFlags": [],
+        "caregiverNote": "The guide recommends this for younger listeners. A grown-up must preview the exact provider result before playing.",
+        "requiresCaregiverPreview": true
+      },
+      {
+        "id": "pon-de-replay",
+        "title": "Pon de Replay",
+        "artist": "Rihanna",
+        "type": "song",
+        "minLane": "guided",
+        "youngerListener": false,
+        "cleanVersionStatus": "unverified",
+        "contentFlags": [],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": true
+      },
+      {
+        "id": "if-its-lovin",
+        "title": "If It's Lovin' That You Want",
+        "artist": "Rihanna",
+        "type": "song",
+        "minLane": "guided",
+        "youngerListener": false,
+        "cleanVersionStatus": "unverified",
+        "contentFlags": [],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": true
+      },
+      {
+        "id": "sos",
+        "title": "SOS",
+        "artist": "Rihanna",
+        "type": "song",
+        "minLane": "guided",
+        "youngerListener": false,
+        "cleanVersionStatus": "unverified",
+        "contentFlags": [],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": true
+      },
+      {
+        "id": "shut-up-and-drive",
+        "title": "Shut Up and Drive",
+        "artist": "Rihanna",
+        "type": "song",
+        "minLane": "guided",
+        "youngerListener": false,
+        "cleanVersionStatus": "unverified",
+        "contentFlags": [],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": true
+      },
+      {
+        "id": "hate-that-i-love-you",
+        "title": "Hate That I Love You",
+        "artist": "Rihanna",
+        "type": "song",
+        "minLane": "guided",
+        "youngerListener": false,
+        "cleanVersionStatus": "unverified",
+        "contentFlags": [],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": true
+      },
+      {
+        "id": "russian-roulette",
+        "title": "Russian Roulette",
+        "artist": "Rihanna",
+        "type": "song",
+        "minLane": "guided",
+        "youngerListener": false,
+        "cleanVersionStatus": "explicit",
+        "contentFlags": [
+          "trauma",
+          "mature-themes"
+        ],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": false
+      },
+      {
+        "id": "rude-boy",
+        "title": "Rude Boy",
+        "artist": "Rihanna",
+        "type": "song",
+        "minLane": "guided",
+        "youngerListener": false,
+        "cleanVersionStatus": "explicit",
+        "contentFlags": [
+          "sexual-content"
+        ],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": false
+      },
+      {
+        "id": "hard",
+        "title": "Hard",
+        "artist": "Rihanna",
+        "type": "song",
+        "minLane": "guided",
+        "youngerListener": false,
+        "cleanVersionStatus": "explicit",
+        "contentFlags": [
+          "explicit-language"
+        ],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": false
+      },
+      {
+        "id": "only-girl",
+        "title": "Only Girl (In the World)",
+        "artist": "Rihanna",
+        "type": "song",
+        "minLane": "guided",
+        "youngerListener": false,
+        "cleanVersionStatus": "unverified",
+        "contentFlags": [],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": true
+      },
+      {
+        "id": "whats-my-name",
+        "title": "What's My Name?",
+        "artist": "Rihanna",
+        "type": "song",
+        "minLane": "guided",
+        "youngerListener": false,
+        "cleanVersionStatus": "unverified",
+        "contentFlags": [],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": true
+      },
+      {
+        "id": "stay",
+        "title": "Stay",
+        "artist": "Rihanna",
+        "type": "song",
+        "minLane": "guided",
+        "youngerListener": false,
+        "cleanVersionStatus": "unverified",
+        "contentFlags": [],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": true
+      },
+      {
+        "id": "pour-it-up",
+        "title": "Pour It Up",
+        "artist": "Rihanna",
+        "type": "song",
+        "minLane": "guided",
+        "youngerListener": false,
+        "cleanVersionStatus": "explicit",
+        "contentFlags": [
+          "explicit-language",
+          "sexual-content"
+        ],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": false
+      },
+      {
+        "id": "kiss-it-better",
+        "title": "Kiss It Better",
+        "artist": "Rihanna",
+        "type": "song",
+        "minLane": "guided",
+        "youngerListener": false,
+        "cleanVersionStatus": "explicit",
+        "contentFlags": [
+          "sexual-content"
+        ],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": false
+      },
+      {
+        "id": "needed-me",
+        "title": "Needed Me",
+        "artist": "Rihanna",
+        "type": "song",
+        "minLane": "guided",
+        "youngerListener": false,
+        "cleanVersionStatus": "explicit",
+        "contentFlags": [
+          "explicit-language"
+        ],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": false
+      }
+    ],
+    "lessons": [
+      {
+        "id": "r-01-barbados-roots",
+        "number": 1,
+        "title": "Barbados Roots, Accent Pride, & Early Breakthrough",
+        "body": [
+          {
+            "type": "text",
+            "text": "Born Robyn Rihanna Fenty and raised in Barbados, Rihanna carried soca, dancehall, reggae, and her Bajan accent to global pop. “Pon de Replay” made that island energy impossible to ignore."
+          }
+        ],
+        "listenTrackIds": [
+          "pon-de-replay"
+        ],
+        "notice": "Follow the drums. What makes the rhythm feel like movement?",
+        "talk": "Why does keeping your accent and roots matter when your audience gets bigger?",
+        "activity": null,
+        "minLane": "guided",
+        "requiresCaregiverContext": false,
+        "caregiverNote": null,
+        "contentFlags": []
+      },
+      {
+        "id": "r-02-mainstream-pop",
+        "number": 2,
+        "title": "Caribbean Girl → Mainstream Pop Star",
+        "body": [
+          {
+            "type": "text",
+            "text": "Her early records blended sunny melodies and Caribbean party energy with American pop. “SOS” became her first number-one record without erasing where she came from."
+          }
+        ],
+        "listenTrackIds": [
+          "if-its-lovin",
+          "sos"
+        ],
+        "notice": "Listen for the Caribbean rhythm underneath the pop chorus.",
+        "talk": "How can a song belong to more than one musical tradition?",
+        "activity": "Point out how she blends American pop with Bajan flavor.",
+        "minLane": "guided",
+        "requiresCaregiverContext": false,
+        "caregiverNote": null,
+        "contentFlags": []
+      },
+      {
+        "id": "r-03-good-girl-gone-bad",
+        "number": 3,
+        "title": "Reinvention #1: Good Girl Gone Bad",
+        "body": [
+          {
+            "type": "text",
+            "text": "An edgier style, pop-rock influence, a fashion shift, and more assertive energy turned Rihanna into a global superstar."
+          }
+        ],
+        "listenTrackIds": [
+          "umbrella",
+          "shut-up-and-drive",
+          "hate-that-i-love-you"
+        ],
+        "notice": "Compare her voice here with an earlier track. What sounds more confident?",
+        "talk": "What changed about her energy from earlier?",
+        "activity": null,
+        "minLane": "guided",
+        "requiresCaregiverContext": false,
+        "caregiverNote": null,
+        "contentFlags": []
+      },
+      {
+        "id": "r-04-rated-r",
+        "number": 4,
+        "title": "Reinvention #2: Rated R",
+        "body": [
+          {
+            "type": "text",
+            "text": "After trauma, Rihanna made a dark, vulnerable album about pain, defiance, recovery, anger, and reclaiming power. The guide reminds families that artists can process trauma without glamorizing it."
+          }
+        ],
+        "listenTrackIds": [
+          "russian-roulette",
+          "rude-boy",
+          "hard"
+        ],
+        "notice": "Where do you hear vulnerability, and where do you hear defiance?",
+        "talk": "How can art help someone process pain without making the harm look good?",
+        "activity": null,
+        "minLane": "full",
+        "requiresCaregiverContext": true,
+        "caregiverNote": "This lesson follows public trauma and includes mature songs. Read the lesson first and choose what is appropriate for your family.",
+        "contentFlags": [
+          "trauma",
+          "sexual-content",
+          "mature-themes"
+        ]
+      },
+      {
+        "id": "r-05-pop-dominance",
+        "number": 5,
+        "title": "Loud + Talk That Talk: Pop Dominance",
+        "body": [
+          {
+            "type": "text",
+            "text": "Dance-pop, maximalist hooks, club energy, and a colorful visual era made Rihanna a global radio force."
+          }
+        ],
+        "listenTrackIds": [
+          "only-girl",
+          "whats-my-name",
+          "we-found-love"
+        ],
+        "notice": "How many musical ideas does the hook need to feel huge?",
+        "talk": "Why can a simple lyric carry a big emotion?",
+        "activity": "Break down “We Found Love”: simplicity + emotion = power.",
+        "minLane": "guided",
+        "requiresCaregiverContext": false,
+        "caregiverNote": null,
+        "contentFlags": []
+      },
+      {
+        "id": "r-06-unapologetic",
+        "number": 6,
+        "title": "Unapologetic: Toxic, Sexy, Emotional Pop-R&B",
+        "body": [
+          {
+            "type": "text",
+            "text": "The album moves through heartbreak, chaos, self-destruction, lust, self-worth, and club despair, often sounding vulnerable and confident at the same time."
+          }
+        ],
+        "listenTrackIds": [
+          "diamonds",
+          "stay",
+          "pour-it-up"
+        ],
+        "notice": "Listen to the vocal tone before the words. Does it sound open, guarded, or both?",
+        "talk": "How can someone sound vulnerable and confident?",
+        "activity": null,
+        "minLane": "full",
+        "requiresCaregiverContext": true,
+        "caregiverNote": "The guide names self-destruction and sexual themes directly. Preview the selections and lead the discussion.",
+        "contentFlags": [
+          "sexual-content",
+          "mature-themes"
+        ]
+      },
+      {
+        "id": "r-07-anti",
+        "number": 7,
+        "title": "ANTI: The Masterpiece",
+        "body": [
+          {
+            "type": "text",
+            "text": "ANTI foregrounded soulful R&B, Caribbean roots, experimental rhythms, vocal freedom, minimalism, and raw emotion instead of a predictable pop structure."
+          }
+        ],
+        "listenTrackIds": [
+          "kiss-it-better",
+          "work",
+          "love-on-the-brain",
+          "needed-me"
+        ],
+        "notice": "Which song leaves the most empty space around her voice?",
+        "talk": "What can an artist gain by refusing the formula that already made them successful?",
+        "activity": "Hear the old-school soul influence in “Love on the Brain.”",
+        "minLane": "guided",
+        "requiresCaregiverContext": true,
+        "caregiverNote": "Several ANTI tracks contain adult language or themes; use the exact selections that fit your lane.",
+        "contentFlags": [
+          "sexual-content"
+        ]
+      },
+      {
+        "id": "r-08-vocal-texture",
+        "number": 8,
+        "title": "Rihanna the Vocalist: Texture, Emotion, & Signature Tone",
+        "body": [
+          {
+            "type": "text",
+            "text": "Her voice is instantly recognizable: nasal with grit, textured in the middle, powerful in belts, expressive instead of polished, and still carrying Caribbean inflections."
+          }
+        ],
+        "listenTrackIds": [
+          "stay"
+        ],
+        "notice": "What emotion do you hear without focusing on the words?",
+        "talk": "Does a memorable voice have to sound technically perfect?",
+        "activity": null,
+        "minLane": "guided",
+        "requiresCaregiverContext": false,
+        "caregiverNote": null,
+        "contentFlags": []
+      },
+      {
+        "id": "r-09-fenty",
+        "number": 9,
+        "title": "The Businesswoman: Fenty Revolution",
+        "body": [
+          {
+            "type": "text",
+            "text": "Fenty Beauty broadened shade ranges, Savage X Fenty centered more bodies, and Rihanna grew from pop star to owner and mogul. The guide frames ownership as a different kind of power."
+          }
+        ],
+        "listenTrackIds": [],
+        "notice": "Think about a product you use. Who was it designed to include?",
+        "talk": "What is the difference between being the face of a company and owning the company?",
+        "activity": null,
+        "minLane": "younger",
+        "requiresCaregiverContext": false,
+        "caregiverNote": null,
+        "contentFlags": []
+      },
+      {
+        "id": "r-10-influence",
+        "number": 10,
+        "title": "Rihanna's Influence Tree",
+        "body": [
+          {
+            "type": "text",
+            "text": "Her influence reaches emotional R&B, dance-pop, dancehall crossover, genre versatility, inclusive beauty standards, and an anti-perfectionist approach to vocals."
+          }
+        ],
+        "listenTrackIds": [
+          "work"
+        ],
+        "notice": "Listen for the rhythm and vocal texture more than big vocal tricks.",
+        "talk": "What connects Rihanna’s vocal energy to newer artists?",
+        "activity": null,
+        "minLane": "guided",
+        "requiresCaregiverContext": false,
+        "caregiverNote": null,
+        "contentFlags": []
+      }
+    ]
+  },
+  {
+    "id": "migos",
+    "number": 3,
+    "displayName": "Migos",
+    "monogram": "MG",
+    "whyItMatters": "Migos still matter because they changed how rap sounds in your ears and in your mouth. Their flow became the default setting for an era, and they turned ad-libs into punctuation and repetition into rhythm.",
+    "passedDownTrackId": "bad-and-boujee",
+    "passedDownBlurb": "Group chemistry at full blast: flow, repetition, and confidence. It is modern hip-hop structure in a form that explains why so many artists began rapping like them.",
+    "youngerListenerTrackIds": [
+      "stir-fry",
+      "walk-it-talk-it",
+      "narcos",
+      "handsome-and-wealthy"
+    ],
+    "youngerListenerNote": "The guide recommends these high-energy picks. Preview the specific clean version first.",
+    "overviewSummary": [
+      "Quavo, Offset, and Takeoff",
+      "pioneers of the triplet flow",
+      "ad-lib kings and modern ATL trap architects",
+      "a group whose style shaped the 2010s"
+    ],
+    "overviewClosing": "Migos is a music lesson, a culture lesson, and an invitation to listen closer.",
+    "learnOutcomes": [
+      "rhythmic patterns",
+      "group call-and-response",
+      "trap beat structures",
+      "Atlanta cultural lineage",
+      "collaboration dynamics",
+      "viral marketing and meme culture"
+    ],
+    "estimatedMinutesPerLesson": 10,
+    "contentFlags": [
+      "explicit-language",
+      "substances",
+      "sexual-content"
+    ],
+    "finalProjectPrompt": "Explain how Migos revolutionized modern rap through triplet flow, ad-lib structure, and Atlanta trap production. Compare “Versace” with “T-Shirt” and identify two artists influenced by their sound.",
+    "finalProjectEarlyOptionIds": [
+      "versace"
+    ],
+    "finalProjectLaterOptionIds": [
+      "t-shirt"
+    ],
+    "finalProjectInfluencedCount": 2,
+    "tracks": [
+      {
+        "id": "bad-and-boujee",
+        "title": "Bad and Boujee",
+        "artist": "Migos",
+        "type": "song",
+        "minLane": "guided",
+        "youngerListener": false,
+        "cleanVersionStatus": "explicit",
+        "contentFlags": [
+          "explicit-language"
+        ],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": false
+      },
+      {
+        "id": "stir-fry",
+        "title": "Stir Fry",
+        "artist": "Migos",
+        "type": "song",
+        "minLane": "younger",
+        "youngerListener": true,
+        "cleanVersionStatus": "unverified",
+        "contentFlags": [],
+        "caregiverNote": "The guide recommends this for younger listeners. A grown-up must preview the exact provider result before playing.",
+        "requiresCaregiverPreview": true
+      },
+      {
+        "id": "walk-it-talk-it",
+        "title": "Walk It Talk It",
+        "artist": "Migos",
+        "type": "song",
+        "minLane": "younger",
+        "youngerListener": true,
+        "cleanVersionStatus": "unverified",
+        "contentFlags": [],
+        "caregiverNote": "The guide recommends this for younger listeners. A grown-up must preview the exact provider result before playing.",
+        "requiresCaregiverPreview": true
+      },
+      {
+        "id": "narcos",
+        "title": "Narcos",
+        "artist": "Migos",
+        "type": "song",
+        "minLane": "younger",
+        "youngerListener": true,
+        "cleanVersionStatus": "unverified",
+        "contentFlags": [],
+        "caregiverNote": "The guide recommends this for younger listeners. A grown-up must preview the exact provider result before playing.",
+        "requiresCaregiverPreview": true
+      },
+      {
+        "id": "handsome-and-wealthy",
+        "title": "Handsome and Wealthy",
+        "artist": "Migos",
+        "type": "song",
+        "minLane": "younger",
+        "youngerListener": true,
+        "cleanVersionStatus": "unverified",
+        "contentFlags": [],
+        "caregiverNote": "The guide recommends this for younger listeners. A grown-up must preview the exact provider result before playing.",
+        "requiresCaregiverPreview": true
+      },
+      {
+        "id": "bando",
+        "title": "Bando",
+        "artist": "Migos",
+        "type": "song",
+        "minLane": "guided",
+        "youngerListener": false,
+        "cleanVersionStatus": "explicit",
+        "contentFlags": [
+          "explicit-language",
+          "substances"
+        ],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": false
+      },
+      {
+        "id": "t-shirt",
+        "title": "T-Shirt",
+        "artist": "Migos",
+        "type": "song",
+        "minLane": "guided",
+        "youngerListener": false,
+        "cleanVersionStatus": "explicit",
+        "contentFlags": [
+          "explicit-language"
+        ],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": false
+      },
+      {
+        "id": "fight-night",
+        "title": "Fight Night",
+        "artist": "Migos",
+        "type": "song",
+        "minLane": "guided",
+        "youngerListener": false,
+        "cleanVersionStatus": "explicit",
+        "contentFlags": [
+          "explicit-language"
+        ],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": false
+      },
+      {
+        "id": "versace",
+        "title": "Versace",
+        "artist": "Migos",
+        "type": "song",
+        "minLane": "guided",
+        "youngerListener": false,
+        "cleanVersionStatus": "explicit",
+        "contentFlags": [
+          "explicit-language"
+        ],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": false
+      },
+      {
+        "id": "versace-drake",
+        "title": "Versace (Drake Remix)",
+        "artist": "Migos",
+        "type": "song",
+        "minLane": "guided",
+        "youngerListener": false,
+        "cleanVersionStatus": "explicit",
+        "contentFlags": [
+          "explicit-language"
+        ],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": false
+      },
+      {
+        "id": "hannah-montana",
+        "title": "Hannah Montana",
+        "artist": "Migos",
+        "type": "song",
+        "minLane": "guided",
+        "youngerListener": false,
+        "cleanVersionStatus": "explicit",
+        "contentFlags": [
+          "explicit-language",
+          "substances"
+        ],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": false
+      },
+      {
+        "id": "adios",
+        "title": "Adios",
+        "artist": "Migos",
+        "type": "song",
+        "minLane": "guided",
+        "youngerListener": false,
+        "cleanVersionStatus": "explicit",
+        "contentFlags": [
+          "explicit-language"
+        ],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": false
+      },
+      {
+        "id": "slippery",
+        "title": "Slippery",
+        "artist": "Migos",
+        "type": "song",
+        "minLane": "guided",
+        "youngerListener": false,
+        "cleanVersionStatus": "explicit",
+        "contentFlags": [
+          "explicit-language",
+          "sexual-content"
+        ],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": false
+      },
+      {
+        "id": "call-casting",
+        "title": "Call Casting",
+        "artist": "Migos",
+        "type": "song",
+        "minLane": "guided",
+        "youngerListener": false,
+        "cleanVersionStatus": "explicit",
+        "contentFlags": [
+          "explicit-language"
+        ],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": false
+      },
+      {
+        "id": "commando",
+        "title": "Commando",
+        "artist": "Migos",
+        "type": "song",
+        "minLane": "guided",
+        "youngerListener": false,
+        "cleanVersionStatus": "explicit",
+        "contentFlags": [
+          "explicit-language"
+        ],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": false
+      }
+    ],
+    "lessons": [
+      {
+        "id": "m-01-family-ties",
+        "number": 1,
+        "title": "Nawf Atlanta, Family Ties, Early Grind",
+        "body": [
+          {
+            "type": "text",
+            "text": "Quavo, Takeoff, and Offset grew up together around Lawrenceville, Georgia. Family ties, early mixtapes, and producers including Zaytoven, Metro Boomin, and DJ Durel shaped their natural chemistry."
+          }
+        ],
+        "listenTrackIds": [
+          "bando"
+        ],
+        "notice": "Does the performance feel hungry, fast, raw, or something else?",
+        "talk": "How might growing up together change the way a group communicates?",
+        "activity": null,
+        "minLane": "guided",
+        "requiresCaregiverContext": true,
+        "caregiverNote": "The early selection carries adult language and drug references. Preview it or use the lesson without audio.",
+        "contentFlags": [
+          "explicit-language",
+          "substances"
+        ]
+      },
+      {
+        "id": "m-02-know-your-role",
+        "number": 2,
+        "title": "Know Your Role",
+        "body": [
+          {
+            "type": "text",
+            "text": "Migos worked as a system: Takeoff supplied technical precision, Quavo anchored melody and hooks, and Offset drove aggression and performance. Groups win when everybody knows their lane."
+          }
+        ],
+        "listenTrackIds": [
+          "t-shirt",
+          "fight-night"
+        ],
+        "notice": "Can you hear the handoff from one voice to the next?",
+        "talk": "Why can different strengths make a team better than three people doing the same job?",
+        "activity": null,
+        "minLane": "guided",
+        "requiresCaregiverContext": false,
+        "caregiverNote": null,
+        "contentFlags": [
+          "explicit-language"
+        ]
+      },
+      {
+        "id": "m-03-triplet-flow",
+        "number": 3,
+        "title": "The Triplet Flow",
+        "body": [
+          {
+            "type": "text",
+            "text": "Triplet flow places three syllables across a beat count. Migos did not invent triplets, but they made this cadence a mainstream language that spread across rap and pop."
+          }
+        ],
+        "listenTrackIds": [
+          "versace",
+          "versace-drake"
+        ],
+        "notice": "Tap three quick beats with your fingers and find where the voices match them.",
+        "talk": "How does the triplet rhythm control the whole beat?",
+        "activity": "Compare the original “Versace” with the Drake remix.",
+        "minLane": "guided",
+        "requiresCaregiverContext": false,
+        "caregiverNote": null,
+        "contentFlags": [
+          "explicit-language"
+        ]
+      },
+      {
+        "id": "m-04-ad-libs",
+        "number": 4,
+        "title": "Ad-Libs as Musical Instruments",
+        "body": [
+          {
+            "type": "text",
+            "text": "Their ad-libs are structure: rhythm fillers, emphasis markers, energy boosts, and group-participation sounds. Each member has a distinct voice inside the arrangement."
+          }
+        ],
+        "listenTrackIds": [
+          "hannah-montana"
+        ],
+        "notice": "Listen behind the main line and count the response sounds.",
+        "talk": "When does a background sound become part of the beat?",
+        "activity": "Map which ad-libs belong to each member.",
+        "minLane": "full",
+        "requiresCaregiverContext": true,
+        "caregiverNote": "This track includes adult language and drug references.",
+        "contentFlags": [
+          "explicit-language",
+          "substances"
+        ]
+      },
+      {
+        "id": "m-05-yrn",
+        "number": 5,
+        "title": "Y.R.N.: The Breakthrough",
+        "body": [
+          {
+            "type": "text",
+            "text": "The mixtape turned flashy confidence, teen rebellion, ATL trap, infectious hooks, and regional slang into worldwide culture."
+          }
+        ],
+        "listenTrackIds": [
+          "versace",
+          "hannah-montana",
+          "adios"
+        ],
+        "notice": "Pick one phrase that sounds designed for a crowd to repeat.",
+        "talk": "How does regional slang travel from one neighborhood to the world?",
+        "activity": null,
+        "minLane": "full",
+        "requiresCaregiverContext": false,
+        "caregiverNote": null,
+        "contentFlags": [
+          "explicit-language",
+          "substances"
+        ]
+      },
+      {
+        "id": "m-06-production",
+        "number": 6,
+        "title": "Migos Production Style",
+        "body": [
+          {
+            "type": "text",
+            "text": "Fast hi-hats, booming 808s, eerie melodies, repetitive minimalism, and bouncing snares gave the trio a precise rhythmic runway."
+          }
+        ],
+        "listenTrackIds": [
+          "fight-night"
+        ],
+        "notice": "What instrument or sound stands out first?",
+        "talk": "What would change if this beat were busy instead of minimal?",
+        "activity": null,
+        "minLane": "guided",
+        "requiresCaregiverContext": false,
+        "caregiverNote": null,
+        "contentFlags": [
+          "explicit-language"
+        ]
+      },
+      {
+        "id": "m-07-culture",
+        "number": 7,
+        "title": "Culture: Masterpiece & Cultural Reset",
+        "body": [
+          {
+            "type": "text",
+            "text": "Culture joined group synergy, Atlanta pride, hypnotic hooks, luxury flexing, and fashion into a landmark group statement."
+          }
+        ],
+        "listenTrackIds": [
+          "t-shirt",
+          "bad-and-boujee",
+          "slippery",
+          "call-casting"
+        ],
+        "notice": "Choose one section where melody, flow, and ad-libs lock together.",
+        "talk": "What makes three separate performances feel like one group?",
+        "activity": null,
+        "minLane": "full",
+        "requiresCaregiverContext": false,
+        "caregiverNote": null,
+        "contentFlags": [
+          "explicit-language",
+          "sexual-content"
+        ]
+      },
+      {
+        "id": "m-08-culture-two",
+        "number": 8,
+        "title": "Culture II: Mainstream Domination",
+        "body": [
+          {
+            "type": "text",
+            "text": "Polished pop-trap, major features, anthem-scale production, and stadium-ready flows carried the Migos system deeper into pop."
+          }
+        ],
+        "listenTrackIds": [
+          "stir-fry",
+          "walk-it-talk-it",
+          "narcos"
+        ],
+        "notice": "What sounds smoother or more polished than the early records?",
+        "talk": "What can artists gain or lose when their sound becomes mainstream?",
+        "activity": null,
+        "minLane": "guided",
+        "requiresCaregiverContext": false,
+        "caregiverNote": null,
+        "contentFlags": []
+      },
+      {
+        "id": "m-09-takeoff",
+        "number": 9,
+        "title": "Takeoff: Quiet Skill > Loud Presence",
+        "body": [
+          {
+            "type": "text",
+            "text": "Takeoff was the technical heartbeat: fast, precise, punchline-heavy, and never stepping on another member’s lane. The guide uses him to show that mastery does not require chasing attention."
+          }
+        ],
+        "listenTrackIds": [
+          "fight-night",
+          "t-shirt",
+          "commando"
+        ],
+        "notice": "Follow his breath control and where each bar lands.",
+        "talk": "Can quiet presence be a form of leadership?",
+        "activity": null,
+        "minLane": "guided",
+        "requiresCaregiverContext": true,
+        "caregiverNote": "This lesson honors Takeoff’s contribution without turning his death into spectacle.",
+        "contentFlags": [
+          "explicit-language"
+        ]
+      },
+      {
+        "id": "m-10-influence",
+        "number": 10,
+        "title": "Migos Influence Tree",
+        "body": [
+          {
+            "type": "text",
+            "text": "Their triplet flow, ad-lib structure, drip fashion, viral slang, and Atlanta production grammar became standard across modern rap."
+          }
+        ],
+        "listenTrackIds": [
+          "stir-fry"
+        ],
+        "notice": "Can you hear triplets, ad-libs, or bounce rhythms now?",
+        "talk": "Which part of the Migos blueprint do you hear most in current music?",
+        "activity": null,
+        "minLane": "younger",
+        "requiresCaregiverContext": false,
+        "caregiverNote": null,
+        "contentFlags": []
+      }
+    ]
+  },
+  {
+    "id": "mac-miller",
+    "number": 4,
+    "displayName": "Mac Miller",
+    "monogram": "MM",
+    "whyItMatters": "Mac Miller still matters because he grew in public and let the music grow with him. He showed that artists do not have to stay frozen in the version that first got attention. His later work is vulnerable and human, and that kind of music finds you when you are ready.",
+    "passedDownTrackId": "dang",
+    "passedDownBlurb": "This bridges fun and feeling. It is catchy and musical, easing listeners into Mac’s world without the weight arriving too early.",
+    "youngerListenerTrackIds": [
+      "best-day-ever",
+      "dang",
+      "my-favorite-part",
+      "come-back-to-earth"
+    ],
+    "youngerListenerNote": "The guide recommends these softer entry points. Verify the version and preview themes before playing.",
+    "overviewSummary": [
+      "an emotional-growth rap pioneer",
+      "a case study in growth over image",
+      "a bridge between backpack and alternative hip-hop",
+      "a champion of vulnerability in masculinity"
+    ],
+    "overviewClosing": "Mac Miller is a music lesson, a culture lesson, and an invitation to listen closer.",
+    "learnOutcomes": [
+      "emotional intelligence",
+      "creative evolution",
+      "mental-health awareness",
+      "musicianship basics",
+      "genre blending",
+      "self-reflection through art",
+      "the difference between popularity and impact"
+    ],
+    "estimatedMinutesPerLesson": 10,
+    "contentFlags": [
+      "explicit-language",
+      "substances",
+      "trauma",
+      "mature-themes"
+    ],
+    "finalProjectPrompt": "Explain how Mac Miller’s music shows emotional growth, artistic evolution, and honesty. Compare one early song with “2009” or “Good News,” then identify two artists influenced by his approach.",
+    "finalProjectEarlyOptionIds": [
+      "nikes-on-my-feet",
+      "kool-aid"
+    ],
+    "finalProjectLaterOptionIds": [
+      "2009",
+      "good-news"
+    ],
+    "finalProjectInfluencedCount": 2,
+    "tracks": [
+      {
+        "id": "dang",
+        "title": "Dang!",
+        "artist": "Mac Miller",
+        "type": "song",
+        "minLane": "younger",
+        "youngerListener": true,
+        "cleanVersionStatus": "unverified",
+        "contentFlags": [],
+        "caregiverNote": "The guide recommends this for younger listeners. A grown-up must preview the exact provider result before playing.",
+        "requiresCaregiverPreview": true
+      },
+      {
+        "id": "best-day-ever",
+        "title": "Best Day Ever",
+        "artist": "Mac Miller",
+        "type": "song",
+        "minLane": "younger",
+        "youngerListener": true,
+        "cleanVersionStatus": "unverified",
+        "contentFlags": [],
+        "caregiverNote": "The guide recommends this for younger listeners. A grown-up must preview the exact provider result before playing.",
+        "requiresCaregiverPreview": true
+      },
+      {
+        "id": "my-favorite-part",
+        "title": "My Favorite Part",
+        "artist": "Mac Miller",
+        "type": "song",
+        "minLane": "younger",
+        "youngerListener": true,
+        "cleanVersionStatus": "unverified",
+        "contentFlags": [],
+        "caregiverNote": "The guide recommends this for younger listeners. A grown-up must preview the exact provider result before playing.",
+        "requiresCaregiverPreview": true
+      },
+      {
+        "id": "come-back-to-earth",
+        "title": "Come Back to Earth",
+        "artist": "Mac Miller",
+        "type": "song",
+        "minLane": "younger",
+        "youngerListener": true,
+        "cleanVersionStatus": "unverified",
+        "contentFlags": [],
+        "caregiverNote": "The guide recommends this for younger listeners. A grown-up must preview the exact provider result before playing.",
+        "requiresCaregiverPreview": true
+      },
+      {
+        "id": "nikes-on-my-feet",
+        "title": "Nikes on My Feet",
+        "artist": "Mac Miller",
+        "type": "song",
+        "minLane": "guided",
+        "youngerListener": false,
+        "cleanVersionStatus": "explicit",
+        "contentFlags": [
+          "explicit-language"
+        ],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": false
+      },
+      {
+        "id": "kool-aid",
+        "title": "Kool Aid & Frozen Pizza",
+        "artist": "Mac Miller",
+        "type": "song",
+        "minLane": "guided",
+        "youngerListener": false,
+        "cleanVersionStatus": "explicit",
+        "contentFlags": [
+          "explicit-language"
+        ],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": false
+      },
+      {
+        "id": "donald-trump",
+        "title": "Donald Trump",
+        "artist": "Mac Miller",
+        "type": "song",
+        "minLane": "guided",
+        "youngerListener": false,
+        "cleanVersionStatus": "explicit",
+        "contentFlags": [
+          "explicit-language"
+        ],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": false
+      },
+      {
+        "id": "thoughts-from-a-balcony",
+        "title": "Thoughts from a Balcony",
+        "artist": "Mac Miller",
+        "type": "song",
+        "minLane": "guided",
+        "youngerListener": false,
+        "cleanVersionStatus": "explicit",
+        "contentFlags": [
+          "explicit-language",
+          "substances"
+        ],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": false
+      },
+      {
+        "id": "objects-in-the-mirror",
+        "title": "Objects in the Mirror",
+        "artist": "Mac Miller",
+        "type": "song",
+        "minLane": "guided",
+        "youngerListener": false,
+        "cleanVersionStatus": "explicit",
+        "contentFlags": [
+          "explicit-language",
+          "substances"
+        ],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": false
+      },
+      {
+        "id": "sds",
+        "title": "S.D.S.",
+        "artist": "Mac Miller",
+        "type": "song",
+        "minLane": "guided",
+        "youngerListener": false,
+        "cleanVersionStatus": "explicit",
+        "contentFlags": [
+          "explicit-language",
+          "substances"
+        ],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": false
+      },
+      {
+        "id": "avian",
+        "title": "Avian",
+        "artist": "Mac Miller",
+        "type": "song",
+        "minLane": "guided",
+        "youngerListener": false,
+        "cleanVersionStatus": "explicit",
+        "contentFlags": [
+          "explicit-language"
+        ],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": false
+      },
+      {
+        "id": "run-on-sentences",
+        "title": "Run-On Sentences",
+        "artist": "Mac Miller",
+        "type": "mixtape",
+        "minLane": "full",
+        "youngerListener": false,
+        "cleanVersionStatus": "explicit",
+        "contentFlags": [
+          "substances"
+        ],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": false
+      },
+      {
+        "id": "100-grandkids",
+        "title": "100 Grandkids",
+        "artist": "Mac Miller",
+        "type": "song",
+        "minLane": "guided",
+        "youngerListener": false,
+        "cleanVersionStatus": "explicit",
+        "contentFlags": [
+          "explicit-language",
+          "substances"
+        ],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": false
+      },
+      {
+        "id": "perfect-circle",
+        "title": "Perfect Circle / God Speed",
+        "artist": "Mac Miller",
+        "type": "song",
+        "minLane": "full",
+        "youngerListener": false,
+        "cleanVersionStatus": "explicit",
+        "contentFlags": [
+          "explicit-language",
+          "substances",
+          "trauma"
+        ],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": false
+      },
+      {
+        "id": "self-care",
+        "title": "Self Care",
+        "artist": "Mac Miller",
+        "type": "song",
+        "minLane": "guided",
+        "youngerListener": false,
+        "cleanVersionStatus": "explicit",
+        "contentFlags": [
+          "explicit-language",
+          "substances"
+        ],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": false
+      },
+      {
+        "id": "2009",
+        "title": "2009",
+        "artist": "Mac Miller",
+        "type": "song",
+        "minLane": "guided",
+        "youngerListener": false,
+        "cleanVersionStatus": "explicit",
+        "contentFlags": [
+          "explicit-language",
+          "substances",
+          "trauma"
+        ],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": false
+      },
+      {
+        "id": "funny-papers",
+        "title": "Funny Papers",
+        "artist": "Mac Miller",
+        "type": "song",
+        "minLane": "full",
+        "youngerListener": false,
+        "cleanVersionStatus": "explicit",
+        "contentFlags": [
+          "mature-themes"
+        ],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": false
+      },
+      {
+        "id": "destination",
+        "title": "Do You Have a Destination?",
+        "artist": "Mac Miller",
+        "type": "song",
+        "minLane": "full",
+        "youngerListener": false,
+        "cleanVersionStatus": "explicit",
+        "contentFlags": [
+          "mature-themes"
+        ],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": false
+      },
+      {
+        "id": "good-news",
+        "title": "Good News",
+        "artist": "Mac Miller",
+        "type": "song",
+        "minLane": "guided",
+        "youngerListener": false,
+        "cleanVersionStatus": "explicit",
+        "contentFlags": [
+          "trauma",
+          "mature-themes"
+        ],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": false
+      },
+      {
+        "id": "surf",
+        "title": "Surf",
+        "artist": "Mac Miller",
+        "type": "song",
+        "minLane": "guided",
+        "youngerListener": false,
+        "cleanVersionStatus": "explicit",
+        "contentFlags": [
+          "mature-themes"
+        ],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": false
+      }
+    ],
+    "lessons": [
+      {
+        "id": "mm-01-pittsburgh",
+        "number": 1,
+        "title": "Pittsburgh Kid → Internet-Era Backpack Rap",
+        "body": [
+          {
+            "type": "text",
+            "text": "Malcolm McCormick began rapping as a Pittsburgh teen and built a DIY audience through friends, DatPiff, YouTube, and blogs. His approachable music let fans see themselves in him."
+          }
+        ],
+        "listenTrackIds": [
+          "nikes-on-my-feet"
+        ],
+        "notice": "What makes the performance feel friendly or approachable?",
+        "talk": "How can sounding “regular” help people connect?",
+        "activity": null,
+        "minLane": "guided",
+        "requiresCaregiverContext": false,
+        "caregiverNote": null,
+        "contentFlags": [
+          "explicit-language"
+        ]
+      },
+      {
+        "id": "mm-02-early-success",
+        "number": 2,
+        "title": "Early Success: Joy, Youth, and Pressure",
+        "body": [
+          {
+            "type": "text",
+            "text": "Mac became successful young, toured constantly, and carried expectations that grew as quickly as the fun. The lesson holds happiness and pressure in the same frame."
+          }
+        ],
+        "listenTrackIds": [
+          "kool-aid",
+          "donald-trump"
+        ],
+        "notice": "Where do you hear joy, and where might pressure be hiding?",
+        "talk": "Can success feel heavy even when things look fun?",
+        "activity": null,
+        "minLane": "guided",
+        "requiresCaregiverContext": false,
+        "caregiverNote": null,
+        "contentFlags": [
+          "explicit-language"
+        ]
+      },
+      {
+        "id": "mm-03-turning-inward",
+        "number": 3,
+        "title": "Turning Inward: Growth Starts with Discomfort",
+        "body": [
+          {
+            "type": "text",
+            "text": "He refused to remain the happy frat-rap character. The music became slower, darker, and more reflective as he questioned fame, identity, and purpose."
+          }
+        ],
+        "listenTrackIds": [
+          "thoughts-from-a-balcony"
+        ],
+        "notice": "What changed in the pace and mood from the early songs?",
+        "talk": "Why do artists change even when fans want the old version?",
+        "activity": null,
+        "minLane": "full",
+        "requiresCaregiverContext": true,
+        "caregiverNote": "This phase introduces substance use and darker emotional themes.",
+        "contentFlags": [
+          "explicit-language",
+          "substances"
+        ]
+      },
+      {
+        "id": "mm-04-watching-movies",
+        "number": 4,
+        "title": "Watching Movies with the Sound Off",
+        "body": [
+          {
+            "type": "text",
+            "text": "Psychedelic sounds, messy feelings, and creative experiments turned an identity crisis into art with no clean answers on purpose."
+          }
+        ],
+        "listenTrackIds": [
+          "objects-in-the-mirror",
+          "sds"
+        ],
+        "notice": "Does the music feel comfortable, disorienting, or both?",
+        "talk": "Why might discomfort be useful in a piece of art?",
+        "activity": "Name what feels uncomfortable, then ask why the artist might want that feeling.",
+        "minLane": "full",
+        "requiresCaregiverContext": true,
+        "caregiverNote": "Both selections contain adult language and substance themes.",
+        "contentFlags": [
+          "explicit-language",
+          "substances",
+          "mature-themes"
+        ]
+      },
+      {
+        "id": "mm-05-larry-fisherman",
+        "number": 5,
+        "title": "Larry Fisherman: Producer & Musician",
+        "body": [
+          {
+            "type": "text",
+            "text": "Mac played piano, bass, drums, and guitar, produced as Larry Fisherman, and drew from jazz, soul, and funk. Learning instruments gave him more control over the feelings in a song."
+          }
+        ],
+        "listenTrackIds": [
+          "avian",
+          "run-on-sentences"
+        ],
+        "notice": "Pick one instrument and follow it through the track.",
+        "talk": "How does making the beat change what a rapper can express?",
+        "activity": null,
+        "minLane": "full",
+        "requiresCaregiverContext": false,
+        "caregiverNote": null,
+        "contentFlags": [
+          "explicit-language",
+          "substances"
+        ]
+      },
+      {
+        "id": "mm-06-good-am",
+        "number": 6,
+        "title": "GO:OD AM: Accountability & Recovery",
+        "body": [
+          {
+            "type": "text",
+            "text": "Mac acknowledged addiction, aimed for balance, and wrote honestly without turning pain into glamour."
+          }
+        ],
+        "listenTrackIds": [
+          "100-grandkids",
+          "perfect-circle"
+        ],
+        "notice": "What does trying to do better sound like?",
+        "talk": "What is the difference between describing a struggle and celebrating it?",
+        "activity": null,
+        "minLane": "full",
+        "requiresCaregiverContext": true,
+        "caregiverNote": "This lesson directly discusses addiction and includes emotionally heavy material.",
+        "contentFlags": [
+          "explicit-language",
+          "substances",
+          "trauma"
+        ]
+      },
+      {
+        "id": "mm-07-divine-feminine",
+        "number": 7,
+        "title": "The Divine Feminine: Love as Healing",
+        "body": [
+          {
+            "type": "text",
+            "text": "The album explores love, respect, intimacy, romance, and softness instead of defaulting to bravado."
+          }
+        ],
+        "listenTrackIds": [
+          "dang",
+          "my-favorite-part"
+        ],
+        "notice": "What musical choices make the songs feel warm?",
+        "talk": "How is this different from the way rap often talks about love?",
+        "activity": null,
+        "minLane": "younger",
+        "requiresCaregiverContext": false,
+        "caregiverNote": null,
+        "contentFlags": []
+      },
+      {
+        "id": "mm-08-swimming",
+        "number": 8,
+        "title": "Swimming: Mental Health as Sound",
+        "body": [
+          {
+            "type": "text",
+            "text": "Anxiety, depression, patience, calm production, and releasing perfection make the record feel like learning to stay afloat."
+          }
+        ],
+        "listenTrackIds": [
+          "come-back-to-earth",
+          "self-care",
+          "2009"
+        ],
+        "notice": "Why might this music feel like floating rather than sinking?",
+        "talk": "Can a calm sound carry a difficult feeling?",
+        "activity": null,
+        "minLane": "guided",
+        "requiresCaregiverContext": true,
+        "caregiverNote": "The selections address depression and substance use. Keep the conversation supportive and age-appropriate.",
+        "contentFlags": [
+          "trauma",
+          "substances",
+          "explicit-language"
+        ]
+      },
+      {
+        "id": "mm-09-circles-balloonerism",
+        "number": 9,
+        "title": "Circles / Balloonerism: Closure & Peace",
+        "body": [
+          {
+            "type": "text",
+            "text": "Side-by-side listening shows restless in-progress thoughts next to reflection. Growth does not erase confusion or move in a straight line."
+          }
+        ],
+        "listenTrackIds": [
+          "funny-papers",
+          "destination",
+          "good-news",
+          "surf"
+        ],
+        "notice": "Which songs sound restless, and which sound settled?",
+        "talk": "What changed most: the sound or the mindset?",
+        "activity": "Compare one Balloonerism selection with one Circles selection.",
+        "minLane": "full",
+        "requiresCaregiverContext": true,
+        "caregiverNote": "These posthumous records carry grief and adult emotional themes. Frame the lesson around growth, not the circumstances of death.",
+        "contentFlags": [
+          "trauma",
+          "mature-themes"
+        ]
+      },
+      {
+        "id": "mm-10-influence",
+        "number": 10,
+        "title": "Mac Miller's Influence Tree",
+        "body": [
+          {
+            "type": "text",
+            "text": "His legacy lives in mental-health openness, genre blending, producer-rappers, honest masculinity, and slower reflective hip-hop. Growth was not loud; it was consistent."
+          }
+        ],
+        "listenTrackIds": [
+          "good-news"
+        ],
+        "notice": "What feels honest even before you know every word?",
+        "talk": "How can an artist influence people through openness rather than image?",
+        "activity": null,
+        "minLane": "guided",
+        "requiresCaregiverContext": false,
+        "caregiverNote": null,
+        "contentFlags": [
+          "trauma"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "frank-ocean",
+    "number": 5,
+    "displayName": "Frank Ocean",
+    "monogram": "FO",
+    "whyItMatters": "Frank Ocean still matters because he proved silence can be loud. He does not chase charts, trends, or attention, yet his music stays active because it speaks to identity, love, and confusion without rushing the listener.",
+    "passedDownTrackId": "thinkin-bout-you",
+    "passedDownBlurb": "Emotional clarity in song form: gentle, honest, and unforgettable. It teaches that music does not have to yell to be powerful.",
+    "youngerListenerTrackIds": [
+      "pink-and-white",
+      "white-ferrari",
+      "ivy",
+      "sweet-life"
+    ],
+    "youngerListenerNote": "The guide recommends these floaty, gentle entry points. Preview lyrics and the exact version first.",
+    "overviewSummary": [
+      "the quiet innovator of 2010s R&B",
+      "a master of nonlinear storytelling",
+      "a poet disguised as a vocalist",
+      "a genre-melter and blueprint for introspective vulnerability"
+    ],
+    "overviewClosing": "Frank Ocean is a music lesson, a culture lesson, and an invitation to listen closer.",
+    "learnOutcomes": [
+      "poetic devices",
+      "harmonic minimalism",
+      "abstract storytelling",
+      "symbolism",
+      "patience in listening",
+      "queer history and representation when age-appropriate",
+      "softness as strength"
+    ],
+    "estimatedMinutesPerLesson": 10,
+    "contentFlags": [
+      "explicit-language",
+      "sexual-content",
+      "substances",
+      "trauma",
+      "mature-themes"
+    ],
+    "finalProjectPrompt": "Explain how Frank Ocean reshaped R&B through narrative subtlety, minimalism, and emotional vulnerability. Compare one Channel Orange song with one Blonde song and name one modern artist influenced by him.",
+    "finalProjectEarlyOptionIds": [
+      "thinkin-bout-you",
+      "bad-religion"
+    ],
+    "finalProjectLaterOptionIds": [
+      "ivy",
+      "pink-and-white",
+      "nights"
+    ],
+    "finalProjectInfluencedCount": 1,
+    "tracks": [
+      {
+        "id": "thinkin-bout-you",
+        "title": "Thinkin Bout You",
+        "artist": "Frank Ocean",
+        "type": "song",
+        "minLane": "guided",
+        "youngerListener": false,
+        "cleanVersionStatus": "unverified",
+        "contentFlags": [],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": true
+      },
+      {
+        "id": "pink-and-white",
+        "title": "Pink + White",
+        "artist": "Frank Ocean",
+        "type": "song",
+        "minLane": "younger",
+        "youngerListener": true,
+        "cleanVersionStatus": "unverified",
+        "contentFlags": [],
+        "caregiverNote": "The guide recommends this for younger listeners. A grown-up must preview the exact provider result before playing.",
+        "requiresCaregiverPreview": true
+      },
+      {
+        "id": "white-ferrari",
+        "title": "White Ferrari",
+        "artist": "Frank Ocean",
+        "type": "song",
+        "minLane": "younger",
+        "youngerListener": true,
+        "cleanVersionStatus": "unverified",
+        "contentFlags": [],
+        "caregiverNote": "The guide recommends this for younger listeners. A grown-up must preview the exact provider result before playing.",
+        "requiresCaregiverPreview": true
+      },
+      {
+        "id": "ivy",
+        "title": "Ivy",
+        "artist": "Frank Ocean",
+        "type": "song",
+        "minLane": "younger",
+        "youngerListener": true,
+        "cleanVersionStatus": "unverified",
+        "contentFlags": [],
+        "caregiverNote": "The guide recommends this for younger listeners. A grown-up must preview the exact provider result before playing.",
+        "requiresCaregiverPreview": true
+      },
+      {
+        "id": "sweet-life",
+        "title": "Sweet Life",
+        "artist": "Frank Ocean",
+        "type": "song",
+        "minLane": "younger",
+        "youngerListener": true,
+        "cleanVersionStatus": "unverified",
+        "contentFlags": [],
+        "caregiverNote": "The guide recommends this for younger listeners. A grown-up must preview the exact provider result before playing.",
+        "requiresCaregiverPreview": true
+      },
+      {
+        "id": "novacane",
+        "title": "Novacane",
+        "artist": "Frank Ocean",
+        "type": "song",
+        "minLane": "guided",
+        "youngerListener": false,
+        "cleanVersionStatus": "explicit",
+        "contentFlags": [
+          "explicit-language",
+          "substances",
+          "sexual-content"
+        ],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": false
+      },
+      {
+        "id": "we-all-try",
+        "title": "We All Try",
+        "artist": "Frank Ocean",
+        "type": "song",
+        "minLane": "guided",
+        "youngerListener": false,
+        "cleanVersionStatus": "explicit",
+        "contentFlags": [
+          "explicit-language",
+          "mature-themes"
+        ],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": false
+      },
+      {
+        "id": "swim-good",
+        "title": "Swim Good",
+        "artist": "Frank Ocean",
+        "type": "song",
+        "minLane": "guided",
+        "youngerListener": false,
+        "cleanVersionStatus": "explicit",
+        "contentFlags": [
+          "trauma",
+          "mature-themes"
+        ],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": false
+      },
+      {
+        "id": "bad-religion",
+        "title": "Bad Religion",
+        "artist": "Frank Ocean",
+        "type": "song",
+        "minLane": "guided",
+        "youngerListener": false,
+        "cleanVersionStatus": "explicit",
+        "contentFlags": [
+          "mature-themes"
+        ],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": false
+      },
+      {
+        "id": "pyramids",
+        "title": "Pyramids",
+        "artist": "Frank Ocean",
+        "type": "song",
+        "minLane": "full",
+        "youngerListener": false,
+        "cleanVersionStatus": "explicit",
+        "contentFlags": [
+          "explicit-language",
+          "sexual-content"
+        ],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": false
+      },
+      {
+        "id": "super-rich-kids",
+        "title": "Super Rich Kids",
+        "artist": "Frank Ocean",
+        "type": "song",
+        "minLane": "guided",
+        "youngerListener": false,
+        "cleanVersionStatus": "explicit",
+        "contentFlags": [
+          "explicit-language",
+          "substances"
+        ],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": false
+      },
+      {
+        "id": "pink-matter",
+        "title": "Pink Matter",
+        "artist": "Frank Ocean",
+        "type": "song",
+        "minLane": "full",
+        "youngerListener": false,
+        "cleanVersionStatus": "explicit",
+        "contentFlags": [
+          "sexual-content",
+          "explicit-language"
+        ],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": false
+      },
+      {
+        "id": "nikes",
+        "title": "Nikes",
+        "artist": "Frank Ocean",
+        "type": "song",
+        "minLane": "full",
+        "youngerListener": false,
+        "cleanVersionStatus": "explicit",
+        "contentFlags": [
+          "explicit-language",
+          "sexual-content",
+          "substances"
+        ],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": false
+      },
+      {
+        "id": "nights",
+        "title": "Nights",
+        "artist": "Frank Ocean",
+        "type": "song",
+        "minLane": "guided",
+        "youngerListener": false,
+        "cleanVersionStatus": "explicit",
+        "contentFlags": [
+          "explicit-language",
+          "substances"
+        ],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": false
+      }
+    ],
+    "lessons": [
+      {
+        "id": "fo-01-new-orleans",
+        "number": 1,
+        "title": "New Orleans, Katrina, Odd Future & the Ghostwriter Era",
+        "body": [
+          {
+            "type": "text",
+            "text": "New Orleans, Hurricane Katrina, a move to Los Angeles, songwriting work, and the creative freedom of Odd Future shaped Frank into a quiet presence inside a loud collective."
+          }
+        ],
+        "listenTrackIds": [
+          "novacane"
+        ],
+        "notice": "How does he make numbness sound beautiful?",
+        "talk": "What feelings sit underneath the calm surface?",
+        "activity": null,
+        "minLane": "full",
+        "requiresCaregiverContext": true,
+        "caregiverNote": "“Novacane” contains drug and sexual themes. Use it only when appropriate for your family.",
+        "contentFlags": [
+          "explicit-language",
+          "substances",
+          "sexual-content"
+        ]
+      },
+      {
+        "id": "fo-02-nostalgia-ultra",
+        "number": 2,
+        "title": "nostalgia, ULTRA: The Mixtape That Broke the Internet",
+        "body": [
+          {
+            "type": "text",
+            "text": "Lo-fi textures, samples used like diary entries, cinematic images, nonlinear stories, sarcasm, and vulnerability made the mixtape feel like a private world shared online."
+          }
+        ],
+        "listenTrackIds": [
+          "we-all-try",
+          "swim-good",
+          "novacane"
+        ],
+        "notice": "Find one image that feels like a scene from a movie.",
+        "talk": "How can a song hold optimism and reality at the same time?",
+        "activity": "Use “We All Try” to discuss optimism versus reality.",
+        "minLane": "full",
+        "requiresCaregiverContext": true,
+        "caregiverNote": "These songs include suicide imagery, substances, sex, and explicit language.",
+        "contentFlags": [
+          "explicit-language",
+          "substances",
+          "sexual-content",
+          "trauma"
+        ]
+      },
+      {
+        "id": "fo-03-poetics",
+        "number": 3,
+        "title": "Lyricism: Poetics, Queerness, and Hidden Layers",
+        "body": [
+          {
+            "type": "text",
+            "text": "Frank uses metaphor, incomplete narratives, pronoun ambiguity, weather and car symbols, double meanings, and heartbreak told sideways. “Bad Religion” frames unrequited love as a taxi ride and a prayer."
+          }
+        ],
+        "listenTrackIds": [
+          "bad-religion"
+        ],
+        "notice": "Which detail tells the truth without stating it directly?",
+        "talk": "Why might art whisper a truth instead of shouting it?",
+        "activity": null,
+        "minLane": "guided",
+        "requiresCaregiverContext": true,
+        "caregiverNote": "Lead with affirmation: this lesson discusses queer love and unrequited love without treating either as a problem.",
+        "contentFlags": [
+          "mature-themes"
+        ]
+      },
+      {
+        "id": "fo-04-channel-orange",
+        "number": 4,
+        "title": "Channel Orange: Impressionistic R&B",
+        "body": [
+          {
+            "type": "text",
+            "text": "Funk, pop, soul, ambient music, character stories, and songs shaped like short films carry themes of longing, wealth, youth, addiction, and queer love."
+          }
+        ],
+        "listenTrackIds": [
+          "thinkin-bout-you",
+          "pyramids",
+          "bad-religion",
+          "super-rich-kids",
+          "pink-matter"
+        ],
+        "notice": "Where does a sound or scene change the point of view?",
+        "talk": "How can an album tell stories through characters instead of autobiography?",
+        "activity": "Split “Pyramids” into two halves and trace the narrative change.",
+        "minLane": "full",
+        "requiresCaregiverContext": true,
+        "caregiverNote": "Several selections have explicit sexual or substance themes. Choose one that fits your family.",
+        "contentFlags": [
+          "explicit-language",
+          "sexual-content",
+          "substances",
+          "mature-themes"
+        ]
+      },
+      {
+        "id": "fo-05-vocals",
+        "number": 5,
+        "title": "Vocals: Technique Is Not Just Belting",
+        "body": [
+          {
+            "type": "text",
+            "text": "Soft tenor, airy falsetto, intentionally shaky runs, talk-singing, emotional tremble, close microphone work, and ghostlike harmonies make intimacy the technique."
+          }
+        ],
+        "listenTrackIds": [
+          "thinkin-bout-you"
+        ],
+        "notice": "When does the voice move from chest voice into falsetto?",
+        "talk": "How can a small voice feel emotionally huge?",
+        "activity": "Identify one switch from chest voice to falsetto.",
+        "minLane": "guided",
+        "requiresCaregiverContext": false,
+        "caregiverNote": null,
+        "contentFlags": []
+      },
+      {
+        "id": "fo-06-representation",
+        "number": 6,
+        "title": "Queer Representation & Emotional Honesty",
+        "body": [
+          {
+            "type": "text",
+            "text": "Frank wrote openly about a first love who was a man without turning the disclosure into spectacle. That honesty made more space in R&B for queer Black boys and for emotional expression."
+          }
+        ],
+        "listenTrackIds": [
+          "thinkin-bout-you"
+        ],
+        "notice": "What makes the performance feel honest rather than staged?",
+        "talk": "Why does seeing yourself represented in art matter?",
+        "activity": null,
+        "minLane": "guided",
+        "requiresCaregiverContext": true,
+        "caregiverNote": "Keep this affirming and age-appropriate. Queer identity is context, not a content warning.",
+        "contentFlags": [
+          "mature-themes"
+        ]
+      },
+      {
+        "id": "fo-07-blonde",
+        "number": 7,
+        "title": "Blonde: Minimalism as Spiritual Practice",
+        "body": [
+          {
+            "type": "text",
+            "text": "Sparse drums, guitars, synth atmosphere, warped voices, memory, grief, and nostalgia make songs that feel like floating. The “Nights” beat switch marks a change in the life timeline."
+          }
+        ],
+        "listenTrackIds": [
+          "nikes",
+          "ivy",
+          "pink-and-white",
+          "nights",
+          "white-ferrari"
+        ],
+        "notice": "What does the empty space make you pay attention to?",
+        "talk": "Why might an artist remove drums instead of adding more?",
+        "activity": "Listen for the timeline shift at the “Nights” beat switch.",
+        "minLane": "guided",
+        "requiresCaregiverContext": true,
+        "caregiverNote": "Some Blonde selections are explicit; the younger picks offer gentler entry points.",
+        "contentFlags": [
+          "explicit-language",
+          "substances",
+          "sexual-content"
+        ]
+      },
+      {
+        "id": "fo-08-production",
+        "number": 8,
+        "title": "Frank's Production Style",
+        "body": [
+          {
+            "type": "text",
+            "text": "Layered harmonies, atmospheric synths, unusual structures, beat switches, lo-fi imperfections, guitar texture, distortion, and sparse drums turn production into storytelling."
+          }
+        ],
+        "listenTrackIds": [
+          "pink-and-white",
+          "white-ferrari",
+          "nights"
+        ],
+        "notice": "Draw a line that follows how the sound grows, disappears, or changes.",
+        "talk": "If this song were a color or place, what would it be?",
+        "activity": "Choose three songs and draw how each one feels.",
+        "minLane": "younger",
+        "requiresCaregiverContext": false,
+        "caregiverNote": null,
+        "contentFlags": []
+      },
+      {
+        "id": "fo-09-mystery",
+        "number": 9,
+        "title": "The Art of Disappearing",
+        "body": [
+          {
+            "type": "text",
+            "text": "Frank rarely interviews, releases music unpredictably, rejects the usual demands of fame, and keeps much of his life private while remaining culturally present."
+          }
+        ],
+        "listenTrackIds": [],
+        "notice": "What do you know from the art itself, without knowing the artist’s private life?",
+        "talk": "Can you be great without giving the world every piece of you?",
+        "activity": null,
+        "minLane": "guided",
+        "requiresCaregiverContext": false,
+        "caregiverNote": null,
+        "contentFlags": []
+      },
+      {
+        "id": "fo-10-influence",
+        "number": 10,
+        "title": "Frank Ocean's Influence Tree",
+        "body": [
+          {
+            "type": "text",
+            "text": "His DNA runs through alternative R&B, soft male vulnerability, nonlinear writing, bedroom production, and artists who treat mood as structure."
+          }
+        ],
+        "listenTrackIds": [
+          "pink-and-white"
+        ],
+        "notice": "Which part feels most influential: the voice, writing, space, or mood?",
+        "talk": "Where do you hear Frank’s patience in newer R&B?",
+        "activity": null,
+        "minLane": "guided",
+        "requiresCaregiverContext": false,
+        "caregiverNote": null,
+        "contentFlags": []
+      }
+    ]
+  },
+  {
+    "id": "soulja-boy",
+    "number": 6,
+    "displayName": "Soulja Boy",
+    "monogram": "SB",
+    "whyItMatters": "Soulja Boy still matters because he figured out the internet before the industry caught up. He showed artists how to market directly to fans and turn dances, records, and online participation into one shared moment.",
+    "passedDownTrackId": "crank-that",
+    "passedDownBlurb": "History, participation, and fun in one record. It changed how music spreads because kids did not just hear it; they moved to it and shared it.",
+    "youngerListenerTrackIds": [
+      "pretty-boy-swag",
+      "turn-my-swag-on",
+      "kiss-me-thru-phone",
+      "donk"
+    ],
+    "youngerListenerNote": "The guide recommends these upbeat picks. Preview the exact clean version first.",
+    "overviewSummary": [
+      "a pioneer of internet rap",
+      "a viral-marketing and DIY blueprint",
+      "a hook and dance architect",
+      "a one-person production and promotion case study"
+    ],
+    "overviewClosing": "Soulja Boy is a music lesson, a culture lesson, and an invitation to listen closer.",
+    "learnOutcomes": [
+      "internet entrepreneurship",
+      "marketing strategy",
+      "beat-making basics",
+      "simplicity in songwriting",
+      "youth culture influence",
+      "the difference between hype and impact"
+    ],
+    "estimatedMinutesPerLesson": 10,
+    "contentFlags": [
+      "explicit-language",
+      "mature-themes"
+    ],
+    "finalProjectPrompt": "Explain how Soulja Boy used the early internet, DIY production, and viral marketing to reshape the music industry. Compare “Crank That” with “Pretty Boy Swag” and identify two modern artists influenced by his blueprint.",
+    "finalProjectEarlyOptionIds": [
+      "crank-that"
+    ],
+    "finalProjectLaterOptionIds": [
+      "pretty-boy-swag"
+    ],
+    "finalProjectInfluencedCount": 2,
+    "tracks": [
+      {
+        "id": "crank-that",
+        "title": "Crank That (Soulja Boy)",
+        "artist": "Soulja Boy",
+        "type": "song",
+        "minLane": "guided",
+        "youngerListener": false,
+        "cleanVersionStatus": "unverified",
+        "contentFlags": [],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": true
+      },
+      {
+        "id": "pretty-boy-swag",
+        "title": "Pretty Boy Swag",
+        "artist": "Soulja Boy",
+        "type": "song",
+        "minLane": "younger",
+        "youngerListener": true,
+        "cleanVersionStatus": "unverified",
+        "contentFlags": [],
+        "caregiverNote": "The guide recommends this for younger listeners. A grown-up must preview the exact provider result before playing.",
+        "requiresCaregiverPreview": true
+      },
+      {
+        "id": "turn-my-swag-on",
+        "title": "Turn My Swag On",
+        "artist": "Soulja Boy",
+        "type": "song",
+        "minLane": "younger",
+        "youngerListener": true,
+        "cleanVersionStatus": "unverified",
+        "contentFlags": [],
+        "caregiverNote": "The guide recommends this for younger listeners. A grown-up must preview the exact provider result before playing.",
+        "requiresCaregiverPreview": true
+      },
+      {
+        "id": "kiss-me-thru-phone",
+        "title": "Kiss Me Thru the Phone",
+        "artist": "Soulja Boy",
+        "type": "song",
+        "minLane": "younger",
+        "youngerListener": true,
+        "cleanVersionStatus": "unverified",
+        "contentFlags": [],
+        "caregiverNote": "The guide recommends this for younger listeners. A grown-up must preview the exact provider result before playing.",
+        "requiresCaregiverPreview": true
+      },
+      {
+        "id": "donk",
+        "title": "Donk",
+        "artist": "Soulja Boy",
+        "type": "song",
+        "minLane": "younger",
+        "youngerListener": true,
+        "cleanVersionStatus": "unverified",
+        "contentFlags": [],
+        "caregiverNote": "The guide recommends this for younger listeners. A grown-up must preview the exact provider result before playing.",
+        "requiresCaregiverPreview": true
+      },
+      {
+        "id": "bapes",
+        "title": "I Got Me Some Bapes",
+        "artist": "Soulja Boy",
+        "type": "song",
+        "minLane": "guided",
+        "youngerListener": false,
+        "cleanVersionStatus": "explicit",
+        "contentFlags": [
+          "explicit-language"
+        ],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": false
+      },
+      {
+        "id": "yahhh",
+        "title": "Yahhh!",
+        "artist": "Soulja Boy",
+        "type": "song",
+        "minLane": "guided",
+        "youngerListener": false,
+        "cleanVersionStatus": "explicit",
+        "contentFlags": [
+          "explicit-language"
+        ],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": false
+      },
+      {
+        "id": "soulja-girl",
+        "title": "Soulja Girl",
+        "artist": "Soulja Boy",
+        "type": "song",
+        "minLane": "guided",
+        "youngerListener": false,
+        "cleanVersionStatus": "unverified",
+        "contentFlags": [],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": true
+      },
+      {
+        "id": "report-card",
+        "title": "Report Card",
+        "artist": "Soulja Boy",
+        "type": "song",
+        "minLane": "guided",
+        "youngerListener": false,
+        "cleanVersionStatus": "explicit",
+        "contentFlags": [
+          "explicit-language"
+        ],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": false
+      }
+    ],
+    "lessons": [
+      {
+        "id": "sb-01-internet-grind",
+        "number": 1,
+        "title": "Batesville → Atlanta → Internet Grind",
+        "body": [
+          {
+            "type": "text",
+            "text": "DeAndre Way produced as a kid and used SoundClick, MySpace, and YouTube to build an audience before a label. He treated the internet as the main neighborhood, not a side channel."
+          }
+        ],
+        "listenTrackIds": [
+          "bapes"
+        ],
+        "notice": "What sounds homemade, immediate, or designed for sharing?",
+        "talk": "How did he make the internet his neighborhood?",
+        "activity": null,
+        "minLane": "guided",
+        "requiresCaregiverContext": false,
+        "caregiverNote": null,
+        "contentFlags": [
+          "explicit-language"
+        ]
+      },
+      {
+        "id": "sb-02-crank-that",
+        "number": 2,
+        "title": "Crank That: The First True Viral Song",
+        "body": [
+          {
+            "type": "text",
+            "text": "A DIY beat, instructional dance, repeatable hook, ringtone sales, and kids sharing videos formed an early viral ecosystem before today’s algorithms."
+          }
+        ],
+        "listenTrackIds": [
+          "crank-that"
+        ],
+        "notice": "Find the bouncing bass and the squeaky steel-drum sound.",
+        "talk": "Why does adding a dance make a song easier to spread?",
+        "activity": "Break down why the beat is catchy: 808 bounce plus the steel-drum squeak.",
+        "minLane": "guided",
+        "requiresCaregiverContext": false,
+        "caregiverNote": null,
+        "contentFlags": []
+      },
+      {
+        "id": "sb-03-producer",
+        "number": 3,
+        "title": "Soulja as Producer",
+        "body": [
+          {
+            "type": "text",
+            "text": "Catchy leads, heavy low end, repeated patterns, useful tempos, and minimal arrangements show how simple production can be effective production."
+          }
+        ],
+        "listenTrackIds": [
+          "crank-that",
+          "donk",
+          "yahhh",
+          "turn-my-swag-on",
+          "pretty-boy-swag"
+        ],
+        "notice": "How many sounds are carrying the whole beat?",
+        "talk": "When does repetition become memorable instead of boring?",
+        "activity": "Count the main sounds and notice how much space remains.",
+        "minLane": "guided",
+        "requiresCaregiverContext": false,
+        "caregiverNote": null,
+        "contentFlags": []
+      },
+      {
+        "id": "sb-04-tell-em",
+        "number": 4,
+        "title": "SouljaBoyTellEm.com: DIY Aesthetic",
+        "body": [
+          {
+            "type": "text",
+            "text": "Teen energy, self-produced beats, ringtone hooks, dance culture, and youth empowerment helped make young listeners the audience and the distribution network."
+          }
+        ],
+        "listenTrackIds": [
+          "soulja-girl",
+          "donk",
+          "report-card"
+        ],
+        "notice": "What makes the performer sound the same age as the original fans?",
+        "talk": "Why is it powerful for young listeners to hear somebody who sounds like them?",
+        "activity": null,
+        "minLane": "guided",
+        "requiresCaregiverContext": false,
+        "caregiverNote": null,
+        "contentFlags": [
+          "explicit-language"
+        ]
+      },
+      {
+        "id": "sb-05-marketing",
+        "number": 5,
+        "title": "Marketing Genius: Modern Promotion Blueprint",
+        "body": [
+          {
+            "type": "text",
+            "text": "Cross-platform branding, constant posting, fan engagement, merch, dances, challenges, DIY videos, and online authenticity created the influencer-rapper model."
+          }
+        ],
+        "listenTrackIds": [],
+        "notice": "Name one way artists invite fans to participate online today.",
+        "talk": "Which current online habits were already in Soulja Boy’s playbook?",
+        "activity": null,
+        "minLane": "younger",
+        "requiresCaregiverContext": false,
+        "caregiverNote": null,
+        "contentFlags": []
+      },
+      {
+        "id": "sb-06-confidence",
+        "number": 6,
+        "title": "Turn My Swag On: Self-Confidence Anthem",
+        "body": [
+          {
+            "type": "text",
+            "text": "The record moved from song to meme to motivational phrase to later revival, showing how a confidence anthem can keep finding new uses."
+          }
+        ],
+        "listenTrackIds": [
+          "turn-my-swag-on"
+        ],
+        "notice": "What musical choice makes the hook feel like a declaration?",
+        "talk": "Why do confidence songs matter for young people?",
+        "activity": "Name one line or sound that helps you stand taller.",
+        "minLane": "younger",
+        "requiresCaregiverContext": false,
+        "caregiverNote": null,
+        "contentFlags": []
+      },
+      {
+        "id": "sb-07-first-rapper",
+        "number": 7,
+        "title": "The “First Rapper To…” Meme",
+        "body": [
+          {
+            "type": "text",
+            "text": "Behind the joke are real firsts: internet-first discovery, a viral dance, a fully online fanbase, and loops built for the attention economy. Innovation often gets mocked before it gets respected."
+          }
+        ],
+        "listenTrackIds": [
+          "crank-that"
+        ],
+        "notice": "What part of the song asks the audience to do something?",
+        "talk": "Why does innovation sometimes look silly before it looks important?",
+        "activity": null,
+        "minLane": "guided",
+        "requiresCaregiverContext": false,
+        "caregiverNote": null,
+        "contentFlags": []
+      },
+      {
+        "id": "sb-08-soundcloud",
+        "number": 8,
+        "title": "SoundCloud → Meme Rap → Trap Connection",
+        "body": [
+          {
+            "type": "text",
+            "text": "The internet-first approach and playful minimalism helped clear a path toward Lil B, Yung Lean, SoundCloud rap, Playboi Carti, Lil Uzi Vert, and Chief Keef."
+          }
+        ],
+        "listenTrackIds": [
+          "pretty-boy-swag"
+        ],
+        "notice": "What could a later internet rapper borrow from this record?",
+        "talk": "What shared DNA do you hear between early Soulja Boy and later online rap?",
+        "activity": "Compare an early Soulja track with an early SoundCloud-era track.",
+        "minLane": "guided",
+        "requiresCaregiverContext": false,
+        "caregiverNote": null,
+        "contentFlags": []
+      },
+      {
+        "id": "sb-09-entrepreneurship",
+        "number": 9,
+        "title": "Soulja Boy's Entrepreneurship",
+        "body": [
+          {
+            "type": "text",
+            "text": "Endorsements, merch, direct-to-fan branding, high-volume releases, and experiments with new platforms model a willingness to build without waiting for permission."
+          }
+        ],
+        "listenTrackIds": [],
+        "notice": "Which ideas were music, and which were businesses built around the music?",
+        "talk": "What could you build before anyone gives you permission?",
+        "activity": null,
+        "minLane": "guided",
+        "requiresCaregiverContext": false,
+        "caregiverNote": null,
+        "contentFlags": []
+      },
+      {
+        "id": "sb-10-influence",
+        "number": 10,
+        "title": "Soulja Boy's Influence",
+        "body": [
+          {
+            "type": "text",
+            "text": "His legacy is not one sound but an ecosystem: YouTube rap, viral dances, internet discovery, DIY videos, meme-driven hits, and streaming-first marketing."
+          }
+        ],
+        "listenTrackIds": [
+          "crank-that"
+        ],
+        "notice": "Which piece feels most familiar from today’s music internet?",
+        "talk": "Is changing how music travels as important as changing how it sounds?",
+        "activity": null,
+        "minLane": "guided",
+        "requiresCaregiverContext": false,
+        "caregiverNote": null,
+        "contentFlags": []
+      }
+    ]
+  },
+  {
+    "id": "bow-wow",
+    "number": 7,
+    "displayName": "Bow Wow",
+    "monogram": "BW",
+    "whyItMatters": "Bow Wow still matters because he proved kids could see themselves in hip-hop without pretending to be grown. His records made room for fun, confidence, and youth while still being taken seriously.",
+    "passedDownTrackId": "like-you",
+    "passedDownBlurb": "Youth, confidence, and melody together. It lasts because it aimed to be relatable rather than tough, which matters when music is passed down.",
+    "youngerListenerTrackIds": [
+      "bounce-with-me",
+      "thats-my-name",
+      "let-me-hold-you",
+      "basketball"
+    ],
+    "youngerListenerNote": "The guide recommends these fun, age-appropriate entry points. Preview the exact version first.",
+    "overviewSummary": [
+      "a child rapper who grew up in public",
+      "a bridge from 1990s mentorship to 2000s pop rap",
+      "proof that kids could be rap’s primary audience",
+      "a case study in fame before identity fully forms"
+    ],
+    "overviewClosing": "Bow Wow is a music lesson, a culture lesson, and an invitation to listen closer.",
+    "learnOutcomes": [
+      "how youth culture drives markets",
+      "artist development",
+      "pressure from early fame",
+      "branding for kids versus adults",
+      "pop-rap mechanics",
+      "mentorship",
+      "legacy versus public narrative"
+    ],
+    "estimatedMinutesPerLesson": 10,
+    "contentFlags": [
+      "explicit-language",
+      "mature-themes"
+    ],
+    "finalProjectPrompt": "Explain how Bow Wow shaped youth culture and pop rap through early fame, mentorship, and branding. Compare “That’s My Name” with “Like You” or “Let Me Hold You,” then name two artists who followed that blueprint.",
+    "finalProjectEarlyOptionIds": [
+      "thats-my-name"
+    ],
+    "finalProjectLaterOptionIds": [
+      "like-you",
+      "let-me-hold-you"
+    ],
+    "finalProjectInfluencedCount": 2,
+    "tracks": [
+      {
+        "id": "like-you",
+        "title": "Like You",
+        "artist": "Bow Wow",
+        "type": "song",
+        "minLane": "guided",
+        "youngerListener": false,
+        "cleanVersionStatus": "unverified",
+        "contentFlags": [],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": true
+      },
+      {
+        "id": "bounce-with-me",
+        "title": "Bounce With Me",
+        "artist": "Bow Wow",
+        "type": "song",
+        "minLane": "younger",
+        "youngerListener": true,
+        "cleanVersionStatus": "unverified",
+        "contentFlags": [],
+        "caregiverNote": "The guide recommends this for younger listeners. A grown-up must preview the exact provider result before playing.",
+        "requiresCaregiverPreview": true
+      },
+      {
+        "id": "thats-my-name",
+        "title": "Bow Wow (That's My Name)",
+        "artist": "Bow Wow",
+        "type": "song",
+        "minLane": "younger",
+        "youngerListener": true,
+        "cleanVersionStatus": "unverified",
+        "contentFlags": [],
+        "caregiverNote": "The guide recommends this for younger listeners. A grown-up must preview the exact provider result before playing.",
+        "requiresCaregiverPreview": true
+      },
+      {
+        "id": "let-me-hold-you",
+        "title": "Let Me Hold You",
+        "artist": "Bow Wow",
+        "type": "song",
+        "minLane": "younger",
+        "youngerListener": true,
+        "cleanVersionStatus": "unverified",
+        "contentFlags": [],
+        "caregiverNote": "The guide recommends this for younger listeners. A grown-up must preview the exact provider result before playing.",
+        "requiresCaregiverPreview": true
+      },
+      {
+        "id": "basketball",
+        "title": "Basketball",
+        "artist": "Bow Wow",
+        "type": "song",
+        "minLane": "younger",
+        "youngerListener": true,
+        "cleanVersionStatus": "unverified",
+        "contentFlags": [],
+        "caregiverNote": "The guide recommends this for younger listeners. A grown-up must preview the exact provider result before playing.",
+        "requiresCaregiverPreview": true
+      },
+      {
+        "id": "take-ya-home",
+        "title": "Take Ya Home",
+        "artist": "Bow Wow",
+        "type": "song",
+        "minLane": "guided",
+        "youngerListener": false,
+        "cleanVersionStatus": "unverified",
+        "contentFlags": [],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": true
+      },
+      {
+        "id": "shortie-like-mine",
+        "title": "Shortie Like Mine",
+        "artist": "Bow Wow",
+        "type": "song",
+        "minLane": "guided",
+        "youngerListener": false,
+        "cleanVersionStatus": "unverified",
+        "contentFlags": [],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": true
+      },
+      {
+        "id": "fresh-azimiz",
+        "title": "Fresh Azimiz",
+        "artist": "Bow Wow",
+        "type": "song",
+        "minLane": "guided",
+        "youngerListener": false,
+        "cleanVersionStatus": "explicit",
+        "contentFlags": [
+          "explicit-language"
+        ],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": false
+      },
+      {
+        "id": "we-in-da-club",
+        "title": "We In Da Club",
+        "artist": "Bow Wow",
+        "type": "song",
+        "minLane": "guided",
+        "youngerListener": false,
+        "cleanVersionStatus": "explicit",
+        "contentFlags": [
+          "explicit-language"
+        ],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": false
+      }
+    ],
+    "lessons": [
+      {
+        "id": "bw-01-mentorship",
+        "number": 1,
+        "title": "Columbus → Snoop Dogg → Jermaine Dupri",
+        "body": [
+          {
+            "type": "text",
+            "text": "Shad Moss performed as a child, was noticed by Snoop Dogg at six, and developed under Jermaine Dupri at So So Def. He was raised inside the music business."
+          }
+        ],
+        "listenTrackIds": [
+          "thats-my-name"
+        ],
+        "notice": "What makes a young performer sound ready for a big stage?",
+        "talk": "What happens when talent meets opportunity very early?",
+        "activity": null,
+        "minLane": "younger",
+        "requiresCaregiverContext": false,
+        "caregiverNote": null,
+        "contentFlags": []
+      },
+      {
+        "id": "bw-02-beware-of-dog",
+        "number": 2,
+        "title": "Beware of Dog: The Kid-Rap Blueprint",
+        "body": [
+          {
+            "type": "text",
+            "text": "Released at thirteen, the album used clean confidence, repeatable lyrics, adult co-signs, catchy hooks, and grown production without forcing adult content onto a kid performer."
+          }
+        ],
+        "listenTrackIds": [
+          "bounce-with-me",
+          "thats-my-name"
+        ],
+        "notice": "How does the production sound big while the point of view stays young?",
+        "talk": "Why was it important that Bow Wow sounded confident but not reckless?",
+        "activity": null,
+        "minLane": "guided",
+        "requiresCaregiverContext": false,
+        "caregiverNote": null,
+        "contentFlags": []
+      },
+      {
+        "id": "bw-03-pop-rap",
+        "number": 3,
+        "title": "Pop-Rap Mechanics",
+        "body": [
+          {
+            "type": "text",
+            "text": "R&B features, simple verses, melodic choruses, and radio-friendly structure made Bow Wow’s music easy to enter without making it disposable."
+          }
+        ],
+        "listenTrackIds": [
+          "take-ya-home",
+          "like-you"
+        ],
+        "notice": "Mark the verse, hook, bridge, and return to the hook.",
+        "talk": "Why do familiar structures help listeners remember a song?",
+        "activity": "Break down verse → hook → verse → hook → bridge → hook.",
+        "minLane": "guided",
+        "requiresCaregiverContext": false,
+        "caregiverNote": null,
+        "contentFlags": []
+      },
+      {
+        "id": "bw-04-growing-up",
+        "number": 4,
+        "title": "Growing Up in Public: Image vs Reality",
+        "body": [
+          {
+            "type": "text",
+            "text": "Moving from child star to teen rapper brought pressure to act harder, change faster, and match an audience’s expectations while still figuring out a real identity."
+          }
+        ],
+        "listenTrackIds": [
+          "let-me-hold-you"
+        ],
+        "notice": "What sounds more grown here than on the debut?",
+        "talk": "Is it fair to expect kids to grow up on our timeline?",
+        "activity": null,
+        "minLane": "guided",
+        "requiresCaregiverContext": false,
+        "caregiverNote": null,
+        "contentFlags": []
+      },
+      {
+        "id": "bw-05-wanted",
+        "number": 5,
+        "title": "Wanted: Teen Idol Meets Rapper",
+        "body": [
+          {
+            "type": "text",
+            "text": "Rap credibility, pop appeal, films, television, merch, magazines, and a teen-heartthrob image turned Bow Wow into a broad entertainment brand."
+          }
+        ],
+        "listenTrackIds": [
+          "like-you",
+          "shortie-like-mine"
+        ],
+        "notice": "Which part is built for rap listeners and which part for pop listeners?",
+        "talk": "Does popularity cancel talent, or only change how people perceive it?",
+        "activity": null,
+        "minLane": "guided",
+        "requiresCaregiverContext": false,
+        "caregiverNote": null,
+        "contentFlags": []
+      },
+      {
+        "id": "bw-06-acting",
+        "number": 6,
+        "title": "Acting & Media Expansion",
+        "body": [
+          {
+            "type": "text",
+            "text": "Like Mike, Roll Bounce, Lottery Ticket, television, and later hosting showed how acting could expand the audience and keep a music career visible."
+          }
+        ],
+        "listenTrackIds": [
+          "basketball"
+        ],
+        "notice": "How does the song help you picture the movie?",
+        "talk": "How can acting help a music career?",
+        "activity": null,
+        "minLane": "guided",
+        "requiresCaregiverContext": false,
+        "caregiverNote": null,
+        "contentFlags": []
+      },
+      {
+        "id": "bw-07-authenticity",
+        "number": 7,
+        "title": "The Authenticity Debate",
+        "body": [
+          {
+            "type": "text",
+            "text": "Image shifts, internet jokes, and social media ridicule sometimes became louder than Bow Wow’s record of success. The lesson asks families to separate facts from a public narrative."
+          }
+        ],
+        "listenTrackIds": [
+          "fresh-azimiz"
+        ],
+        "notice": "What does the song want you to believe about the performer?",
+        "talk": "Can somebody be successful and misunderstood at the same time?",
+        "activity": null,
+        "minLane": "guided",
+        "requiresCaregiverContext": false,
+        "caregiverNote": null,
+        "contentFlags": [
+          "explicit-language"
+        ]
+      },
+      {
+        "id": "bw-08-youth-culture",
+        "number": 8,
+        "title": "Influence on Youth Rap Culture",
+        "body": [
+          {
+            "type": "text",
+            "text": "Bow Wow opened a youth-to-mainstream lane followed by Lil Romeo, Diggy Simmons, Mindless Behavior, and many artists marketed directly to teens."
+          }
+        ],
+        "listenTrackIds": [
+          "bounce-with-me"
+        ],
+        "notice": "What makes this feel aimed at young listeners without talking down to them?",
+        "talk": "Why does an audience need performers who share its age and perspective?",
+        "activity": null,
+        "minLane": "guided",
+        "requiresCaregiverContext": false,
+        "caregiverNote": null,
+        "contentFlags": []
+      },
+      {
+        "id": "bw-09-longevity",
+        "number": 9,
+        "title": "Longevity Without Reinvention",
+        "body": [
+          {
+            "type": "text",
+            "text": "Not every artist reinvents successfully. Bow Wow remained visible through presence across music and media even when chart dominance changed."
+          }
+        ],
+        "listenTrackIds": [
+          "we-in-da-club"
+        ],
+        "notice": "What sounds familiar, and what sounds like an attempt to update the image?",
+        "talk": "Is staying known different from staying hot?",
+        "activity": null,
+        "minLane": "full",
+        "requiresCaregiverContext": false,
+        "caregiverNote": null,
+        "contentFlags": [
+          "explicit-language"
+        ]
+      },
+      {
+        "id": "bw-10-legacy",
+        "number": 10,
+        "title": "What Bow Wow Really Represents",
+        "body": [
+          {
+            "type": "text",
+            "text": "His legacy holds early fame, youth-culture power, pop-rap mastery, mentorship, cultural saturation, and the cost of growing up while everybody watches."
+          }
+        ],
+        "listenTrackIds": [
+          "like-you"
+        ],
+        "notice": "What do you hear differently after learning the story?",
+        "talk": "How can success and a struggle with public perception both be true?",
+        "activity": null,
+        "minLane": "guided",
+        "requiresCaregiverContext": false,
+        "caregiverNote": null,
+        "contentFlags": []
+      }
+    ]
+  },
+  {
+    "id": "chris-brown",
+    "number": 8,
+    "displayName": "Chris Brown",
+    "monogram": "CB",
+    "whyItMatters": "Chris Brown’s catalog and performance style have had a wide influence on modern R&B and pop. This unit studies the skill without separating it from accountability: artistic ability and harmful behavior are both part of an honest conversation.",
+    "passedDownTrackId": "forever",
+    "passedDownBlurb": "An upbeat, movement-centered pop record with broad staying power. It offers a clear entry to the performance craft at the center of this unit.",
+    "youngerListenerTrackIds": [
+      "with-you",
+      "fine-china",
+      "dont-wake-me-up",
+      "next-to-you"
+    ],
+    "youngerListenerNote": "The guide recommends these melodic entry points. Preview the exact clean version first.",
+    "overviewSummary": [
+      "a prodigy vocalist and dancer",
+      "a long-running R&B/pop hitmaker",
+      "an influential choreography-centered performer",
+      "a difficult case study in art, accountability, consequences, and industry protection"
+    ],
+    "overviewClosing": "Chris Brown is a music lesson, a culture lesson, and an invitation to listen closer.",
+    "learnOutcomes": [
+      "performance technique",
+      "vocal agility",
+      "choreography structure",
+      "pop-R&B evolution",
+      "creative reinvention",
+      "fame and consequences",
+      "how to critique art and behavior responsibly"
+    ],
+    "estimatedMinutesPerLesson": 10,
+    "contentFlags": [
+      "artist-conduct",
+      "violence",
+      "trauma",
+      "sexual-content",
+      "explicit-language",
+      "mature-themes"
+    ],
+    "finalProjectPrompt": "Analyze Chris Brown as a performer and vocalist, then explain how his career illustrates industry accountability. Use one early song, one post-2011 song, one choreography observation, one vocal observation, and your own honest position about art connected to harm.",
+    "finalProjectEarlyOptionIds": [
+      "run-it",
+      "with-you"
+    ],
+    "finalProjectLaterOptionIds": [
+      "fine-china",
+      "dont-wake-me-up"
+    ],
+    "finalProjectInfluencedCount": 1,
+    "tracks": [
+      {
+        "id": "forever",
+        "title": "Forever",
+        "artist": "Chris Brown",
+        "type": "song",
+        "minLane": "guided",
+        "youngerListener": false,
+        "cleanVersionStatus": "unverified",
+        "contentFlags": [],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": true
+      },
+      {
+        "id": "with-you",
+        "title": "With You",
+        "artist": "Chris Brown",
+        "type": "song",
+        "minLane": "younger",
+        "youngerListener": true,
+        "cleanVersionStatus": "unverified",
+        "contentFlags": [],
+        "caregiverNote": "The guide recommends this for younger listeners. A grown-up must preview the exact provider result before playing.",
+        "requiresCaregiverPreview": true
+      },
+      {
+        "id": "fine-china",
+        "title": "Fine China",
+        "artist": "Chris Brown",
+        "type": "song",
+        "minLane": "younger",
+        "youngerListener": true,
+        "cleanVersionStatus": "unverified",
+        "contentFlags": [],
+        "caregiverNote": "The guide recommends this for younger listeners. A grown-up must preview the exact provider result before playing.",
+        "requiresCaregiverPreview": true
+      },
+      {
+        "id": "dont-wake-me-up",
+        "title": "Don't Wake Me Up",
+        "artist": "Chris Brown",
+        "type": "song",
+        "minLane": "younger",
+        "youngerListener": true,
+        "cleanVersionStatus": "unverified",
+        "contentFlags": [],
+        "caregiverNote": "The guide recommends this for younger listeners. A grown-up must preview the exact provider result before playing.",
+        "requiresCaregiverPreview": true
+      },
+      {
+        "id": "next-to-you",
+        "title": "Next to You",
+        "artist": "Chris Brown",
+        "type": "song",
+        "minLane": "younger",
+        "youngerListener": true,
+        "cleanVersionStatus": "unverified",
+        "contentFlags": [],
+        "caregiverNote": "The guide recommends this for younger listeners. A grown-up must preview the exact provider result before playing.",
+        "requiresCaregiverPreview": true
+      },
+      {
+        "id": "run-it",
+        "title": "Run It!",
+        "artist": "Chris Brown",
+        "type": "song",
+        "minLane": "guided",
+        "youngerListener": false,
+        "cleanVersionStatus": "unverified",
+        "contentFlags": [],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": true
+      },
+      {
+        "id": "yo",
+        "title": "Yo (Excuse Me Miss)",
+        "artist": "Chris Brown",
+        "type": "song",
+        "minLane": "guided",
+        "youngerListener": false,
+        "cleanVersionStatus": "unverified",
+        "contentFlags": [],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": true
+      },
+      {
+        "id": "say-goodbye",
+        "title": "Say Goodbye",
+        "artist": "Chris Brown",
+        "type": "song",
+        "minLane": "guided",
+        "youngerListener": false,
+        "cleanVersionStatus": "unverified",
+        "contentFlags": [],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": true
+      },
+      {
+        "id": "take-you-down-live",
+        "title": "Take You Down (Live)",
+        "artist": "Chris Brown",
+        "type": "video",
+        "minLane": "full",
+        "youngerListener": false,
+        "cleanVersionStatus": "explicit",
+        "contentFlags": [
+          "sexual-content"
+        ],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": false
+      },
+      {
+        "id": "bet-tribute",
+        "title": "BET Awards Tribute Performances",
+        "artist": "Chris Brown",
+        "type": "video",
+        "minLane": "guided",
+        "youngerListener": false,
+        "cleanVersionStatus": "unverified",
+        "contentFlags": [],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": true
+      },
+      {
+        "id": "no-air",
+        "title": "No Air",
+        "artist": "Chris Brown",
+        "type": "song",
+        "minLane": "guided",
+        "youngerListener": false,
+        "cleanVersionStatus": "unverified",
+        "contentFlags": [],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": true
+      },
+      {
+        "id": "back-to-sleep",
+        "title": "Back to Sleep",
+        "artist": "Chris Brown",
+        "type": "song",
+        "minLane": "full",
+        "youngerListener": false,
+        "cleanVersionStatus": "explicit",
+        "contentFlags": [
+          "explicit-language",
+          "sexual-content"
+        ],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": false
+      },
+      {
+        "id": "kiss-kiss",
+        "title": "Kiss Kiss",
+        "artist": "Chris Brown",
+        "type": "song",
+        "minLane": "guided",
+        "youngerListener": false,
+        "cleanVersionStatus": "unverified",
+        "contentFlags": [],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": true
+      },
+      {
+        "id": "wall-to-wall",
+        "title": "Wall to Wall",
+        "artist": "Chris Brown",
+        "type": "song",
+        "minLane": "guided",
+        "youngerListener": false,
+        "cleanVersionStatus": "unverified",
+        "contentFlags": [],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": true
+      },
+      {
+        "id": "look-at-me-now",
+        "title": "Look at Me Now",
+        "artist": "Chris Brown",
+        "type": "song",
+        "minLane": "guided",
+        "youngerListener": false,
+        "cleanVersionStatus": "explicit",
+        "contentFlags": [
+          "explicit-language"
+        ],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": false
+      },
+      {
+        "id": "deuces",
+        "title": "Deuces",
+        "artist": "Chris Brown",
+        "type": "song",
+        "minLane": "guided",
+        "youngerListener": false,
+        "cleanVersionStatus": "explicit",
+        "contentFlags": [
+          "explicit-language"
+        ],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": false
+      },
+      {
+        "id": "yeah-3x",
+        "title": "Yeah 3x",
+        "artist": "Chris Brown",
+        "type": "song",
+        "minLane": "guided",
+        "youngerListener": false,
+        "cleanVersionStatus": "unverified",
+        "contentFlags": [],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": true
+      },
+      {
+        "id": "she-aint-you",
+        "title": "She Ain't You",
+        "artist": "Chris Brown",
+        "type": "song",
+        "minLane": "guided",
+        "youngerListener": false,
+        "cleanVersionStatus": "unverified",
+        "contentFlags": [],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": true
+      },
+      {
+        "id": "loyal",
+        "title": "Loyal",
+        "artist": "Chris Brown",
+        "type": "song",
+        "minLane": "full",
+        "youngerListener": false,
+        "cleanVersionStatus": "explicit",
+        "contentFlags": [
+          "explicit-language",
+          "sexual-content"
+        ],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": false
+      },
+      {
+        "id": "heat",
+        "title": "Heat",
+        "artist": "Chris Brown",
+        "type": "song",
+        "minLane": "full",
+        "youngerListener": false,
+        "cleanVersionStatus": "explicit",
+        "contentFlags": [
+          "sexual-content"
+        ],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": false
+      },
+      {
+        "id": "no-guidance",
+        "title": "No Guidance",
+        "artist": "Chris Brown",
+        "type": "song",
+        "minLane": "full",
+        "youngerListener": false,
+        "cleanVersionStatus": "explicit",
+        "contentFlags": [
+          "explicit-language",
+          "sexual-content"
+        ],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": false
+      },
+      {
+        "id": "privacy",
+        "title": "Privacy",
+        "artist": "Chris Brown",
+        "type": "song",
+        "minLane": "full",
+        "youngerListener": false,
+        "cleanVersionStatus": "explicit",
+        "contentFlags": [
+          "explicit-language",
+          "sexual-content"
+        ],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": false
+      },
+      {
+        "id": "questions",
+        "title": "Questions",
+        "artist": "Chris Brown",
+        "type": "song",
+        "minLane": "guided",
+        "youngerListener": false,
+        "cleanVersionStatus": "unverified",
+        "contentFlags": [],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": true
+      },
+      {
+        "id": "under-the-influence",
+        "title": "Under the Influence",
+        "artist": "Chris Brown",
+        "type": "song",
+        "minLane": "full",
+        "youngerListener": false,
+        "cleanVersionStatus": "explicit",
+        "contentFlags": [
+          "substances",
+          "sexual-content"
+        ],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": false
+      },
+      {
+        "id": "new-flame",
+        "title": "New Flame",
+        "artist": "Chris Brown",
+        "type": "song",
+        "minLane": "guided",
+        "youngerListener": false,
+        "cleanVersionStatus": "unverified",
+        "contentFlags": [],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": true
+      },
+      {
+        "id": "turn-up-the-music",
+        "title": "Turn Up the Music",
+        "artist": "Chris Brown",
+        "type": "song",
+        "minLane": "guided",
+        "youngerListener": false,
+        "cleanVersionStatus": "unverified",
+        "contentFlags": [],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": true
+      }
+    ],
+    "lessons": [
+      {
+        "id": "cb-01-prodigy",
+        "number": 1,
+        "title": "The Prodigy Era: Young Chris Appears",
+        "body": [
+          {
+            "type": "text",
+            "text": "A self-taught dancer from small-town Virginia signed as a teenager and reached number one with his debut single. Early work already joined singing, rhythm, and confident movement."
+          }
+        ],
+        "listenTrackIds": [
+          "run-it",
+          "yo",
+          "say-goodbye"
+        ],
+        "notice": "What creates confidence in the voice and movement?",
+        "talk": "How much practice sits behind a performance that looks easy?",
+        "activity": "Watch the “Run It!” choreography and name what creates confidence.",
+        "minLane": "guided",
+        "requiresCaregiverContext": false,
+        "caregiverNote": null,
+        "contentFlags": []
+      },
+      {
+        "id": "cb-02-dancer",
+        "number": 2,
+        "title": "The Dancer: Choreography Architecture",
+        "body": [
+          {
+            "type": "text",
+            "text": "Pops, glides, upper-body isolation, speed shifts, stunt choreography, and movement-led camera work show how a performer can make rhythm visible."
+          }
+        ],
+        "listenTrackIds": [
+          "take-you-down-live",
+          "fine-china",
+          "bet-tribute"
+        ],
+        "notice": "Which movement lands exactly on a sound in the music?",
+        "talk": "How does he make difficult dancing look easy?",
+        "activity": "Pause a performance and identify footwork, isolation, and a speed change.",
+        "minLane": "full",
+        "requiresCaregiverContext": true,
+        "caregiverNote": "Some performances are sexually suggestive. Choose a clip before watching together.",
+        "contentFlags": [
+          "sexual-content"
+        ]
+      },
+      {
+        "id": "cb-03-vocals",
+        "number": 3,
+        "title": "Vocals: The CB Sound",
+        "body": [
+          {
+            "type": "text",
+            "text": "A light tenor, agile runs, controlled falsetto, clear pop diction, R&B melisma, and layered harmonies form the recognizable vocal system."
+          }
+        ],
+        "listenTrackIds": [
+          "no-air",
+          "with-you",
+          "back-to-sleep"
+        ],
+        "notice": "Find chest voice, head voice, falsetto, or a vocal run.",
+        "talk": "What can his voice do that makes it immediately recognizable?",
+        "activity": "Identify one register change and one riff or run.",
+        "minLane": "full",
+        "requiresCaregiverContext": true,
+        "caregiverNote": "“Back to Sleep” is explicitly sexual; omit it for younger listeners.",
+        "contentFlags": [
+          "explicit-language",
+          "sexual-content"
+        ]
+      },
+      {
+        "id": "cb-04-pop-crossover",
+        "number": 4,
+        "title": "Exclusive / Graffiti: Pop Crossover",
+        "body": [
+          {
+            "type": "text",
+            "text": "Synth-heavy production, big choruses, energetic dance songs, and rap collaborations moved the sound from early R&B into pop-superstar scale."
+          }
+        ],
+        "listenTrackIds": [
+          "kiss-kiss",
+          "forever",
+          "wall-to-wall"
+        ],
+        "notice": "Which synth or chorus makes the song feel designed for a large room?",
+        "talk": "How does this era feel different from his early R&B?",
+        "activity": null,
+        "minLane": "guided",
+        "requiresCaregiverContext": false,
+        "caregiverNote": null,
+        "contentFlags": []
+      },
+      {
+        "id": "cb-05-accountability",
+        "number": 5,
+        "title": "The Controversy: What We Do With Hard Truths",
+        "body": [
+          {
+            "type": "text",
+            "text": "In 2009 Chris Brown assaulted Rihanna. Public consequences existed alongside major industry protection, continued success, and later legal and behavioral issues. The guide asks families to reject silence: admiring skill and holding somebody accountable are not opposites."
+          }
+        ],
+        "listenTrackIds": [],
+        "notice": "Notice your own reaction when the art and the facts sit together.",
+        "talk": "The music did not change, but knowing what happened can change how it feels. Should it? Why or why not?",
+        "activity": null,
+        "minLane": "guided",
+        "requiresCaregiverContext": true,
+        "caregiverNote": "Caregiver required. State the harm plainly, do not blame Rihanna, do not minimize later allegations, and make room for a child to opt out of the artist entirely.",
+        "contentFlags": [
+          "artist-conduct",
+          "violence",
+          "trauma",
+          "mature-themes"
+        ]
+      },
+      {
+        "id": "cb-06-comeback",
+        "number": 6,
+        "title": "F.A.M.E. / Fortune: The Comeback Blueprint",
+        "body": [
+          {
+            "type": "text",
+            "text": "Large singles, dance-first promotion, strategic collaborations, radio records, and an R&B core helped the industry return him to the mainstream after the assault."
+          }
+        ],
+        "listenTrackIds": [
+          "look-at-me-now",
+          "deuces",
+          "yeah-3x",
+          "she-aint-you"
+        ],
+        "notice": "What choices make this feel designed as a comeback?",
+        "talk": "What does this return show about who the industry protects and rewards?",
+        "activity": null,
+        "minLane": "full",
+        "requiresCaregiverContext": true,
+        "caregiverNote": "Keep accountability connected to the business story; a successful comeback is not proof of repair.",
+        "contentFlags": [
+          "explicit-language",
+          "artist-conduct"
+        ]
+      },
+      {
+        "id": "cb-07-hooks",
+        "number": 7,
+        "title": "The Hit Factory: Hooks, Hooks, Hooks",
+        "body": [
+          {
+            "type": "text",
+            "text": "Repetition, rising melodies, layered harmony, call-and-response, and simple words carrying complex tunes form a durable hook formula."
+          }
+        ],
+        "listenTrackIds": [
+          "loyal",
+          "heat",
+          "no-guidance",
+          "privacy",
+          "fine-china"
+        ],
+        "notice": "What repeats, and what changes each time it returns?",
+        "talk": "Why can simple words support a complicated melody?",
+        "activity": "Write a short hook using repetition and one rising melodic idea.",
+        "minLane": "full",
+        "requiresCaregiverContext": true,
+        "caregiverNote": "Most of these selections are sexually explicit. “Fine China” is the safer comparison point.",
+        "contentFlags": [
+          "explicit-language",
+          "sexual-content"
+        ]
+      },
+      {
+        "id": "cb-08-mixed-genre",
+        "number": 8,
+        "title": "R&B, Pop, Trap, Dancehall, Afrobeats",
+        "body": [
+          {
+            "type": "text",
+            "text": "Trap&B, Caribbean ideas, Afrobeats, EDM-pop, ballads, and rap-singing show a performer adapting to genre while retaining a recognizable vocal identity."
+          }
+        ],
+        "listenTrackIds": [
+          "questions",
+          "under-the-influence",
+          "fine-china"
+        ],
+        "notice": "What genre does this resemble, and what still makes it sound like the same performer?",
+        "talk": "How can an artist borrow a style without losing their own voice?",
+        "activity": null,
+        "minLane": "full",
+        "requiresCaregiverContext": true,
+        "caregiverNote": "“Under the Influence” includes drug and sexual themes.",
+        "contentFlags": [
+          "substances",
+          "sexual-content"
+        ]
+      },
+      {
+        "id": "cb-09-visuals",
+        "number": 9,
+        "title": "Choreography-Driven Visuals",
+        "body": [
+          {
+            "type": "text",
+            "text": "Color, movement pacing, camera angles, narrative, and film references are organized around the choreography rather than added afterward."
+          }
+        ],
+        "listenTrackIds": [
+          "fine-china",
+          "dont-wake-me-up",
+          "new-flame",
+          "turn-up-the-music"
+        ],
+        "notice": "How does the camera help you see a movement land?",
+        "talk": "What story does the video tell without dialogue?",
+        "activity": "Compare the movement pacing and camera angles in two videos.",
+        "minLane": "younger",
+        "requiresCaregiverContext": false,
+        "caregiverNote": null,
+        "contentFlags": []
+      },
+      {
+        "id": "cb-10-influence",
+        "number": 10,
+        "title": "Chris Brown's Influence Tree",
+        "body": [
+          {
+            "type": "text",
+            "text": "His performance and vocal model can be heard in later pop-R&B hybrids and seen in choreography across American pop and K-pop. Influence does not erase the need for accountability."
+          }
+        ],
+        "listenTrackIds": [
+          "fine-china"
+        ],
+        "notice": "What part of the performance became a template: voice, movement, or visual direction?",
+        "talk": "Can an artist be influential and still be somebody you choose not to support?",
+        "activity": null,
+        "minLane": "guided",
+        "requiresCaregiverContext": true,
+        "caregiverNote": "End with family choice. Nobody is required to separate art from artist.",
+        "contentFlags": [
+          "artist-conduct"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "50-cent",
+    "number": 9,
+    "displayName": "50 Cent",
+    "monogram": "50",
+    "whyItMatters": "50 Cent still matters because he mastered impact. The early records joined confidence, survival, direct hooks, and fearless branding, then turned musical momentum into a much larger business blueprint.",
+    "passedDownTrackId": "in-da-club",
+    "passedDownBlurb": "A simple hook, undeniable rhythm, and instant recognition made this a record generations know. It is a focused lesson in musical dominance.",
+    "youngerListenerTrackIds": [
+      "in-da-club-instrumental",
+      "window-shopper",
+      "just-a-lil-bit",
+      "21-questions"
+    ],
+    "youngerListenerNote": "The guide suggests these versions, but lyrical selections still need a provider-specific clean-version check. The instrumental has no vocals.",
+    "overviewSummary": [
+      "one of rap’s most impactful debuts",
+      "a master of character, conflict, and marketing",
+      "an architect of mixtape promotion",
+      "a hook writer who turned narrative into a business empire"
+    ],
+    "overviewClosing": "50 Cent is a music lesson, a culture lesson, and an invitation to listen closer.",
+    "learnOutcomes": [
+      "branding through narrative",
+      "song structure",
+      "street-to-boardroom evolution",
+      "controversy in hip-hop history",
+      "strategy and work ethic",
+      "how one album can shift a whole coast"
+    ],
+    "estimatedMinutesPerLesson": 10,
+    "contentFlags": [
+      "explicit-language",
+      "violence",
+      "weapons",
+      "substances",
+      "sexual-content",
+      "trauma",
+      "mature-themes"
+    ],
+    "finalProjectPrompt": "Explain how 50 Cent transformed rap through mixtapes, hook writing, branding, and narrative control. Use one album, one mixtape, and two influence examples.",
+    "finalProjectEarlyOptionIds": [
+      "50-is-the-future",
+      "guess-whos-back"
+    ],
+    "finalProjectLaterOptionIds": [
+      "in-da-club",
+      "many-men"
+    ],
+    "finalProjectInfluencedCount": 2,
+    "tracks": [
+      {
+        "id": "in-da-club",
+        "title": "In Da Club",
+        "artist": "50 Cent",
+        "type": "song",
+        "minLane": "guided",
+        "youngerListener": false,
+        "cleanVersionStatus": "explicit",
+        "contentFlags": [
+          "explicit-language",
+          "substances"
+        ],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": false
+      },
+      {
+        "id": "in-da-club-instrumental",
+        "title": "In Da Club (Instrumental)",
+        "artist": "50 Cent",
+        "type": "instrumental",
+        "minLane": "younger",
+        "youngerListener": true,
+        "cleanVersionStatus": "instrumental",
+        "contentFlags": [],
+        "caregiverNote": "The guide recommends this for younger listeners. A grown-up must preview the exact provider result before playing.",
+        "requiresCaregiverPreview": false
+      },
+      {
+        "id": "window-shopper",
+        "title": "Window Shopper",
+        "artist": "50 Cent",
+        "type": "song",
+        "minLane": "younger",
+        "youngerListener": true,
+        "cleanVersionStatus": "unverified",
+        "contentFlags": [],
+        "caregiverNote": "The guide recommends this for younger listeners. A grown-up must preview the exact provider result before playing.",
+        "requiresCaregiverPreview": true
+      },
+      {
+        "id": "just-a-lil-bit",
+        "title": "Just a Lil Bit",
+        "artist": "50 Cent",
+        "type": "song",
+        "minLane": "younger",
+        "youngerListener": true,
+        "cleanVersionStatus": "unverified",
+        "contentFlags": [],
+        "caregiverNote": "The guide recommends this for younger listeners. A grown-up must preview the exact provider result before playing.",
+        "requiresCaregiverPreview": true
+      },
+      {
+        "id": "21-questions",
+        "title": "21 Questions",
+        "artist": "50 Cent",
+        "type": "song",
+        "minLane": "younger",
+        "youngerListener": true,
+        "cleanVersionStatus": "unverified",
+        "contentFlags": [],
+        "caregiverNote": "The guide recommends this for younger listeners. A grown-up must preview the exact provider result before playing.",
+        "requiresCaregiverPreview": true
+      },
+      {
+        "id": "how-to-rob",
+        "title": "How to Rob",
+        "artist": "50 Cent",
+        "type": "song",
+        "minLane": "full",
+        "youngerListener": false,
+        "cleanVersionStatus": "explicit",
+        "contentFlags": [
+          "explicit-language",
+          "violence"
+        ],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": false
+      },
+      {
+        "id": "patiently-waiting",
+        "title": "Patiently Waiting",
+        "artist": "50 Cent",
+        "type": "song",
+        "minLane": "guided",
+        "youngerListener": false,
+        "cleanVersionStatus": "explicit",
+        "contentFlags": [
+          "explicit-language",
+          "violence"
+        ],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": false
+      },
+      {
+        "id": "50-is-the-future",
+        "title": "50 Cent Is the Future",
+        "artist": "50 Cent",
+        "type": "mixtape",
+        "minLane": "full",
+        "youngerListener": false,
+        "cleanVersionStatus": "explicit",
+        "contentFlags": [
+          "explicit-language",
+          "violence"
+        ],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": false
+      },
+      {
+        "id": "guess-whos-back",
+        "title": "Guess Who's Back?",
+        "artist": "50 Cent",
+        "type": "mixtape",
+        "minLane": "full",
+        "youngerListener": false,
+        "cleanVersionStatus": "explicit",
+        "contentFlags": [
+          "explicit-language",
+          "violence"
+        ],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": false
+      },
+      {
+        "id": "no-mercy",
+        "title": "No Mercy, No Fear",
+        "artist": "50 Cent",
+        "type": "mixtape",
+        "minLane": "full",
+        "youngerListener": false,
+        "cleanVersionStatus": "explicit",
+        "contentFlags": [
+          "explicit-language",
+          "violence"
+        ],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": false
+      },
+      {
+        "id": "many-men",
+        "title": "Many Men",
+        "artist": "50 Cent",
+        "type": "song",
+        "minLane": "guided",
+        "youngerListener": false,
+        "cleanVersionStatus": "explicit",
+        "contentFlags": [
+          "explicit-language",
+          "violence",
+          "trauma"
+        ],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": false
+      },
+      {
+        "id": "if-i-cant",
+        "title": "If I Can't",
+        "artist": "50 Cent",
+        "type": "song",
+        "minLane": "guided",
+        "youngerListener": false,
+        "cleanVersionStatus": "explicit",
+        "contentFlags": [
+          "explicit-language",
+          "violence"
+        ],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": false
+      },
+      {
+        "id": "pimp",
+        "title": "P.I.M.P.",
+        "artist": "50 Cent",
+        "type": "song",
+        "minLane": "full",
+        "youngerListener": false,
+        "cleanVersionStatus": "explicit",
+        "contentFlags": [
+          "explicit-language",
+          "sexual-content"
+        ],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": false
+      },
+      {
+        "id": "stunt-101",
+        "title": "Stunt 101",
+        "artist": "50 Cent",
+        "type": "song",
+        "minLane": "guided",
+        "youngerListener": false,
+        "cleanVersionStatus": "explicit",
+        "contentFlags": [
+          "explicit-language"
+        ],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": false
+      },
+      {
+        "id": "smile",
+        "title": "Smile",
+        "artist": "50 Cent",
+        "type": "song",
+        "minLane": "guided",
+        "youngerListener": false,
+        "cleanVersionStatus": "explicit",
+        "contentFlags": [
+          "explicit-language"
+        ],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": false
+      },
+      {
+        "id": "beg-for-mercy",
+        "title": "Beg for Mercy",
+        "artist": "50 Cent",
+        "type": "album",
+        "minLane": "full",
+        "youngerListener": false,
+        "cleanVersionStatus": "explicit",
+        "contentFlags": [
+          "explicit-language",
+          "violence"
+        ],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": false
+      },
+      {
+        "id": "hustlers-ambition",
+        "title": "Hustler's Ambition",
+        "artist": "50 Cent",
+        "type": "song",
+        "minLane": "guided",
+        "youngerListener": false,
+        "cleanVersionStatus": "explicit",
+        "contentFlags": [
+          "explicit-language",
+          "violence"
+        ],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": false
+      },
+      {
+        "id": "i-get-money",
+        "title": "I Get Money",
+        "artist": "50 Cent",
+        "type": "song",
+        "minLane": "guided",
+        "youngerListener": false,
+        "cleanVersionStatus": "explicit",
+        "contentFlags": [
+          "explicit-language"
+        ],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": false
+      }
+    ],
+    "lessons": [
+      {
+        "id": "5c-01-queens",
+        "number": 1,
+        "title": "Queens, Hustling, and a Bulletproof Narrative",
+        "body": [
+          {
+            "type": "text",
+            "text": "South Jamaica, Queens, the death of his mother, street involvement, and surviving nine gunshots became a mythic public story that shaped the entire 50 Cent persona."
+          }
+        ],
+        "listenTrackIds": [
+          "how-to-rob"
+        ],
+        "notice": "How do humor and threat work together to command attention?",
+        "talk": "What is the difference between a true experience and a brand built around it?",
+        "activity": null,
+        "minLane": "full",
+        "requiresCaregiverContext": true,
+        "caregiverNote": "This lesson names street activity, parental loss, and gun violence. Do not romanticize survival or hustling.",
+        "contentFlags": [
+          "explicit-language",
+          "violence",
+          "trauma"
+        ]
+      },
+      {
+        "id": "5c-02-mentorship",
+        "number": 2,
+        "title": "Eminem & Dr. Dre: Mentorship as Leverage",
+        "body": [
+          {
+            "type": "text",
+            "text": "Eminem’s co-sign, Dr. Dre’s production, and Interscope’s infrastructure joined credibility, musical power, and industry reach at a rare scale."
+          }
+        ],
+        "listenTrackIds": [
+          "patiently-waiting"
+        ],
+        "notice": "How does the guest verse help frame the new artist’s story?",
+        "talk": "What can a mentor provide besides advice?",
+        "activity": null,
+        "minLane": "guided",
+        "requiresCaregiverContext": false,
+        "caregiverNote": null,
+        "contentFlags": [
+          "explicit-language",
+          "violence"
+        ]
+      },
+      {
+        "id": "5c-03-mixtapes",
+        "number": 3,
+        "title": "Mixtape Reign: Changing the Game",
+        "body": [
+          {
+            "type": "text",
+            "text": "50 remixed other artists’ songs, flooded the streets with free music, and used G-Unit tapes to create demand for a debut album. The format became a marketing engine."
+          }
+        ],
+        "listenTrackIds": [
+          "50-is-the-future",
+          "guess-whos-back",
+          "no-mercy"
+        ],
+        "notice": "What changes when a rapper takes over a beat people already know?",
+        "talk": "Why might giving music away make people want the album more?",
+        "activity": "Compare an original song with a 50 Cent remix.",
+        "minLane": "full",
+        "requiresCaregiverContext": false,
+        "caregiverNote": null,
+        "contentFlags": [
+          "explicit-language",
+          "violence"
+        ]
+      },
+      {
+        "id": "5c-04-get-rich",
+        "number": 4,
+        "title": "Get Rich or Die Tryin’: The Nuclear Debut",
+        "body": [
+          {
+            "type": "text",
+            "text": "Street anthems and pop hits, cinematic production, monotone menace, memorable hooks, and pain wrapped in confidence made the debut a historical event."
+          }
+        ],
+        "listenTrackIds": [
+          "in-da-club",
+          "many-men",
+          "if-i-cant",
+          "pimp",
+          "21-questions"
+        ],
+        "notice": "Which track balances pain and confidence most clearly?",
+        "talk": "How can one album speak to both street and pop audiences?",
+        "activity": "Treat “Many Men” as a storytelling piece and trace pain into art.",
+        "minLane": "full",
+        "requiresCaregiverContext": true,
+        "caregiverNote": "This album contains graphic violence, sex, and explicit language. Select individual excerpts rather than playing it through.",
+        "contentFlags": [
+          "explicit-language",
+          "violence",
+          "trauma",
+          "sexual-content"
+        ]
+      },
+      {
+        "id": "5c-05-hooks",
+        "number": 5,
+        "title": "Hook Writing: 50's Secret Weapon",
+        "body": [
+          {
+            "type": "text",
+            "text": "Simple phrases, catchy melody, repetition, emotional weight, and precise pockets make hooks easy to remember without making them empty."
+          }
+        ],
+        "listenTrackIds": [
+          "in-da-club-instrumental",
+          "21-questions"
+        ],
+        "notice": "How much room does the beat leave for a short hook?",
+        "talk": "Why do the simplest phrases sometimes become the biggest songs?",
+        "activity": "Write a short, repeatable hook with one clear feeling.",
+        "minLane": "younger",
+        "requiresCaregiverContext": false,
+        "caregiverNote": null,
+        "contentFlags": []
+      },
+      {
+        "id": "5c-06-g-unit",
+        "number": 6,
+        "title": "G-Unit: Building an Army",
+        "body": [
+          {
+            "type": "text",
+            "text": "Tony Yayo brought day-one loyalty, Lloyd Banks brought lyricism, and Young Buck brought Southern contrast. Shared visuals and group records amplified the leader’s persona."
+          }
+        ],
+        "listenTrackIds": [
+          "stunt-101",
+          "smile",
+          "beg-for-mercy"
+        ],
+        "notice": "How does each voice add a different role to the group?",
+        "talk": "How can a team make a leader’s identity feel bigger?",
+        "activity": null,
+        "minLane": "guided",
+        "requiresCaregiverContext": false,
+        "caregiverNote": null,
+        "contentFlags": [
+          "explicit-language",
+          "violence"
+        ]
+      },
+      {
+        "id": "5c-07-beef",
+        "number": 7,
+        "title": "Beef as Marketing: The Supervillain Playbook",
+        "body": [
+          {
+            "type": "text",
+            "text": "50 used conflict, confidence, humor, and diss records to pull attention toward his own brand. The guide also warns that conflict can attract attention without sustaining success."
+          }
+        ],
+        "listenTrackIds": [],
+        "notice": "Where do you see conflict used to promote entertainment today?",
+        "talk": "When does conflict become strategy, and when does it become harm?",
+        "activity": null,
+        "minLane": "full",
+        "requiresCaregiverContext": true,
+        "caregiverNote": "Discuss conflict without replaying threats or treating real violence as entertainment.",
+        "contentFlags": [
+          "violence",
+          "mature-themes"
+        ]
+      },
+      {
+        "id": "5c-08-business",
+        "number": 8,
+        "title": "50 the Mogul",
+        "body": [
+          {
+            "type": "text",
+            "text": "Clothing, beverages, headphones, acting, television production, and liquor extended a rap identity into multiple businesses. Music created leverage, but ownership and diversification built longevity."
+          }
+        ],
+        "listenTrackIds": [],
+        "notice": "Which business used the music audience most directly?",
+        "talk": "Why do artists branch out instead of relying only on songs?",
+        "activity": null,
+        "minLane": "guided",
+        "requiresCaregiverContext": false,
+        "caregiverNote": null,
+        "contentFlags": []
+      },
+      {
+        "id": "5c-09-voice",
+        "number": 9,
+        "title": "50's Flow & Vocal Identity",
+        "body": [
+          {
+            "type": "text",
+            "text": "Monotone menace, unhurried pacing, nasal weight, calm confidence, clipped storytelling, and off-key melodic hums made a voice into a visual character."
+          }
+        ],
+        "listenTrackIds": [
+          "hustlers-ambition",
+          "i-get-money"
+        ],
+        "notice": "What picture does the voice create before the story is clear?",
+        "talk": "How can calm delivery sound more intense than shouting?",
+        "activity": null,
+        "minLane": "guided",
+        "requiresCaregiverContext": false,
+        "caregiverNote": null,
+        "contentFlags": [
+          "explicit-language",
+          "violence"
+        ]
+      },
+      {
+        "id": "5c-10-influence",
+        "number": 10,
+        "title": "50 Cent's Influence Tree",
+        "body": [
+          {
+            "type": "text",
+            "text": "The story-to-threat cadence, melodic menace, hook craft, visual branding, and street-to-business narrative connect 50 to later New York drill and beyond."
+          }
+        ],
+        "listenTrackIds": [
+          "in-da-club-instrumental"
+        ],
+        "notice": "Which part of the blueprint travels best without lyrics?",
+        "talk": "Where do you hear 50’s balance of story, threat, melody, and branding today?",
+        "activity": null,
+        "minLane": "younger",
+        "requiresCaregiverContext": false,
+        "caregiverNote": null,
+        "contentFlags": []
+      }
+    ]
+  },
+  {
+    "id": "beyonce",
+    "number": 10,
+    "displayName": "Beyoncé",
+    "monogram": "B",
+    "whyItMatters": "Beyoncé still matters because she represents evolution done right. She grew from hitmaker into a cultural force without losing musical excellence, and every era teaches something different about growth, confidence, craft, and ownership.",
+    "passedDownTrackId": "irreplaceable",
+    "passedDownBlurb": "Strength without aggression: clear, confident, and timeless. The authority in the performance arrives before a young listener needs to understand every detail.",
+    "youngerListenerTrackIds": [
+      "love-on-top",
+      "brown-skin-girl",
+      "before-i-let-go",
+      "halo"
+    ],
+    "youngerListenerNote": "The guide recommends these upbeat entry points. Preview the exact provider version first.",
+    "overviewSummary": [
+      "a technically refined pop vocalist",
+      "one of her era’s defining live performers",
+      "a pioneer of visual albums and surprise drops",
+      "a Black Southern creative director reshaping global culture"
+    ],
+    "overviewClosing": "Beyoncé is a music lesson, a culture lesson, and an invitation to listen closer.",
+    "learnOutcomes": [
+      "stagecraft",
+      "vocal technique",
+      "artistic evolution",
+      "honoring and elevating Black culture",
+      "the politics of pop stardom",
+      "perfectionism versus authenticity"
+    ],
+    "estimatedMinutesPerLesson": 10,
+    "contentFlags": [
+      "explicit-language",
+      "sexual-content",
+      "substances",
+      "trauma",
+      "mature-themes"
+    ],
+    "finalProjectPrompt": "Explain how Beyoncé reshaped music, performance, and Black cultural representation across three eras: Destiny’s Child, solo pop domination, and the visual-album era.",
+    "finalProjectEarlyOptionIds": [
+      "say-my-name",
+      "survivor"
+    ],
+    "finalProjectLaterOptionIds": [
+      "formation",
+      "break-my-soul"
+    ],
+    "finalProjectInfluencedCount": 2,
+    "tracks": [
+      {
+        "id": "irreplaceable",
+        "title": "Irreplaceable",
+        "artist": "Beyoncé",
+        "type": "song",
+        "minLane": "guided",
+        "youngerListener": false,
+        "cleanVersionStatus": "unverified",
+        "contentFlags": [],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": true
+      },
+      {
+        "id": "love-on-top",
+        "title": "Love on Top",
+        "artist": "Beyoncé",
+        "type": "song",
+        "minLane": "younger",
+        "youngerListener": true,
+        "cleanVersionStatus": "unverified",
+        "contentFlags": [],
+        "caregiverNote": "The guide recommends this for younger listeners. A grown-up must preview the exact provider result before playing.",
+        "requiresCaregiverPreview": true
+      },
+      {
+        "id": "brown-skin-girl",
+        "title": "Brown Skin Girl",
+        "artist": "Beyoncé",
+        "type": "song",
+        "minLane": "younger",
+        "youngerListener": true,
+        "cleanVersionStatus": "unverified",
+        "contentFlags": [],
+        "caregiverNote": "The guide recommends this for younger listeners. A grown-up must preview the exact provider result before playing.",
+        "requiresCaregiverPreview": true
+      },
+      {
+        "id": "before-i-let-go",
+        "title": "Before I Let Go",
+        "artist": "Beyoncé",
+        "type": "song",
+        "minLane": "younger",
+        "youngerListener": true,
+        "cleanVersionStatus": "unverified",
+        "contentFlags": [],
+        "caregiverNote": "The guide recommends this for younger listeners. A grown-up must preview the exact provider result before playing.",
+        "requiresCaregiverPreview": true
+      },
+      {
+        "id": "halo",
+        "title": "Halo",
+        "artist": "Beyoncé",
+        "type": "song",
+        "minLane": "younger",
+        "youngerListener": true,
+        "cleanVersionStatus": "unverified",
+        "contentFlags": [],
+        "caregiverNote": "The guide recommends this for younger listeners. A grown-up must preview the exact provider result before playing.",
+        "requiresCaregiverPreview": true
+      },
+      {
+        "id": "say-my-name",
+        "title": "Say My Name",
+        "artist": "Destiny's Child",
+        "type": "song",
+        "minLane": "guided",
+        "youngerListener": false,
+        "cleanVersionStatus": "unverified",
+        "contentFlags": [],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": true
+      },
+      {
+        "id": "survivor",
+        "title": "Survivor",
+        "artist": "Destiny's Child",
+        "type": "song",
+        "minLane": "guided",
+        "youngerListener": false,
+        "cleanVersionStatus": "unverified",
+        "contentFlags": [],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": true
+      },
+      {
+        "id": "bills",
+        "title": "Bills, Bills, Bills",
+        "artist": "Destiny's Child",
+        "type": "song",
+        "minLane": "guided",
+        "youngerListener": false,
+        "cleanVersionStatus": "unverified",
+        "contentFlags": [],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": true
+      },
+      {
+        "id": "crazy-in-love",
+        "title": "Crazy in Love",
+        "artist": "Beyoncé",
+        "type": "song",
+        "minLane": "guided",
+        "youngerListener": false,
+        "cleanVersionStatus": "unverified",
+        "contentFlags": [],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": true
+      },
+      {
+        "id": "me-myself-i",
+        "title": "Me, Myself and I",
+        "artist": "Beyoncé",
+        "type": "song",
+        "minLane": "guided",
+        "youngerListener": false,
+        "cleanVersionStatus": "unverified",
+        "contentFlags": [],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": true
+      },
+      {
+        "id": "baby-boy",
+        "title": "Baby Boy",
+        "artist": "Beyoncé",
+        "type": "song",
+        "minLane": "guided",
+        "youngerListener": false,
+        "cleanVersionStatus": "unverified",
+        "contentFlags": [],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": true
+      },
+      {
+        "id": "deja-vu",
+        "title": "Déjà Vu",
+        "artist": "Beyoncé",
+        "type": "song",
+        "minLane": "guided",
+        "youngerListener": false,
+        "cleanVersionStatus": "unverified",
+        "contentFlags": [],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": true
+      },
+      {
+        "id": "get-me-bodied",
+        "title": "Get Me Bodied",
+        "artist": "Beyoncé",
+        "type": "song",
+        "minLane": "guided",
+        "youngerListener": false,
+        "cleanVersionStatus": "unverified",
+        "contentFlags": [],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": true
+      },
+      {
+        "id": "ring-alarm",
+        "title": "Ring the Alarm",
+        "artist": "Beyoncé",
+        "type": "song",
+        "minLane": "guided",
+        "youngerListener": false,
+        "cleanVersionStatus": "unverified",
+        "contentFlags": [],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": true
+      },
+      {
+        "id": "single-ladies",
+        "title": "Single Ladies",
+        "artist": "Beyoncé",
+        "type": "song",
+        "minLane": "guided",
+        "youngerListener": false,
+        "cleanVersionStatus": "unverified",
+        "contentFlags": [],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": true
+      },
+      {
+        "id": "diva",
+        "title": "Diva",
+        "artist": "Beyoncé",
+        "type": "song",
+        "minLane": "guided",
+        "youngerListener": false,
+        "cleanVersionStatus": "unverified",
+        "contentFlags": [],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": true
+      },
+      {
+        "id": "partition",
+        "title": "Partition",
+        "artist": "Beyoncé",
+        "type": "song",
+        "minLane": "full",
+        "youngerListener": false,
+        "cleanVersionStatus": "explicit",
+        "contentFlags": [
+          "sexual-content",
+          "explicit-language"
+        ],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": false
+      },
+      {
+        "id": "drunk-in-love",
+        "title": "Drunk in Love",
+        "artist": "Beyoncé",
+        "type": "song",
+        "minLane": "full",
+        "youngerListener": false,
+        "cleanVersionStatus": "explicit",
+        "contentFlags": [
+          "sexual-content",
+          "explicit-language",
+          "substances"
+        ],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": false
+      },
+      {
+        "id": "haunted",
+        "title": "Haunted",
+        "artist": "Beyoncé",
+        "type": "song",
+        "minLane": "full",
+        "youngerListener": false,
+        "cleanVersionStatus": "explicit",
+        "contentFlags": [
+          "sexual-content"
+        ],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": false
+      },
+      {
+        "id": "mine",
+        "title": "Mine",
+        "artist": "Beyoncé",
+        "type": "song",
+        "minLane": "guided",
+        "youngerListener": false,
+        "cleanVersionStatus": "explicit",
+        "contentFlags": [
+          "explicit-language"
+        ],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": false
+      },
+      {
+        "id": "pray-you-catch-me",
+        "title": "Pray You Catch Me",
+        "artist": "Beyoncé",
+        "type": "song",
+        "minLane": "guided",
+        "youngerListener": false,
+        "cleanVersionStatus": "explicit",
+        "contentFlags": [
+          "mature-themes"
+        ],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": false
+      },
+      {
+        "id": "sorry",
+        "title": "Sorry",
+        "artist": "Beyoncé",
+        "type": "song",
+        "minLane": "guided",
+        "youngerListener": false,
+        "cleanVersionStatus": "explicit",
+        "contentFlags": [
+          "explicit-language",
+          "mature-themes"
+        ],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": false
+      },
+      {
+        "id": "hold-up",
+        "title": "Hold Up",
+        "artist": "Beyoncé",
+        "type": "song",
+        "minLane": "guided",
+        "youngerListener": false,
+        "cleanVersionStatus": "explicit",
+        "contentFlags": [
+          "explicit-language",
+          "mature-themes"
+        ],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": false
+      },
+      {
+        "id": "freedom",
+        "title": "Freedom",
+        "artist": "Beyoncé",
+        "type": "song",
+        "minLane": "guided",
+        "youngerListener": false,
+        "cleanVersionStatus": "explicit",
+        "contentFlags": [
+          "explicit-language",
+          "mature-themes"
+        ],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": false
+      },
+      {
+        "id": "formation",
+        "title": "Formation",
+        "artist": "Beyoncé",
+        "type": "song",
+        "minLane": "guided",
+        "youngerListener": false,
+        "cleanVersionStatus": "explicit",
+        "contentFlags": [
+          "explicit-language",
+          "mature-themes"
+        ],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": false
+      },
+      {
+        "id": "alien-superstar",
+        "title": "Alien Superstar",
+        "artist": "Beyoncé",
+        "type": "song",
+        "minLane": "guided",
+        "youngerListener": false,
+        "cleanVersionStatus": "explicit",
+        "contentFlags": [
+          "explicit-language"
+        ],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": false
+      },
+      {
+        "id": "cuff-it",
+        "title": "Cuff It",
+        "artist": "Beyoncé",
+        "type": "song",
+        "minLane": "guided",
+        "youngerListener": false,
+        "cleanVersionStatus": "explicit",
+        "contentFlags": [
+          "explicit-language",
+          "sexual-content"
+        ],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": false
+      },
+      {
+        "id": "break-my-soul",
+        "title": "Break My Soul",
+        "artist": "Beyoncé",
+        "type": "song",
+        "minLane": "guided",
+        "youngerListener": false,
+        "cleanVersionStatus": "unverified",
+        "contentFlags": [],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": true
+      },
+      {
+        "id": "heated",
+        "title": "Heated",
+        "artist": "Beyoncé",
+        "type": "song",
+        "minLane": "guided",
+        "youngerListener": false,
+        "cleanVersionStatus": "explicit",
+        "contentFlags": [
+          "explicit-language"
+        ],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": false
+      },
+      {
+        "id": "pure-honey",
+        "title": "Pure/Honey",
+        "artist": "Beyoncé",
+        "type": "song",
+        "minLane": "full",
+        "youngerListener": false,
+        "cleanVersionStatus": "explicit",
+        "contentFlags": [
+          "sexual-content"
+        ],
+        "caregiverNote": null,
+        "requiresCaregiverPreview": false
+      }
+    ],
+    "lessons": [
+      {
+        "id": "b-01-destinys-child",
+        "number": 1,
+        "title": "Destiny's Child: Foundation of Discipline",
+        "body": [
+          {
+            "type": "text",
+            "text": "Houston talent shows, lineup changes, intensive vocal-and-dance rehearsal, early leadership, and tightly arranged harmony built the discipline beneath the later solo career."
+          }
+        ],
+        "listenTrackIds": [
+          "say-my-name",
+          "survivor",
+          "bills"
+        ],
+        "notice": "Follow one harmony line instead of the lead voice.",
+        "talk": "How do teamwork and resilience show up in the sound?",
+        "activity": "Map the lead and background harmony roles.",
+        "minLane": "guided",
+        "requiresCaregiverContext": false,
+        "caregiverNote": null,
+        "contentFlags": []
+      },
+      {
+        "id": "b-02-solo-bloom",
+        "number": 2,
+        "title": "Dangerously in Love: The Solo Bloom",
+        "body": [
+          {
+            "type": "text",
+            "text": "Moving from a successful group into a solo voice required emotional range, vocal control, pop crossover, and R&B roots strong enough to remain recognizable."
+          }
+        ],
+        "listenTrackIds": [
+          "crazy-in-love",
+          "me-myself-i",
+          "baby-boy"
+        ],
+        "notice": "Find soft falsetto, a power belt, and talk-sung delivery.",
+        "talk": "What changes when a group leader has to carry the whole song?",
+        "activity": null,
+        "minLane": "guided",
+        "requiresCaregiverContext": false,
+        "caregiverNote": null,
+        "contentFlags": []
+      },
+      {
+        "id": "b-03-bday",
+        "number": 3,
+        "title": "B'Day: The Performer Emerges",
+        "body": [
+          {
+            "type": "text",
+            "text": "Funk, high-energy stages, athletic singing, controlled rasp, rapid runs, and choreography made the full performance identity visible."
+          }
+        ],
+        "listenTrackIds": [
+          "deja-vu",
+          "get-me-bodied",
+          "ring-alarm"
+        ],
+        "notice": "Where does breath control keep the vocal steady during movement?",
+        "talk": "What kind of practice lets someone dance and sing this clean?",
+        "activity": "Watch a live performance and identify breath control.",
+        "minLane": "guided",
+        "requiresCaregiverContext": false,
+        "caregiverNote": null,
+        "contentFlags": []
+      },
+      {
+        "id": "b-04-sasha-fierce",
+        "number": 4,
+        "title": "Sasha Fierce: Duality & Branding",
+        "body": [
+          {
+            "type": "text",
+            "text": "An alter ego gave a controlled private person a larger performance language for confidence, pop spectacle, and empowerment anthems."
+          }
+        ],
+        "listenTrackIds": [
+          "single-ladies",
+          "halo",
+          "diva"
+        ],
+        "notice": "Which performance feels like a persona, and which feels intimate?",
+        "talk": "How can a persona help an artist express another side of themselves?",
+        "activity": null,
+        "minLane": "guided",
+        "requiresCaregiverContext": false,
+        "caregiverNote": null,
+        "contentFlags": []
+      },
+      {
+        "id": "b-05-surprise-drop",
+        "number": 5,
+        "title": "BEYONCÉ: The Surprise-Drop Revolution",
+        "body": [
+          {
+            "type": "text",
+            "text": "A release without advance singles, a full visual album, mature stories of marriage and motherhood, and total creative control changed the industry’s expectations."
+          }
+        ],
+        "listenTrackIds": [
+          "partition",
+          "drunk-in-love",
+          "haunted",
+          "mine"
+        ],
+        "notice": "How does the visual language add a second meaning to the song?",
+        "talk": "What power comes from controlling both the release and the images?",
+        "activity": "Compare two videos for symbolism and choreography.",
+        "minLane": "full",
+        "requiresCaregiverContext": true,
+        "caregiverNote": "This era centers adult sexuality and marriage. Use only with older listeners and preview every selection.",
+        "contentFlags": [
+          "sexual-content",
+          "explicit-language",
+          "substances"
+        ]
+      },
+      {
+        "id": "b-06-lemonade",
+        "number": 6,
+        "title": "LEMONADE: Black Womanhood in Cinematic Form",
+        "body": [
+          {
+            "type": "text",
+            "text": "Southern Black womanhood, betrayal, generational trauma, poetry, fashion, spirituality, sisterhood, protest, and repair unfold as one visual narrative."
+          }
+        ],
+        "listenTrackIds": [
+          "pray-you-catch-me",
+          "sorry",
+          "hold-up",
+          "freedom",
+          "formation"
+        ],
+        "notice": "Choose one recurring image and ask what it symbolizes.",
+        "talk": "How can a personal story become a political or cultural statement?",
+        "activity": "Study “Formation” imagery as an example of art that protests.",
+        "minLane": "guided",
+        "requiresCaregiverContext": true,
+        "caregiverNote": "This lesson addresses infidelity, trauma, protest, and explicit language. Frame the visual history carefully.",
+        "contentFlags": [
+          "explicit-language",
+          "trauma",
+          "mature-themes"
+        ]
+      },
+      {
+        "id": "b-07-homecoming",
+        "number": 7,
+        "title": "Homecoming: HBCU Culture & Work Ethic",
+        "body": [
+          {
+            "type": "text",
+            "text": "Months of training, a live band, majorette movement, stepping, and HBCU musical traditions turned a festival performance into a global statement about Black excellence."
+          }
+        ],
+        "listenTrackIds": [
+          "before-i-let-go"
+        ],
+        "notice": "How do the live band and crowd change the studio arrangement?",
+        "talk": "Why can a live version become more powerful than the original?",
+        "activity": "Compare a Homecoming arrangement with its studio version.",
+        "minLane": "younger",
+        "requiresCaregiverContext": false,
+        "caregiverNote": null,
+        "contentFlags": []
+      },
+      {
+        "id": "b-08-renaissance",
+        "number": 8,
+        "title": "Renaissance: House, Ballroom, & Black Queer Influence",
+        "body": [
+          {
+            "type": "text",
+            "text": "House, disco, funk, ballroom, and bounce reconnect mainstream pop with Black queer musical roots while using collaboration, joy, and experimentation as recovery after grief."
+          }
+        ],
+        "listenTrackIds": [
+          "alien-superstar",
+          "cuff-it",
+          "break-my-soul",
+          "heated",
+          "pure-honey"
+        ],
+        "notice": "Which dance-music tradition can you hear in the beat?",
+        "talk": "Why does naming the Black and queer roots of a genre matter?",
+        "activity": null,
+        "minLane": "guided",
+        "requiresCaregiverContext": true,
+        "caregiverNote": "The album includes explicit language and sexual themes. Keep the history affirming and choose tracks by lane.",
+        "contentFlags": [
+          "explicit-language",
+          "sexual-content",
+          "mature-themes"
+        ]
+      },
+      {
+        "id": "b-09-leadership",
+        "number": 9,
+        "title": "Bey as Leader: Business, Branding, Discipline",
+        "body": [
+          {
+            "type": "text",
+            "text": "Parkwood Entertainment, artistic ownership, exacting rehearsal, strategic privacy, touring, visuals, and long-range planning show leadership expressed through preparation."
+          }
+        ],
+        "listenTrackIds": [
+          "love-on-top"
+        ],
+        "notice": "What detail sounds rehearsed without feeling lifeless?",
+        "talk": "What does leadership look like when excellence is non-negotiable?",
+        "activity": null,
+        "minLane": "younger",
+        "requiresCaregiverContext": false,
+        "caregiverNote": null,
+        "contentFlags": []
+      },
+      {
+        "id": "b-10-influence",
+        "number": 10,
+        "title": "Beyoncé's Influence Tree",
+        "body": [
+          {
+            "type": "text",
+            "text": "Vocal descendants, performance descendants, visual albums, surprise releases, HBCU visibility, and Black women centered in pop show a standard that changed the whole field."
+          }
+        ],
+        "listenTrackIds": [
+          "brown-skin-girl"
+        ],
+        "notice": "Which part of the blueprint is clearest: vocals, staging, visuals, or ownership?",
+        "talk": "How do you recognize influence without treating newer artists as copies?",
+        "activity": null,
+        "minLane": "guided",
+        "requiresCaregiverContext": false,
+        "caregiverNote": null,
+        "contentFlags": []
+      }
+    ]
+  }
+]
