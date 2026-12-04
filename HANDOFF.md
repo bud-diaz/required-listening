@@ -12,6 +12,25 @@ Plan of record: [`docs/APP_PLAN.md`](docs/APP_PLAN.md) · Connected Families:
 
 ## Current state
 
+**Native iOS App Store release workflow scaffolded, not run (2026-12-04):**
+`.github/workflows/release-native-ios.yml` archives the native target in Release configuration and
+uploads it straight to App Store Connect (`xcodebuild -exportArchive` with `method:
+app-store-connect` + `destination: upload`, Xcode 13+'s one-step export+upload, so no separate
+`altool`/Transporter call is needed). Modeled on `build-native-ios.yml`'s keychain/signing-identity
+caching, but for a *distribution* certificate, which is a different certificate type than that
+workflow's cached development one — needs its own `CI_DISTRIBUTION_P12_BASE64`/
+`CI_DISTRIBUTION_P12_PASSWORD` secrets (not set yet; the workflow bootstraps and uploads a fresh one
+as an artifact on first run, same pattern as the dev workflow did). The build number is pinned to
+`$GITHUB_RUN_NUMBER` at archive time so repeated runs against the same marketing version don't
+collide. **Not yet run, and not ready to actually ship real users a working build**: (1) an App
+Store Connect app record must already exist for `com.requiredlistening.app` under team `6PA43G2WVX`
+— the upload step fails outright without one; (2) the distribution identity secrets above don't
+exist yet; (3) `SUPABASE_URL` is currently a private LAN/Tailscale address
+(`http://100.114.196.114:8000`, not even HTTPS) — fine for a development build installed over USB
+on a registered device, but unreachable for anyone who actually installs a real App Store build.
+Point that secret at a publicly reachable, HTTPS Supabase project before actually dispatching this
+workflow for a real submission.
+
 **Native Home/Browse/My Crate redesign + lesson-pack unit installs (2026-12-04):** still on
 `feat/native-ios-streaming-redesign`. Home: a new rotating "Passed Down" transport card (one
 canonical track per curriculum unit, auto-advancing ~6s while Home is the active tab, with working
@@ -692,6 +711,14 @@ next Connected Families work is physical/policy pilot acceptance, not further im
 ## Log
 
 Newest first. One line per commit: date, short hash once known, what changed.
+
+- 2026-12-04: Merged `feat/native-ios-streaming-redesign` into `main` via PR #4 (one real conflict:
+  main had its own earlier, simpler commit for `.github/workflows/build-native-ios.yml`, added
+  separately just to register the workflow for dispatch; resolved by keeping the branch's
+  since-iterated, keychain-caching version). Added `.github/workflows/release-native-ios.yml`,
+  scaffolding an App Store Connect release archive/export/upload for the native target — not yet
+  run; see Current state for the three prerequisites still missing before it can actually ship a
+  working build to real users.
 
 - 2026-12-04 (`2c1c4a2`..`5080e47`): Redesigned native Home/Browse/My Crate per owner feedback: a
   rotating Passed Down transport card above a collapsible Your Curriculum; fixed the unit-tap
