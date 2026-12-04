@@ -16,6 +16,7 @@ struct UnitOverviewView: View {
     @Query private var allExplored: [SDExploredLesson]
 
     @State private var viewingSection: OverviewSection?
+    @State private var isReviewingOverview = false
 
     private var acks: [UnitOverviewAck] {
         allAcknowledgements
@@ -38,9 +39,10 @@ struct UnitOverviewView: View {
     private var isOverviewComplete: Bool { Progress.isUnitOverviewComplete(acks, unitID: unit.id) }
     private var isRouteComplete: Bool { Progress.isRouteComplete(lessonSummaries, lane: lane, explored: exploredRefs) }
 
-    private var currentSection: OverviewSection {
-        viewingSection ?? Progress.firstIncompleteUnitOverviewSection(acks, unitID: unit.id) ?? .why
-    }
+    // Only ever set once (on first appearance) to resume at the right section after a relaunch —
+    // never recomputed from live acknowledgement state afterward, so checking a box can't silently
+    // advance the screen out from under the user. `advance(from:)` is the only thing that moves it.
+    private var currentSection: OverviewSection { viewingSection ?? .why }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -48,7 +50,7 @@ struct UnitOverviewView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
                     Text(unit.displayName.uppercased()).lrScreenTitle()
-                    if !isOverviewComplete {
+                    if !isOverviewComplete || isReviewingOverview {
                         overviewSections
                     } else {
                         checkpointList
@@ -58,6 +60,11 @@ struct UnitOverviewView: View {
             }
         }
         .background(LRTheme.warmPaper)
+        .onAppear {
+            if viewingSection == nil {
+                viewingSection = Progress.firstIncompleteUnitOverviewSection(acks, unitID: unit.id) ?? .why
+            }
+        }
     }
 
     private var overviewSections: some View {
@@ -139,11 +146,25 @@ struct UnitOverviewView: View {
     private func advance(from section: OverviewSection) {
         guard let index = OverviewSection.allCases.firstIndex(of: section) else { return }
         let nextIndex = OverviewSection.allCases.index(after: index)
-        viewingSection = nextIndex < OverviewSection.allCases.endIndex ? OverviewSection.allCases[nextIndex] : nil
+        if nextIndex < OverviewSection.allCases.endIndex {
+            viewingSection = OverviewSection.allCases[nextIndex]
+        } else {
+            // Reached the end of why → music → briefing, either on first completion (where this is
+            // already false) or at the end of a review pass — either way, back to the checkpoints.
+            isReviewingOverview = false
+        }
     }
 
     private var checkpointList: some View {
         VStack(alignment: .leading, spacing: 10) {
+            Button("Review why / music / briefing") {
+                viewingSection = .why
+                isReviewingOverview = true
+            }
+            .font(.footnote.bold())
+            .foregroundStyle(LRTheme.secondaryInk)
+            .frame(minHeight: LRTheme.minimumTarget, alignment: .leading)
+
             ForEach(sortedLessons, id: \.id) { lesson in
                 if let minLane = ListeningLane(rawValue: lesson.minLane), lane.allows(minLane) {
                     NavigationLink {

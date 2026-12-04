@@ -38,6 +38,14 @@ struct CurriculumSection: View {
         Progress.isRouteComplete(lessonSummaries(unit), lane: appStore.lane, explored: exploredRefs)
     }
 
+    private func exploredLessonCount(_ unit: SDUnit) -> Int {
+        Progress.exploredLessonCount(lessonSummaries(unit), lane: appStore.lane, explored: exploredRefs)
+    }
+
+    private func visibleLessonCount(_ unit: SDUnit) -> Int {
+        Progress.visibleLessons(lessonSummaries(unit), lane: appStore.lane).count
+    }
+
     private var completedCount: Int { units.filter(isUnitComplete).count }
 
     var body: some View {
@@ -99,7 +107,7 @@ struct CurriculumSection: View {
                     Text("\(unit.number). \(unit.displayName)")
                         .font(.system(size: 15, weight: .bold))
                         .foregroundStyle(LRTheme.lightInk)
-                    Text(complete ? "Explored" : "Not started")
+                    Text(complete ? "Explored" : "\(exploredLessonCount(unit)) of \(visibleLessonCount(unit)) lessons")
                         .font(.caption)
                         .foregroundStyle(LRTheme.inverseMuted)
                 }

@@ -1,4 +1,7 @@
 import SwiftUI
+#if canImport(UIKit)
+import UIKit
+#endif
 
 enum LRTheme {
     static let signalYellow = Color(hex: 0xFFD000)
@@ -6,20 +9,28 @@ enum LRTheme {
     static let asphalt = Color(hex: 0x141310)
     static let deepBlack = Color(hex: 0x0B0B09)
     static let carbon = Color(hex: 0x262420)
-    static let warmPaper = Color(hex: 0xF7EED5)
-    static let activityPaper = Color(hex: 0xFAF2E3)
+
+    // Adaptive — the "paper" chrome used by ordinary forms/cards/lesson/onboarding screens.
+    // First-pass dark values; flagged for an on-device visual QA pass.
+    static let warmPaper = Color(light: 0xF7EED5, dark: 0x1C1A16)
+    static let activityPaper = Color(light: 0xFAF2E3, dark: 0x262420)
+    static let ink = Color(light: 0x0B0B09, dark: 0xF7EED5)
+    static let secondaryInk = Color(light: 0x534B40, dark: 0xC8C1AF)
+    static let divider = Color(light: 0xCFC4AA, dark: 0x4B4740)
+    static let progressTrack = Color(light: 0xD1C6AA, dark: 0x655F53)
+    static let selectedTint = Color(light: 0xFFEBAD, dark: 0x4A3F1A)
+    static let warningInk = Color(light: 0x71370D, dark: 0xE08A52)
+    static let successInk = Color(light: 0x245D40, dark: 0x5FC79A)
+    static let errorInk = Color(light: 0x9A2926, dark: 0xE57871)
+
+    // Always dark, by design — the music-player "shell" (Home's content well, Now Playing,
+    // Artist/Collection, the tab bar, record-sleeve artwork) stays this dark palette in both
+    // system appearances, matching the original showcase design rather than following the
+    // system setting.
     static let lightInk = Color(hex: 0xFFF5DD)
-    static let secondaryInk = Color(hex: 0x534B40)
     static let inverseMuted = Color(hex: 0xC8C1AF)
-    static let divider = Color(hex: 0xCFC4AA)
     static let darkDivider = Color(hex: 0x4B4740)
-    static let progressTrack = Color(hex: 0xD1C6AA)
     static let darkProgressTrack = Color(hex: 0x655F53)
-    static let selectedTint = Color(hex: 0xFFEBAD)
-    static let warningInk = Color(hex: 0x71370D)
-    static let successInk = Color(hex: 0x245D40)
-    static let errorInk = Color(hex: 0x9A2926)
-    static let ink = deepBlack
 
     // Artwork-only inks.
     static let burntOrange = Color(hex: 0xE95C24)
@@ -48,6 +59,18 @@ extension Color {
             blue: Double(hex & 0xFF) / 255,
             opacity: alpha
         )
+    }
+
+    /// Picks `light`/`dark` based on the active trait collection, for colors that should follow
+    /// the system appearance (unlike the fixed `init(hex:)` above).
+    init(light: UInt, dark: UInt, alpha: Double = 1) {
+        #if canImport(UIKit)
+        self.init(UIColor { traits in
+            UIColor(Color(hex: traits.userInterfaceStyle == .dark ? dark : light, alpha: alpha))
+        })
+        #else
+        self.init(hex: light, alpha: alpha)
+        #endif
     }
 }
 

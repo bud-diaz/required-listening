@@ -59,3 +59,22 @@ func routeNeverCompleteWithoutVisibleLessons() {
     let lessons = [LessonSummary(id: "l1", minLane: .full)]
     #expect(!Progress.isRouteComplete(lessons, lane: .younger, explored: []))
 }
+
+@Test("Explored lesson count moves after a single lesson, unlike isRouteComplete")
+func exploredLessonCountIsPartial() {
+    let lessons = [
+        LessonSummary(id: "l1", minLane: .younger),
+        LessonSummary(id: "l2", minLane: .younger),
+        LessonSummary(id: "l3", minLane: .guided),
+    ]
+    let onlyFirstExplored = [ExploredRef(collectionID: coreCollectionID, lessonID: "l1")]
+    #expect(Progress.exploredLessonCount(lessons, lane: .younger, explored: onlyFirstExplored) == 1)
+    #expect(!Progress.isRouteComplete(lessons, lane: .younger, explored: onlyFirstExplored))
+
+    let bothVisibleExplored = onlyFirstExplored + [ExploredRef(collectionID: coreCollectionID, lessonID: "l2")]
+    #expect(Progress.exploredLessonCount(lessons, lane: .younger, explored: bothVisibleExplored) == 2)
+    #expect(Progress.isRouteComplete(lessons, lane: .younger, explored: bothVisibleExplored))
+
+    // Lessons outside the current lane don't count toward the total.
+    #expect(Progress.exploredLessonCount(lessons, lane: .full, explored: bothVisibleExplored) == 2)
+}
