@@ -165,6 +165,20 @@ jobs:
             CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER" \
             2>&1 | tee "$RUNNER_TEMP/xcodebuild-archive.log"
 
+      - name: List keychain identities (diagnostic)
+        # 2026-12-04 run 47266775777: the next step hung for its full 3-minute budget while
+        # processing an item labeled "Apple Development: Authentication Key User (...)" -- not an
+        # obviously-named code-signing certificate, and not something the dev workflow's identical
+        # blanket set-key-partition-list call ever seemed to hang on. List what's actually in the
+        # keychain before touching it again, so the next fix targets the real cause instead of
+        # guessing a third time.
+        if: ${{ env.HAS_CACHED_DISTRIBUTION_IDENTITY != 'true' }}
+        timeout-minutes: 2
+        run: |
+          set -x
+          security find-identity -v "$KEYCHAIN_PATH" || true
+          security dump-keychain "$KEYCHAIN_PATH" | grep -E '"labl"|"desc"|class:' || true
+
       - name: Export signing identity for future caching (first run only)
         # Once CI_DISTRIBUTION_P12_BASE64/CI_DISTRIBUTION_P12_PASSWORD secrets exist, this step is
         # a no-op forever (the import step above reuses the cached identity instead). Only the
