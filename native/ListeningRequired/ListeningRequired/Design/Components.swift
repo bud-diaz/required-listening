@@ -90,6 +90,39 @@ struct LRDetailHeader: View {
     }
 }
 
+/// A tappable row of stage labels with the current one highlighted, letting the user jump to any
+/// stage directly — e.g. Briefing/Listen/Notice/Talk/Crate within a lesson. Mirrors Expo's
+/// `StageTabs` (`src/components/LessonFlow.tsx`).
+struct LRStageBanner<Step: CaseIterable & Hashable>: View {
+    let current: Step
+    let label: (Step) -> String
+    let onSelect: (Step) -> Void
+
+    var body: some View {
+        HStack(spacing: 6) {
+            ForEach(Array(Step.allCases), id: \.self) { step in
+                Button {
+                    onSelect(step)
+                } label: {
+                    Text(label(step).uppercased())
+                        .font(.caption2.bold())
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                        .padding(.vertical, 8)
+                        .frame(maxWidth: .infinity, minHeight: LRTheme.minimumTarget)
+                        .background(step == current ? LRTheme.signalYellow : LRTheme.divider.opacity(0.4))
+                        .foregroundStyle(step == current ? LRTheme.ink : LRTheme.secondaryInk)
+                        .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(step == current ? [.isSelected] : [])
+            }
+        }
+        .padding(.horizontal, LRTheme.denseGutter)
+        .padding(.top, 10)
+    }
+}
+
 struct SectionHeading: View {
     let title: String
     var action: String?

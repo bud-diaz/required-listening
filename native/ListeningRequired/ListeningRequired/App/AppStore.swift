@@ -15,7 +15,9 @@ final class AppStore: ObservableObject {
     }
 
     @Published var selectedTab: Tab = .listen
-    @Published var lane: ListeningLane = .younger
+    @Published var lane: ListeningLane = .younger {
+        didSet { SettingsStore.save(lane, forKey: .lane) }
+    }
     @Published var currentTrack: Track?
     @Published var playbackStatus: PlaybackStatus = .idle
     @Published var isPlayerPresented = false
@@ -24,11 +26,24 @@ final class AppStore: ObservableObject {
     @Published var searchQuery = ""
     @Published var customCollections: [MusicCollection] = []
     @Published private(set) var catalog = Catalog(artists: [], tracks: [], collections: [])
-    @Published var providerSettings: ProviderSettings = .default
+    @Published var providerSettings: ProviderSettings = .default {
+        didSet { SettingsStore.save(providerSettings, forKey: .providerSettings) }
+    }
     @Published private(set) var lessonPacks: [LessonPack] = LessonPack.bundled
     @Published private(set) var passedDownIndex: Int = 0
 
     private var passedDownTimer: Timer?
+
+    /// Restores caregiver settings persisted by the `didSet` observers above — without this,
+    /// `providerSettings`/`lane` silently reset to their defaults on every relaunch.
+    init() {
+        if let savedProviderSettings = SettingsStore.load(ProviderSettings.self, forKey: .providerSettings) {
+            providerSettings = savedProviderSettings
+        }
+        if let savedLane = SettingsStore.load(ListeningLane.self, forKey: .lane) {
+            lane = savedLane
+        }
+    }
 
     var visibleTracks: [Track] {
         catalog.eligibleTracks(for: lane)

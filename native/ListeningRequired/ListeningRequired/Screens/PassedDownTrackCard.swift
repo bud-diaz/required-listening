@@ -6,24 +6,55 @@ import ListeningRequiredCore
 
 /// Home's rotating "Passed Down" transport card: cycles through one canonical track per curriculum
 /// unit (`SDUnit.passedDownTrackID`/`passedDownBlurb`), auto-advancing roughly every 6s while Home
-/// is the active tab. Rewind/fast-forward step through the same pool manually; play opens the
-/// caregiver's preferred music-service search (or offers a chooser when none is preferred).
+/// is the active tab. Rewind/fast-forward step through the same pool manually. The track leading
+/// the rotation comes from the most recently explored unit (if any), and its play button opens
+/// that unit instead of handing off to a music service — every other track's play button still
+/// opens the caregiver's preferred music-service search (or offers a chooser when none is
+/// preferred).
 struct PassedDownTrackCard: View {
     @EnvironmentObject private var store: AppStore
     @EnvironmentObject private var accountStore: AccountStore
     @Query(sort: \SDUnit.number) private var units: [SDUnit]
+    @Query private var allExplored: [SDExploredLesson]
     @Environment(\.openURL) private var openURL
 
     @State private var showingProviderChooser = false
     @State private var providerChoices: [MusicProvider] = []
     @State private var pendingQuery: String?
+    @State private var navigationUnit: SDUnit?
+
+    /// The unit whose most recently explored lesson is newer than every other unit's — `nil` if
+    /// nothing has been explored yet.
+    private var mostRecentlyExploredUnitID: String? {
+        let latestByLessonID = Dictionary(
+            allExplored.filter { $0.collectionID == coreCollectionID }.map { ($0.lessonID, $0.exploredAt) },
+            uniquingKeysWith: max
+        )
+        guard !latestByLessonID.isEmpty else { return nil }
+        return units
+            .compactMap { unit -> (String, Date)? in
+                guard let latest = unit.lessons.compactMap({ latestByLessonID[$0.id] }).max() else { return nil }
+                return (unit.id, latest)
+            }
+            .max { $0.1 < $1.1 }?
+            .0
+    }
 
     private var pool: [(unit: SDUnit, track: Track)] {
-        units.compactMap { unit in
+        let base: [(unit: SDUnit, track: Track)] = units.compactMap { unit in
             guard let track = store.catalog.tracks.first(where: { $0.id == unit.passedDownTrackID }) else { return nil }
             guard store.lane.allows(track.minimumLane) else { return nil }
             return (unit, track)
         }
+        guard
+            let leadUnitID = mostRecentlyExploredUnitID,
+            let leadIndex = base.firstIndex(where: { $0.unit.id == leadUnitID }),
+            leadIndex != 0
+        else { return base }
+        var reordered = base
+        let lead = reordered.remove(at: leadIndex)
+        reordered.insert(lead, at: 0)
+        return reordered
     }
 
     var body: some View {
@@ -47,6 +78,9 @@ struct PassedDownTrackCard: View {
                             openURL(url)
                         }
                     }
+                }
+                .navigationDestination(item: $navigationUnit) { unit in
+                    UnitOverviewView(unit: unit, lane: store.lane)
                 }
         }
     }
@@ -78,7 +112,7 @@ struct PassedDownTrackCard: View {
                         .foregroundStyle(LRTheme.inverseMuted)
                         .lineLimit(4)
                         .fixedSize(horizontal: false, vertical: true)
-                    transport(track: track)
+                    transport(unit: unit, track: track)
                         .frame(maxWidth: .infinity, alignment: .center)
                 }
                 .frame(width: proxy.size.width, alignment: .leading)
@@ -92,13 +126,14 @@ struct PassedDownTrackCard: View {
         .accessibilityElement(children: .contain)
     }
 
-    private func transport(track: Track) -> some View {
+    private func transport(unit: SDUnit, track: Track) -> some View {
+        let opensUnit = unit.id == mostRecentlyExploredUnitID
         HStack(spacing: 20) {
             transportButton("backward.fill", label: "Previous passed-down track") {
                 store.stepPassedDownTrack(by: -1, poolCount: pool.count)
             }
             Button {
-                play(track: track)
+                play(unit: unit, track: track, opensUnit: opensUnit)
             } label: {
                 Image(systemName: "play.fill")
                     .font(.title3.bold())
@@ -108,7 +143,7 @@ struct PassedDownTrackCard: View {
                     .clipShape(Circle())
             }
             .buttonStyle(LRPressedButtonStyle())
-            .accessibilityLabel("Open \(track.title) in your music service")
+            .accessibilityLabel(opensUnit ? "Open \(unit.displayName)" : "Open \(track.title) in your music service")
             transportButton("forward.fill", label: "Next passed-down track") {
                 store.stepPassedDownTrack(by: 1, poolCount: pool.count)
             }
@@ -129,7 +164,11 @@ struct PassedDownTrackCard: View {
         .accessibilityLabel(label)
     }
 
-    private func play(track: Track) {
+    private func play(unit: SDUnit, track: Track, opensUnit: Bool) {
+        if opensUnit {
+            navigationUnit = unit
+            return
+        }
         switch store.openPlayPreferredProvider(for: track) {
         case .direct(let url):
             openURL(url)

@@ -88,6 +88,18 @@ public enum Progress {
         return visible.allSatisfy { isContentExplored(explored, collectionID: collectionID, lessonID: $0.id) }
     }
 
+    /// Count of lane-visible lessons explored so far — unlike `isRouteComplete`, this is a partial
+    /// count, so the Home-tab tracker can move after a single lesson instead of only flipping once
+    /// every lesson in the unit is done.
+    public static func exploredLessonCount(
+        _ lessons: [LessonSummary],
+        lane: ListeningLane,
+        explored: [ExploredRef],
+        collectionID: String = coreCollectionID
+    ) -> Int {
+        visibleLessons(lessons, lane: lane).filter { isContentExplored(explored, collectionID: collectionID, lessonID: $0.id) }.count
+    }
+
     /// The next lesson available on this family's lane, skipping restricted checkpoints —
     /// mirrors `getNextLesson` in `src/content/index.ts`.
     public static func nextLesson(_ lessons: [LessonSummary], after lessonID: String, lane: ListeningLane) -> LessonSummary? {

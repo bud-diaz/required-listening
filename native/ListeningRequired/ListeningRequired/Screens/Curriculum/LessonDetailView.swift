@@ -8,7 +8,7 @@ import ListeningRequiredCore
 /// carries the "mark lesson explored" toggle, which gates the "next lesson" button. Mirrors
 /// `src/components/LessonFlow.tsx`.
 struct LessonDetailView: View {
-    enum Step: CaseIterable { case briefing, listen, notice, talk, crate }
+    enum Step: CaseIterable, Hashable { case briefing, listen, notice, talk, crate }
 
     let unit: SDUnit
     let lesson: SDLesson
@@ -67,6 +67,7 @@ struct LessonDetailView: View {
     private var content: some View {
         VStack(spacing: 0) {
             LRDetailHeader(backLabel: "Unit", onBack: { dismiss() })
+            LRStageBanner(current: step, label: stepLabel, onSelect: { step = $0 })
             ScrollView {
                 stepContent.padding(LRTheme.mainGutter)
             }
@@ -74,6 +75,16 @@ struct LessonDetailView: View {
             actions
         }
         .background(LRTheme.warmPaper)
+    }
+
+    private func stepLabel(_ step: Step) -> String {
+        switch step {
+        case .briefing: "Briefing"
+        case .listen: "Listen"
+        case .notice: "Notice"
+        case .talk: "Talk"
+        case .crate: "Crate"
+        }
     }
 
     @ViewBuilder
@@ -155,18 +166,32 @@ struct LessonDetailView: View {
                     LessonDetailView(unit: unit, lesson: nextLessonModel, lane: lane)
                 }
             }
-            LRPillButton(
-                title: step == .crate ? "Done" : "Next",
-                systemImage: step == .crate ? "checkmark" : "arrow.right",
-                style: step == .crate ? .outline : .primary
-            ) {
-                advanceStep()
+            HStack(spacing: 10) {
+                if step != Step.allCases.first {
+                    LRPillButton(title: "Back", systemImage: "arrow.left", style: .outline) {
+                        stepBack()
+                    }
+                }
+                LRPillButton(
+                    title: step == .crate ? "Done" : "Next",
+                    systemImage: step == .crate ? "checkmark" : "arrow.right",
+                    style: step == .crate ? .outline : .primary
+                ) {
+                    advanceStep()
+                }
             }
         }
         .padding(.horizontal, LRTheme.mainGutter)
         .padding(.top, 8)
         .padding(.bottom, 10)
         .background(LRTheme.activityPaper)
+    }
+
+    /// Steps back one stage at a time — separate from the header's back button, which exits the
+    /// lesson entirely regardless of stage.
+    private func stepBack() {
+        guard let index = Step.allCases.firstIndex(of: step), index > Step.allCases.startIndex else { return }
+        step = Step.allCases[Step.allCases.index(before: index)]
     }
 
     private func advanceStep() {

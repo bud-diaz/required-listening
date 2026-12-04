@@ -37,7 +37,6 @@ struct NowPlayingView: View {
             }
         }
         .background(LRTheme.asphalt.ignoresSafeArea())
-        .preferredColorScheme(.light)
     }
 
     private func titleBlock(_ track: Track) -> some View {
