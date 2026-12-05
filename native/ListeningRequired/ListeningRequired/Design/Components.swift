@@ -5,7 +5,9 @@ import ListeningRequiredCore
 
 struct BrandMark: View {
     var compact = false
-    var color = LRTheme.ink
+    // Both call sites sit on the fixed-yellow masthead/header chrome, so this stays a fixed dark
+    // color rather than the adaptive `ink` — light text on bright yellow reads poorly in dark mode.
+    var color = LRTheme.deepBlack
 
     var body: some View {
         Text("LISTENING\nREQUIRED")
@@ -63,7 +65,7 @@ struct LRMasthead: View {
         .padding(.vertical, 10)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(LRTheme.signalYellow)
-        .foregroundStyle(LRTheme.ink)
+        .foregroundStyle(LRTheme.deepBlack)
     }
 }
 
@@ -86,7 +88,7 @@ struct LRDetailHeader: View {
         .padding(.horizontal, LRTheme.denseGutter)
         .frame(maxWidth: .infinity, minHeight: 48)
         .background(LRTheme.signalYellow)
-        .foregroundStyle(LRTheme.ink)
+        .foregroundStyle(LRTheme.deepBlack)
     }
 }
 
@@ -111,7 +113,7 @@ struct LRStageBanner<Step: CaseIterable & Hashable>: View {
                         .padding(.vertical, 8)
                         .frame(maxWidth: .infinity, minHeight: LRTheme.minimumTarget)
                         .background(step == current ? LRTheme.signalYellow : LRTheme.divider.opacity(0.4))
-                        .foregroundStyle(step == current ? LRTheme.ink : LRTheme.secondaryInk)
+                        .foregroundStyle(step == current ? LRTheme.deepBlack : LRTheme.secondaryInk)
                         .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
                 }
                 .buttonStyle(.plain)
@@ -171,7 +173,11 @@ struct LRPillButton: View {
     let action: () -> Void
 
     private var foreground: Color {
-        style == .dark ? LRTheme.lightInk : LRTheme.ink
+        switch style {
+        case .primary: LRTheme.deepBlack
+        case .dark: LRTheme.lightInk
+        case .light, .outline: LRTheme.ink
+        }
     }
 
     private var background: Color {
@@ -219,7 +225,11 @@ struct LRPillNavigationLink<Destination: View>: View {
     @ViewBuilder let destination: () -> Destination
 
     private var foreground: Color {
-        style == .dark ? LRTheme.lightInk : LRTheme.ink
+        switch style {
+        case .primary: LRTheme.deepBlack
+        case .dark: LRTheme.lightInk
+        case .light, .outline: LRTheme.ink
+        }
     }
 
     private var background: Color {
@@ -285,6 +295,43 @@ struct FilterChip: View {
         }
         .buttonStyle(.plain)
         .accessibilityValue(selected ? "Selected" : "Not selected")
+    }
+}
+
+/// Wraps content (e.g. a row of `FilterChip`s) onto as many rows as needed, mirroring CSS's
+/// `flexWrap: 'wrap'` — used where a fixed-column grid would clip or waste space.
+struct FlowLayout: Layout {
+    var spacing: CGFloat = 8
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let width = proposal.width ?? .infinity
+        var x: CGFloat = 0, y: CGFloat = 0, rowHeight: CGFloat = 0
+        for subview in subviews {
+            let size = subview.sizeThatFits(.unspecified)
+            if x + size.width > width, x > 0 {
+                x = 0
+                y += rowHeight + spacing
+                rowHeight = 0
+            }
+            x += size.width + spacing
+            rowHeight = max(rowHeight, size.height)
+        }
+        return CGSize(width: width == .infinity ? x : width, height: y + rowHeight)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        var x = bounds.minX, y = bounds.minY, rowHeight: CGFloat = 0
+        for subview in subviews {
+            let size = subview.sizeThatFits(.unspecified)
+            if x + size.width > bounds.maxX, x > bounds.minX {
+                x = bounds.minX
+                y += rowHeight + spacing
+                rowHeight = 0
+            }
+            subview.place(at: CGPoint(x: x, y: y), proposal: .unspecified)
+            x += size.width + spacing
+            rowHeight = max(rowHeight, size.height)
+        }
     }
 }
 

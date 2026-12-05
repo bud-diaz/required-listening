@@ -4,9 +4,13 @@ import SwiftData
 import ListeningRequiredCore
 #endif
 
+/// Mirrors `FEELINGS` in `src/domain/crate.ts`.
+private let lessonFeelings = ["hyped", "happy", "calm", "sad", "curious", "confused", "brave", "bored"]
+
 /// Unit-scoped lesson flow: briefing → listen → notice → talk → crate. The final "crate" step
 /// carries the "mark lesson explored" toggle, which gates the "next lesson" button. Mirrors
-/// `src/components/LessonFlow.tsx`.
+/// `src/components/LessonFlow.tsx`, styled consistently with the rest of the app (`LRTheme`,
+/// `SleeveArtwork`-backed `TrackRow`) rather than Expo's own look.
 struct LessonDetailView: View {
     enum Step: CaseIterable, Hashable { case briefing, listen, notice, talk, crate }
 
@@ -14,12 +18,18 @@ struct LessonDetailView: View {
     let lesson: SDLesson
     let lane: ListeningLane
 
+    @EnvironmentObject private var store: AppStore
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
     @Query private var allExplored: [SDExploredLesson]
     @Query private var allAcknowledgements: [SDUnitOverviewAcknowledgement]
+    @Query private var allTracks: [SDTrack]
 
     @State private var step: Step = .briefing
+    @State private var noticed = false
+    @State private var selectedFeelings: Set<String> = []
+    @State private var talkText = ""
+    @State private var talkSaved = false
 
     private var exploredRefs: [ExploredRef] {
         allExplored.map { ExploredRef(collectionID: $0.collectionID, lessonID: $0.lessonID) }
@@ -43,6 +53,23 @@ struct LessonDetailView: View {
     private var nextLessonModel: SDLesson? {
         guard let nextSummary = Progress.nextLesson(lessonSummaries, after: lesson.id, lane: lane) else { return nil }
         return unit.lessons.first { $0.id == nextSummary.id }
+    }
+
+    /// Lane-visible SwiftData tracks for this lesson.
+    private var lessonTracks: [SDTrack] {
+        allTracks
+            .filter { lesson.listenTrackIDs.contains($0.id) }
+            .filter { track in ListeningLane(rawValue: track.minLane).map { lane.allows($0) } ?? false }
+    }
+    private var hiddenTrackCount: Int { lesson.listenTrackIDs.count - lessonTracks.count }
+    private var eligibleCrateTracks: [SDTrack] {
+        lessonTracks.filter { $0.type == "song" || $0.type == "instrumental" }
+    }
+
+    /// `TrackRow` (and the rest of the app's "tap to open playback options" flow) works in terms
+    /// of the in-memory `Track` catalog, not the SwiftData models — resolve by id.
+    private func resolvedTrack(_ sdTrack: SDTrack) -> Track? {
+        store.catalog.tracks.first { $0.id == sdTrack.id }
     }
 
     var body: some View {
@@ -91,18 +118,52 @@ struct LessonDetailView: View {
     private var stepContent: some View {
         switch step {
         case .briefing:
-            panel(eyebrow: "Lesson \(lesson.number)", title: lesson.title, body: bodyText.joined(separator: "\n\n"))
-        case .listen:
-            VStack(alignment: .leading, spacing: 12) {
-                Text("LISTEN").font(.caption.bold()).foregroundStyle(LRTheme.secondaryInk)
-                Text("\(lesson.listenTrackIDs.count) track(s) for this lesson. Open them together after a caregiver has previewed the exact result.")
-                    .font(.system(size: 15))
-                    .fixedSize(horizontal: false, vertical: true)
+            VStack(alignment: .leading, spacing: 16) {
+                panel(eyebrow: "Lesson \(lesson.number)", title: lesson.title, body: bodyText.joined(separator: "\n\n"))
+                if let activityText = lesson.activityText {
+                    simplePanel(eyebrow: "Activity", body: activityText, tint: LRTheme.selectedTint)
+                }
             }
+
+        case .listen:
+            VStack(alignment: .leading, spacing: 16) {
+                VStack(alignment: .leading, spacing: 10) {
+                    ForEach(lessonTracks, id: \.id) { sdTrack in
+                        if let track = resolvedTrack(sdTrack) {
+                            TrackRow(track: track)
+                        }
+                    }
+                    if lessonTracks.isEmpty {
+                        Text(
+                            lesson.listenTrackIDs.isEmpty
+                                ? "No track for this one. Talk about it, or replay the passed-down track."
+                                : "The tracks for this lesson are hidden on your listening lane."
+                        )
+                        .font(.system(size: 15))
+                        .foregroundStyle(LRTheme.secondaryInk)
+                    }
+                    if hiddenTrackCount > 0, !lessonTracks.isEmpty {
+                        Text("\(hiddenTrackCount) more \(hiddenTrackCount == 1 ? "pick is" : "picks are") hidden on your listening lane.")
+                            .font(.caption)
+                            .foregroundStyle(LRTheme.secondaryInk)
+                    }
+                }
+                simplePanel(eyebrow: "Music opens elsewhere", body: "Tap a track to open playback options. Check the version before you press play.")
+            }
+
         case .notice:
-            panel(eyebrow: "Notice", title: "What do you notice?", body: lesson.noticeText)
+            VStack(alignment: .leading, spacing: 16) {
+                panel(eyebrow: "Notice", title: "What do you notice?", body: lesson.noticeText)
+                noticeToggle
+            }
+
         case .talk:
-            panel(eyebrow: "Talk", title: "Make a connection", body: lesson.talkText)
+            VStack(alignment: .leading, spacing: 16) {
+                panel(eyebrow: "Talk", title: "Make a connection", body: lesson.talkText)
+                feelingsSection
+                talkInputSection
+            }
+
         case .crate:
             crateStep
         }
@@ -136,9 +197,111 @@ struct LessonDetailView: View {
         .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
     }
 
+    private func simplePanel(eyebrow: String, body: String, tint: Color = LRTheme.activityPaper) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(eyebrow.uppercased()).font(.caption.bold()).foregroundStyle(LRTheme.secondaryInk)
+            Text(body).font(.system(size: 15)).lineSpacing(4).foregroundStyle(LRTheme.ink)
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(tint)
+        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+    }
+
+    private var noticeToggle: some View {
+        Button {
+            noticed.toggle()
+        } label: {
+            VStack(spacing: 8) {
+                Text(noticed ? "✓ I noticed something" : "I noticed something")
+                    .font(.system(size: 17, weight: .bold))
+                    .foregroundStyle(LRTheme.ink)
+                Text("A quick memory cue for this visit. Nothing is scored or saved.")
+                    .font(.footnote)
+                    .multilineTextAlignment(.center)
+                    .foregroundStyle(LRTheme.secondaryInk)
+            }
+            .frame(maxWidth: .infinity, minHeight: 110)
+            .padding(20)
+            .background(noticed ? LRTheme.selectedTint : LRTheme.activityPaper)
+            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+        }
+        .buttonStyle(.plain)
+    }
+
+    private var feelingsSection: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("How did it make you feel?").font(.caption.bold()).foregroundStyle(LRTheme.secondaryInk)
+            FlowLayout(spacing: 8) {
+                ForEach(lessonFeelings, id: \.self) { feeling in
+                    FilterChip(label: feeling, selected: selectedFeelings.contains(feeling)) {
+                        if selectedFeelings.contains(feeling) {
+                            selectedFeelings.remove(feeling)
+                        } else {
+                            selectedFeelings.insert(feeling)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private var talkInputSection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            ZStack(alignment: .topLeading) {
+                if talkText.isEmpty {
+                    Text("Say it or type it (optional)")
+                        .font(.system(size: 15))
+                        .foregroundStyle(LRTheme.secondaryInk)
+                        .padding(.horizontal, 14)
+                        .padding(.vertical, 14)
+                }
+                TextEditor(text: $talkText)
+                    .font(.system(size: 15))
+                    .foregroundStyle(LRTheme.ink)
+                    .scrollContentBackground(.hidden)
+                    .padding(8)
+                    .onChange(of: talkText) { _, _ in talkSaved = false }
+            }
+            .frame(minHeight: 100)
+            .background(LRTheme.activityPaper)
+            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+
+            if talkSaved {
+                Text("Saved for this visit.").font(.caption.bold()).foregroundStyle(LRTheme.successInk)
+            } else {
+                LRPillButton(
+                    title: "Save thought",
+                    enabled: !selectedFeelings.isEmpty || !talkText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                ) {
+                    talkSaved = true
+                }
+            }
+        }
+    }
+
     private var crateStep: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text("ADD TO CRATE").font(.caption.bold()).foregroundStyle(LRTheme.secondaryInk)
+            ForEach(eligibleCrateTracks, id: \.id) { sdTrack in
+                if let track = resolvedTrack(sdTrack) {
+                    VStack(alignment: .leading, spacing: 8) {
+                        TrackRow(track: track)
+                        LRPillButton(
+                            title: store.likedTrackIDs.contains(track.id) ? "Remove from crate" : "Add \(track.title) to crate →",
+                            style: .light
+                        ) {
+                            store.toggleLike(track)
+                        }
+                    }
+                }
+            }
+            if eligibleCrateTracks.isEmpty {
+                Text("No eligible song is listed for this lesson. You can still talk about what you heard.")
+                    .font(.system(size: 15))
+                    .foregroundStyle(LRTheme.secondaryInk)
+            }
+            Divider().overlay(LRTheme.divider)
+            Text("Your progress").font(.caption.bold()).foregroundStyle(LRTheme.secondaryInk)
             Text("Finish this lesson after your family has shared one observation, question, or connection.")
                 .font(.system(size: 15))
                 .foregroundStyle(LRTheme.secondaryInk)
@@ -153,7 +316,7 @@ struct LessonDetailView: View {
             }
         }
         .padding(20)
-        .frame(maxWidth: .infinity, minHeight: 300, alignment: .topLeading)
+        .frame(maxWidth: .infinity, alignment: .topLeading)
         .background(LRTheme.activityPaper)
         .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
     }

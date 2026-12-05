@@ -170,17 +170,9 @@ struct UnitOverviewView: View {
                     NavigationLink {
                         LessonDetailView(unit: unit, lesson: lesson, lane: lane)
                     } label: {
-                        HStack {
-                            Text("\(lesson.number). \(lesson.title)")
-                                .font(.subheadline)
-                                .foregroundStyle(LRTheme.ink)
-                            Spacer()
-                            if Progress.isContentExplored(exploredRefs, collectionID: coreCollectionID, lessonID: lesson.id) {
-                                Image(systemName: "checkmark.circle.fill").foregroundStyle(LRTheme.signalYellow)
-                            }
-                        }
-                        .frame(minHeight: LRTheme.minimumTarget)
+                        lessonCard(lesson)
                     }
+                    .buttonStyle(.plain)
                 }
             }
 
@@ -192,5 +184,35 @@ struct UnitOverviewView: View {
                 }
             }
         }
+    }
+
+    /// Lesson row styled like an album in a streaming library: a stable sleeve-artwork thumbnail
+    /// (keyed off the lesson id, same recipe as `CatalogRow`/`TrackRow` elsewhere) plus title and
+    /// a numbered subtitle, instead of a plain text row.
+    private func lessonCard(_ lesson: SDLesson) -> some View {
+        HStack(spacing: 12) {
+            SleeveArtwork(identity: lesson.id, mode: .thumbnail)
+                .frame(width: 58, height: 58)
+            VStack(alignment: .leading, spacing: 3) {
+                Text("LESSON \(lesson.number)")
+                    .font(.caption2.bold())
+                    .foregroundStyle(LRTheme.secondaryInk)
+                Text(lesson.title)
+                    .font(.system(size: 15, weight: .bold))
+                    .foregroundStyle(LRTheme.ink)
+                    .multilineTextAlignment(.leading)
+            }
+            Spacer(minLength: 4)
+            if Progress.isContentExplored(exploredRefs, collectionID: coreCollectionID, lessonID: lesson.id) {
+                Image(systemName: "checkmark.circle.fill").foregroundStyle(LRTheme.signalYellow)
+            }
+            Image(systemName: "chevron.right")
+                .font(.system(size: 15, weight: .bold))
+                .foregroundStyle(LRTheme.ink)
+                .frame(width: LRTheme.minimumTarget, height: LRTheme.minimumTarget)
+        }
+        .frame(maxWidth: .infinity, minHeight: 72, alignment: .leading)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
     }
 }
