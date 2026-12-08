@@ -8,6 +8,9 @@ enum SettingsStore {
         case providerSettings
         case lane
         case hasCompletedOnboarding
+        case likedTrackIDs
+        case savedArtistIDs
+        case customCollections
     }
 
     static func save<T: Encodable>(_ value: T, forKey key: Key) {
