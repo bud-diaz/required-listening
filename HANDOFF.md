@@ -12,6 +12,37 @@ Plan of record: [`docs/APP_PLAN.md`](docs/APP_PLAN.md) · Connected Families:
 
 ## Current state
 
+**The native iOS app (`native/ListeningRequired`) is the primary target going forward (2026-12-04):**
+future bug reports and feature work should presume `native/ListeningRequired`, not the Expo app in
+`src/`, unless stated otherwise.
+
+**Native: 5 bug fixes + 3 ported Expo features, not yet device-verified (2026-12-04):** on the
+owner's explicit instruction, this round stops short of the CI build + `xtool install` device
+checkout — more bugs may be folded in before that happens, so `swift test` (via a scratch
+core-only package, same workaround as prior rounds since the real package's `swift test` also
+tries to build the SwiftUI target) is the only verification run so far; all 17 core tests pass.
+Bugs fixed: `UnitOverviewView`'s why/music/briefing checkbox no longer silently advances the
+screen (checking it only acknowledges; a "Review why / music / briefing" link now lets you
+re-open an already-complete unit's overview); `AppStore.providerSettings`/`lane` now round-trip
+through `UserDefaults` via a new `SettingsStore` helper instead of resetting on every relaunch;
+the Home tab's per-unit row now shows "N of M lessons" instead of a binary Explored/Not started,
+so finishing one lesson visibly moves it (`Progress.exploredLessonCount`, new); grown-up sign-in's
+ATS failure is fixed by pointing `Secrets.swift` at the real HTTPS Tailscale Funnel endpoint
+instead of a stale plain-HTTP IP; dark mode now works — `LRTheme`'s "paper" tokens (warm
+paper/activity paper/ink/secondary ink/divider/etc.) are adaptive `Color(light:dark:)` pairs and
+the three forced `.preferredColorScheme(.light)` overrides are gone, while the already-dark
+music-player "shell" (Home's content well, Now Playing, Artist/Collection, the tab bar, record-
+sleeve artwork) stays fixed by design — first-pass dark hex values, flagged for an on-device
+visual QA pass. Ported from Expo: a new `LRStageBanner` component gives `LessonDetailView` a
+tappable Briefing/Listen/Notice/Talk/Crate banner (previously no progression UI existed per
+lesson); the lesson header's back button now steps back one stage at a time instead of
+immediately exiting the lesson, only dismissing from `.briefing`; and a brand-new first-run gate
+(`AppGateView` → `OnboardingSetupView` → `FieldManualView`, all new files, real copy ported from
+`src/app/welcome.tsx`'s content-notice and `src/content/front-matter.v1.json`'s three sections)
+reproduces Expo's "For Grown-Ups" setup + required-reading gate, which the native app previously
+had none of at all. All 4 new Swift files were registered in the hand-maintained
+`project.pbxproj` (the recurring trap noted below).
+
 **Native iOS App Store release workflow is working end to end (2026-12-04):**
 `.github/workflows/release-native-ios.yml` archives the native target in Release configuration and
 uploads it straight to App Store Connect (`xcodebuild -exportArchive` with `method:
@@ -617,6 +648,12 @@ approval separately from their overall unit review; their app-specific Notice/Ta
 
 ## Next step
 
+**Native: the 2026-12-04 bug-fix/port round above is deliberately not yet on a CI build or a
+device.** The owner may fold in more bugs before that happens — once they confirm there's nothing
+else to batch in, push the branch, trigger `.github/workflows/build-native-ios.yml`, download the
+IPA, and `xtool install` it for a real visual/behavioral pass (dark-mode colors and all three new
+onboarding/banner screens have had zero on-device confirmation yet).
+
 **Native iOS App Store release:** the workflow itself is done and working (see Current state) —
 multiple builds have uploaded and fully processed. What's left is entirely outside this workflow:
 actually submitting a build for App Review needs App Store listing metadata (description,
@@ -743,6 +780,16 @@ next Connected Families work is physical/policy pilot acceptance, not further im
 ## Log
 
 Newest first. One line per commit: date, short hash once known, what changed.
+
+- 2026-12-04 (uncommitted): Native: fixed the `UnitOverviewView` acknowledgement auto-advance bug
+  and added a "review again" link; persisted `providerSettings`/`lane` via a new `SettingsStore`
+  (UserDefaults); gave the Home tab per-lesson progress text; fixed the grown-up sign-in ATS
+  failure (`Secrets.swift` now points at the real HTTPS endpoint); added adaptive dark-mode
+  colors to `LRTheme` and removed the three forced-light overrides; added a lesson stage banner
+  (`LRStageBanner`) and made the lesson header's back button step back one stage instead of
+  exiting; added a first-run "For Grown-Ups" + content-notice/field-manual onboarding gate that
+  didn't exist before. Marked the native app primary in this file per the owner's request. Not
+  yet pushed to CI/device — see Next step.
 
 - 2026-12-04: Merged `feat/native-ios-streaming-redesign` into `main` via PR #4 (one real conflict:
   main had its own earlier, simpler commit for `.github/workflows/build-native-ios.yml`, added

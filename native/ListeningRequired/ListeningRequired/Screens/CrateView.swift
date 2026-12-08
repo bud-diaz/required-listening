@@ -60,7 +60,7 @@ struct CrateView: View {
                     filterStrip
                     crateContents
                     actions
-                    Text("Curriculum progress persists on this device. Liked tracks and private collections stay in memory only for this showcase.")
+                    Text("Curriculum progress, liked tracks, and private collections all persist on this device.")
                         .font(.caption)
                         .foregroundStyle(LRTheme.secondaryInk)
                 }

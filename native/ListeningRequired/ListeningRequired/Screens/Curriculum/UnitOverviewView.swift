@@ -16,6 +16,7 @@ struct UnitOverviewView: View {
     @Query private var allExplored: [SDExploredLesson]
 
     @State private var viewingSection: OverviewSection?
+    @State private var expandedOverviewSection: OverviewSection?
 
     private var acks: [UnitOverviewAck] {
         allAcknowledgements
@@ -38,9 +39,10 @@ struct UnitOverviewView: View {
     private var isOverviewComplete: Bool { Progress.isUnitOverviewComplete(acks, unitID: unit.id) }
     private var isRouteComplete: Bool { Progress.isRouteComplete(lessonSummaries, lane: lane, explored: exploredRefs) }
 
-    private var currentSection: OverviewSection {
-        viewingSection ?? Progress.firstIncompleteUnitOverviewSection(acks, unitID: unit.id) ?? .why
-    }
+    // Only ever set once (on first appearance) to resume at the right section after a relaunch —
+    // never recomputed from live acknowledgement state afterward, so checking a box can't silently
+    // advance the screen out from under the user. `advance(from:)` is the only thing that moves it.
+    private var currentSection: OverviewSection { viewingSection ?? .why }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -58,6 +60,11 @@ struct UnitOverviewView: View {
             }
         }
         .background(LRTheme.warmPaper)
+        .onAppear {
+            if viewingSection == nil {
+                viewingSection = Progress.firstIncompleteUnitOverviewSection(acks, unitID: unit.id) ?? .why
+            }
+        }
     }
 
     private var overviewSections: some View {
@@ -85,26 +92,73 @@ struct UnitOverviewView: View {
     @ViewBuilder
     private func sectionContent(_ section: OverviewSection) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            switch section {
-            case .why:
-                Text("WHY IT MATTERS").font(.caption.bold()).foregroundStyle(LRTheme.secondaryInk)
-                Text(unit.whyItMatters).font(.body)
-            case .music:
-                Text("THE MUSIC").font(.caption.bold()).foregroundStyle(LRTheme.secondaryInk)
-                Text(unit.passedDownBlurb).font(.body)
-                Text(unit.youngerListenerNote).font(.footnote).foregroundStyle(LRTheme.secondaryInk)
-            case .briefing:
-                Text("BRIEFING").font(.caption.bold()).foregroundStyle(LRTheme.secondaryInk)
-                ForEach(unit.overviewSummary, id: \.self) { line in
-                    Text("•  \(line)").font(.body)
+            Text(sectionTitle(section)).font(.caption.bold()).foregroundStyle(LRTheme.secondaryInk)
+            sectionBody(section)
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .topLeading)
+        .background(LRTheme.activityPaper)
+        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+    }
+
+    private func sectionTitle(_ section: OverviewSection) -> String {
+        switch section {
+        case .why: return "WHY IT MATTERS"
+        case .music: return "THE MUSIC"
+        case .briefing: return "BRIEFING"
+        }
+    }
+
+    @ViewBuilder
+    private func sectionBody(_ section: OverviewSection) -> some View {
+        switch section {
+        case .why:
+            Text(unit.whyItMatters).font(.body)
+        case .music:
+            Text(unit.passedDownBlurb).font(.body)
+            Text(unit.youngerListenerNote).font(.footnote).foregroundStyle(LRTheme.secondaryInk)
+        case .briefing:
+            ForEach(unit.overviewSummary, id: \.self) { line in
+                Text("•  \(line)").font(.body)
+            }
+            Text(unit.overviewClosing).font(.body).italic()
+        }
+    }
+
+    private var accordionRows: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            ForEach(OverviewSection.allCases, id: \.self) { section in
+                accordionRow(section)
+            }
+        }
+    }
+
+    private func accordionRow(_ section: OverviewSection) -> some View {
+        let isExpanded = expandedOverviewSection == section
+        return VStack(alignment: .leading, spacing: 0) {
+            Button {
+                expandedOverviewSection = isExpanded ? nil : section
+            } label: {
+                HStack {
+                    Text(sectionTitle(section)).font(.caption.bold()).foregroundStyle(LRTheme.secondaryInk)
+                    Spacer()
+                    Image(systemName: "chevron.right")
+                        .foregroundStyle(LRTheme.secondaryInk)
+                        .rotationEffect(.degrees(isExpanded ? 90 : 0))
                 }
-                Text(unit.overviewClosing).font(.body).italic()
+                .frame(minHeight: LRTheme.minimumTarget)
+            }
+            .buttonStyle(.plain)
+
+            if isExpanded {
+                sectionBody(section).padding(.top, 10)
             }
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .topLeading)
         .background(LRTheme.activityPaper)
         .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .animation(.default, value: expandedOverviewSection)
     }
 
     private func acknowledgeRow(_ section: OverviewSection) -> some View {
@@ -139,37 +193,64 @@ struct UnitOverviewView: View {
     private func advance(from section: OverviewSection) {
         guard let index = OverviewSection.allCases.firstIndex(of: section) else { return }
         let nextIndex = OverviewSection.allCases.index(after: index)
-        viewingSection = nextIndex < OverviewSection.allCases.endIndex ? OverviewSection.allCases[nextIndex] : nil
+        guard nextIndex < OverviewSection.allCases.endIndex else { return }
+        viewingSection = OverviewSection.allCases[nextIndex]
     }
 
     private var checkpointList: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            ForEach(sortedLessons, id: \.id) { lesson in
-                if let minLane = ListeningLane(rawValue: lesson.minLane), lane.allows(minLane) {
-                    NavigationLink {
-                        LessonDetailView(unit: unit, lesson: lesson, lane: lane)
-                    } label: {
-                        HStack {
-                            Text("\(lesson.number). \(lesson.title)")
-                                .font(.subheadline)
-                                .foregroundStyle(LRTheme.ink)
-                            Spacer()
-                            if Progress.isContentExplored(exploredRefs, collectionID: coreCollectionID, lessonID: lesson.id) {
-                                Image(systemName: "checkmark.circle.fill").foregroundStyle(LRTheme.signalYellow)
-                            }
+        VStack(alignment: .leading, spacing: 16) {
+            accordionRows
+
+            VStack(alignment: .leading, spacing: 10) {
+                ForEach(sortedLessons, id: \.id) { lesson in
+                    if let minLane = ListeningLane(rawValue: lesson.minLane), lane.allows(minLane) {
+                        NavigationLink {
+                            LessonDetailView(unit: unit, lesson: lesson, lane: lane)
+                        } label: {
+                            lessonCard(lesson)
                         }
-                        .frame(minHeight: LRTheme.minimumTarget)
+                        .buttonStyle(.plain)
+                    }
+                }
+
+                if isRouteComplete {
+                    Divider().overlay(LRTheme.divider)
+                    Text("Route explored ✓").font(.headline)
+                    LRPillNavigationLink(title: "Start optional Final Project →", style: .light) {
+                        FinalProjectView(unit: unit, lane: lane)
                     }
                 }
             }
-
-            if isRouteComplete {
-                Divider().overlay(LRTheme.divider)
-                Text("Route explored ✓").font(.headline)
-                LRPillNavigationLink(title: "Start optional Final Project →", style: .light) {
-                    FinalProjectView(unit: unit, lane: lane)
-                }
-            }
         }
+    }
+
+    /// Lesson row styled like an album in a streaming library: a stable sleeve-artwork thumbnail
+    /// (keyed off the lesson id, same recipe as `CatalogRow`/`TrackRow` elsewhere) plus title and
+    /// a numbered subtitle, instead of a plain text row.
+    private func lessonCard(_ lesson: SDLesson) -> some View {
+        HStack(spacing: 12) {
+            SleeveArtwork(identity: lesson.id, mode: .thumbnail)
+                .frame(width: 58, height: 58)
+            VStack(alignment: .leading, spacing: 3) {
+                Text("LESSON \(lesson.number)")
+                    .font(.caption2.bold())
+                    .foregroundStyle(LRTheme.secondaryInk)
+                Text(lesson.title)
+                    .font(.system(size: 15, weight: .bold))
+                    .foregroundStyle(LRTheme.ink)
+                    .multilineTextAlignment(.leading)
+            }
+            Spacer(minLength: 4)
+            if Progress.isContentExplored(exploredRefs, collectionID: coreCollectionID, lessonID: lesson.id) {
+                Image(systemName: "checkmark.circle.fill").foregroundStyle(LRTheme.signalYellow)
+            }
+            Image(systemName: "chevron.right")
+                .font(.system(size: 15, weight: .bold))
+                .foregroundStyle(LRTheme.ink)
+                .frame(width: LRTheme.minimumTarget, height: LRTheme.minimumTarget)
+        }
+        .frame(maxWidth: .infinity, minHeight: 72, alignment: .leading)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
     }
 }

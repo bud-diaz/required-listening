@@ -25,7 +25,6 @@ struct RootView: View {
             NowPlayingView()
                 .environmentObject(store)
         }
-        .preferredColorScheme(.light)
         // This app has no localization (English-only, hardcoded strings), but a device set to a
         // right-to-left system language/accessibility mirroring still flips SwiftUI's "leading"
         // alignment to the visual right — which, combined with this app's narrow fixed-width text

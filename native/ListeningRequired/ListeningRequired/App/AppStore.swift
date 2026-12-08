@@ -15,20 +15,50 @@ final class AppStore: ObservableObject {
     }
 
     @Published var selectedTab: Tab = .listen
-    @Published var lane: ListeningLane = .younger
+    @Published var lane: ListeningLane = .younger {
+        didSet { SettingsStore.save(lane, forKey: .lane) }
+    }
     @Published var currentTrack: Track?
     @Published var playbackStatus: PlaybackStatus = .idle
     @Published var isPlayerPresented = false
-    @Published var likedTrackIDs: Set<String> = []
-    @Published var savedArtistIDs: Set<String> = []
+    @Published var likedTrackIDs: Set<String> = [] {
+        didSet { SettingsStore.save(likedTrackIDs, forKey: .likedTrackIDs) }
+    }
+    @Published var savedArtistIDs: Set<String> = [] {
+        didSet { SettingsStore.save(savedArtistIDs, forKey: .savedArtistIDs) }
+    }
     @Published var searchQuery = ""
-    @Published var customCollections: [MusicCollection] = []
+    @Published var customCollections: [MusicCollection] = [] {
+        didSet { SettingsStore.save(customCollections, forKey: .customCollections) }
+    }
     @Published private(set) var catalog = Catalog(artists: [], tracks: [], collections: [])
-    @Published var providerSettings: ProviderSettings = .default
+    @Published var providerSettings: ProviderSettings = .default {
+        didSet { SettingsStore.save(providerSettings, forKey: .providerSettings) }
+    }
     @Published private(set) var lessonPacks: [LessonPack] = LessonPack.bundled
     @Published private(set) var passedDownIndex: Int = 0
 
     private var passedDownTimer: Timer?
+
+    /// Restores state persisted by the `didSet` observers above — without this, these properties
+    /// would silently reset to their defaults on every relaunch.
+    init() {
+        if let savedProviderSettings = SettingsStore.load(ProviderSettings.self, forKey: .providerSettings) {
+            providerSettings = savedProviderSettings
+        }
+        if let savedLane = SettingsStore.load(ListeningLane.self, forKey: .lane) {
+            lane = savedLane
+        }
+        if let savedLikedTrackIDs = SettingsStore.load(Set<String>.self, forKey: .likedTrackIDs) {
+            likedTrackIDs = savedLikedTrackIDs
+        }
+        if let savedSavedArtistIDs = SettingsStore.load(Set<String>.self, forKey: .savedArtistIDs) {
+            savedArtistIDs = savedSavedArtistIDs
+        }
+        if let savedCollections = SettingsStore.load([MusicCollection].self, forKey: .customCollections) {
+            customCollections = savedCollections
+        }
+    }
 
     var visibleTracks: [Track] {
         catalog.eligibleTracks(for: lane)

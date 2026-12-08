@@ -34,12 +34,11 @@ struct ListeningRequiredApp: App {
 
     var body: some Scene {
         WindowGroup {
-            RootView()
+            AppGateView()
                 .environmentObject(store)
                 .environmentObject(accountStore)
                 .environmentObject(syncEngine)
                 .modelContainer(modelContainer)
-                .preferredColorScheme(.light)
                 .task {
                     CatalogSeeder.seedIfNeeded(modelContext: modelContainer.mainContext)
                     store.loadCatalog(CatalogMapper.buildCatalog(modelContext: modelContainer.mainContext))
