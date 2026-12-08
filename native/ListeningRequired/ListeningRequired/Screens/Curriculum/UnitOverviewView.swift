@@ -16,8 +16,7 @@ struct UnitOverviewView: View {
     @Query private var allExplored: [SDExploredLesson]
 
     @State private var viewingSection: OverviewSection?
-    @State private var isReviewingOverview = false
-    @State private var expandedReviewSection: OverviewSection?
+    @State private var expandedOverviewSection: OverviewSection?
 
     private var acks: [UnitOverviewAck] {
         allAcknowledgements
@@ -51,9 +50,7 @@ struct UnitOverviewView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
                     Text(unit.displayName.uppercased()).lrScreenTitle()
-                    if isReviewingOverview {
-                        accordionSections
-                    } else if !isOverviewComplete {
+                    if !isOverviewComplete {
                         overviewSections
                     } else {
                         checkpointList
@@ -128,28 +125,19 @@ struct UnitOverviewView: View {
         }
     }
 
-    private var accordionSections: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            VStack(alignment: .leading, spacing: 12) {
-                ForEach(OverviewSection.allCases, id: \.self) { section in
-                    accordionRow(section)
-                }
+    private var accordionRows: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            ForEach(OverviewSection.allCases, id: \.self) { section in
+                accordionRow(section)
             }
-            Button("Done reviewing") {
-                isReviewingOverview = false
-                expandedReviewSection = nil
-            }
-            .font(.footnote.bold())
-            .foregroundStyle(LRTheme.secondaryInk)
-            .frame(minHeight: LRTheme.minimumTarget, alignment: .leading)
         }
     }
 
     private func accordionRow(_ section: OverviewSection) -> some View {
-        let isExpanded = expandedReviewSection == section
+        let isExpanded = expandedOverviewSection == section
         return VStack(alignment: .leading, spacing: 0) {
             Button {
-                expandedReviewSection = isExpanded ? nil : section
+                expandedOverviewSection = isExpanded ? nil : section
             } label: {
                 HStack {
                     Text(sectionTitle(section)).font(.caption.bold()).foregroundStyle(LRTheme.secondaryInk)
@@ -170,7 +158,7 @@ struct UnitOverviewView: View {
         .frame(maxWidth: .infinity, alignment: .topLeading)
         .background(LRTheme.activityPaper)
         .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-        .animation(.default, value: expandedReviewSection)
+        .animation(.default, value: expandedOverviewSection)
     }
 
     private func acknowledgeRow(_ section: OverviewSection) -> some View {
@@ -210,31 +198,27 @@ struct UnitOverviewView: View {
     }
 
     private var checkpointList: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Button("Review why / music / briefing") {
-                expandedReviewSection = .why
-                isReviewingOverview = true
-            }
-            .font(.footnote.bold())
-            .foregroundStyle(LRTheme.secondaryInk)
-            .frame(minHeight: LRTheme.minimumTarget, alignment: .leading)
+        VStack(alignment: .leading, spacing: 16) {
+            accordionRows
 
-            ForEach(sortedLessons, id: \.id) { lesson in
-                if let minLane = ListeningLane(rawValue: lesson.minLane), lane.allows(minLane) {
-                    NavigationLink {
-                        LessonDetailView(unit: unit, lesson: lesson, lane: lane)
-                    } label: {
-                        lessonCard(lesson)
+            VStack(alignment: .leading, spacing: 10) {
+                ForEach(sortedLessons, id: \.id) { lesson in
+                    if let minLane = ListeningLane(rawValue: lesson.minLane), lane.allows(minLane) {
+                        NavigationLink {
+                            LessonDetailView(unit: unit, lesson: lesson, lane: lane)
+                        } label: {
+                            lessonCard(lesson)
+                        }
+                        .buttonStyle(.plain)
                     }
-                    .buttonStyle(.plain)
                 }
-            }
 
-            if isRouteComplete {
-                Divider().overlay(LRTheme.divider)
-                Text("Route explored ✓").font(.headline)
-                LRPillNavigationLink(title: "Start optional Final Project →", style: .light) {
-                    FinalProjectView(unit: unit, lane: lane)
+                if isRouteComplete {
+                    Divider().overlay(LRTheme.divider)
+                    Text("Route explored ✓").font(.headline)
+                    LRPillNavigationLink(title: "Start optional Final Project →", style: .light) {
+                        FinalProjectView(unit: unit, lane: lane)
+                    }
                 }
             }
         }
