@@ -17,6 +17,7 @@ struct UnitOverviewView: View {
 
     @State private var viewingSection: OverviewSection?
     @State private var isReviewingOverview = false
+    @State private var expandedReviewSection: OverviewSection?
 
     private var acks: [UnitOverviewAck] {
         allAcknowledgements
@@ -50,7 +51,9 @@ struct UnitOverviewView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
                     Text(unit.displayName.uppercased()).lrScreenTitle()
-                    if !isOverviewComplete || isReviewingOverview {
+                    if isReviewingOverview {
+                        accordionSections
+                    } else if !isOverviewComplete {
                         overviewSections
                     } else {
                         checkpointList
@@ -92,26 +95,82 @@ struct UnitOverviewView: View {
     @ViewBuilder
     private func sectionContent(_ section: OverviewSection) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            switch section {
-            case .why:
-                Text("WHY IT MATTERS").font(.caption.bold()).foregroundStyle(LRTheme.secondaryInk)
-                Text(unit.whyItMatters).font(.body)
-            case .music:
-                Text("THE MUSIC").font(.caption.bold()).foregroundStyle(LRTheme.secondaryInk)
-                Text(unit.passedDownBlurb).font(.body)
-                Text(unit.youngerListenerNote).font(.footnote).foregroundStyle(LRTheme.secondaryInk)
-            case .briefing:
-                Text("BRIEFING").font(.caption.bold()).foregroundStyle(LRTheme.secondaryInk)
-                ForEach(unit.overviewSummary, id: \.self) { line in
-                    Text("•  \(line)").font(.body)
+            Text(sectionTitle(section)).font(.caption.bold()).foregroundStyle(LRTheme.secondaryInk)
+            sectionBody(section)
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .topLeading)
+        .background(LRTheme.activityPaper)
+        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+    }
+
+    private func sectionTitle(_ section: OverviewSection) -> String {
+        switch section {
+        case .why: return "WHY IT MATTERS"
+        case .music: return "THE MUSIC"
+        case .briefing: return "BRIEFING"
+        }
+    }
+
+    @ViewBuilder
+    private func sectionBody(_ section: OverviewSection) -> some View {
+        switch section {
+        case .why:
+            Text(unit.whyItMatters).font(.body)
+        case .music:
+            Text(unit.passedDownBlurb).font(.body)
+            Text(unit.youngerListenerNote).font(.footnote).foregroundStyle(LRTheme.secondaryInk)
+        case .briefing:
+            ForEach(unit.overviewSummary, id: \.self) { line in
+                Text("•  \(line)").font(.body)
+            }
+            Text(unit.overviewClosing).font(.body).italic()
+        }
+    }
+
+    private var accordionSections: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            VStack(alignment: .leading, spacing: 12) {
+                ForEach(OverviewSection.allCases, id: \.self) { section in
+                    accordionRow(section)
                 }
-                Text(unit.overviewClosing).font(.body).italic()
+            }
+            Button("Done reviewing") {
+                isReviewingOverview = false
+                expandedReviewSection = nil
+            }
+            .font(.footnote.bold())
+            .foregroundStyle(LRTheme.secondaryInk)
+            .frame(minHeight: LRTheme.minimumTarget, alignment: .leading)
+        }
+    }
+
+    private func accordionRow(_ section: OverviewSection) -> some View {
+        let isExpanded = expandedReviewSection == section
+        return VStack(alignment: .leading, spacing: 0) {
+            Button {
+                expandedReviewSection = isExpanded ? nil : section
+            } label: {
+                HStack {
+                    Text(sectionTitle(section)).font(.caption.bold()).foregroundStyle(LRTheme.secondaryInk)
+                    Spacer()
+                    Image(systemName: "chevron.right")
+                        .foregroundStyle(LRTheme.secondaryInk)
+                        .rotationEffect(.degrees(isExpanded ? 90 : 0))
+                }
+                .frame(minHeight: LRTheme.minimumTarget)
+            }
+            .buttonStyle(.plain)
+
+            if isExpanded {
+                sectionBody(section).padding(.top, 10)
             }
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .topLeading)
         .background(LRTheme.activityPaper)
         .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .animation(.default, value: expandedReviewSection)
     }
 
     private func acknowledgeRow(_ section: OverviewSection) -> some View {
@@ -146,19 +205,14 @@ struct UnitOverviewView: View {
     private func advance(from section: OverviewSection) {
         guard let index = OverviewSection.allCases.firstIndex(of: section) else { return }
         let nextIndex = OverviewSection.allCases.index(after: index)
-        if nextIndex < OverviewSection.allCases.endIndex {
-            viewingSection = OverviewSection.allCases[nextIndex]
-        } else {
-            // Reached the end of why → music → briefing, either on first completion (where this is
-            // already false) or at the end of a review pass — either way, back to the checkpoints.
-            isReviewingOverview = false
-        }
+        guard nextIndex < OverviewSection.allCases.endIndex else { return }
+        viewingSection = OverviewSection.allCases[nextIndex]
     }
 
     private var checkpointList: some View {
         VStack(alignment: .leading, spacing: 10) {
             Button("Review why / music / briefing") {
-                viewingSection = .why
+                expandedReviewSection = .why
                 isReviewingOverview = true
             }
             .font(.footnote.bold())
